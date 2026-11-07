@@ -14,6 +14,16 @@ attacker who can rewrite the entire file can recompute every hash forward from
 the tampered entry. Defenses against that (external anchoring of the head hash,
 append-only/WORM storage, signatures) are noted in the report — this module
 gives you the detection primitive they all build on.
+
+Format notes (chronicle-v2):
+- Timestamps are integer nanoseconds since the Unix epoch (time.time_ns()).
+  A float inside the hashed JSON makes the hash depend on how a language prints
+  floats, so another implementation could fail to recompute it. Floats are
+  refused for the timestamp; keep payloads free of floats for the same reason.
+- The Merkle root follows RFC 6962 / RFC 9162 section 2.1: leaves are
+  SHA-256(0x00 || entry_hash), interior nodes SHA-256(0x01 || left || right),
+  and the tree splits at the largest power of two below n instead of
+  duplicating the last leaf. Inclusion proofs follow the same RFC.
 """
 from __future__ import annotations
 import hashlib, json, os, time
@@ -21,12 +31,19 @@ from dataclasses import dataclass, asdict
 from typing import Any
 
 GENESIS_PREV = "0" * 64  # prev_hash of the first block
+MERKLE_SCHEME = "rfc6962-sha256"
+_LEAF_PREFIX = b"\x00"
+_NODE_PREFIX = b"\x01"
+
+
+def _is_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
 
 def _canonical(obj: Any) -> bytes:
     # Deterministic serialization: sorted keys, no whitespace ambiguity.
     return json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
-def compute_hash(index: int, timestamp: float, payload: dict, prev_hash: str) -> str:
+def compute_hash(index: int, timestamp: int, payload: dict, prev_hash: str) -> str:
     h = hashlib.sha256()
     h.update(_canonical({"index": index, "timestamp": timestamp,
                          "payload": payload, "prev_hash": prev_hash}))
@@ -35,7 +52,7 @@ def compute_hash(index: int, timestamp: float, payload: dict, prev_hash: str) ->
 @dataclass
 class Entry:
     index: int
-    timestamp: float
+    timestamp: int  # nanoseconds since the Unix epoch
     payload: dict
     prev_hash: str
     hash: str
@@ -48,8 +65,10 @@ class Chronicle:
         if path and os.path.exists(path):
             self._load()
 
-    def append(self, payload: dict, timestamp: float | None = None) -> Entry:
-        ts = time.time() if timestamp is None else timestamp
+    def append(self, payload: dict, timestamp: int | None = None) -> Entry:
+        ts = time.time_ns() if timestamp is None else timestamp
+        if not _is_int(ts):
+            raise TypeError("timestamp must be integer nanoseconds since the Unix epoch")
         idx = len(self.entries)
         prev = self.entries[-1].hash if self.entries else GENESIS_PREV
         h = compute_hash(idx, ts, payload, prev)
@@ -75,6 +94,8 @@ class Chronicle:
         for i, e in enumerate(self.entries):
             if e.index != i:
                 return False, f"index mismatch at position {i}: stored index={e.index}"
+            if not _is_int(e.timestamp):
+                return False, f"non-integer timestamp at index {i} (chronicle-v2 uses nanoseconds)"
             if e.prev_hash != prev:
                 return False, f"broken link at index {i}: prev_hash does not match prior hash"
             recomputed = compute_hash(e.index, e.timestamp, e.payload, e.prev_hash)
@@ -87,15 +108,85 @@ class Chronicle:
         return self.entries[-1].hash if self.entries else GENESIS_PREV
 
     def merkle_root(self) -> str:
-        """Merkle root over entry hashes (enables compact inclusion proofs)."""
-        layer = [bytes.fromhex(e.hash) for e in self.entries]
-        if not layer:
-            return GENESIS_PREV
-        while len(layer) > 1:
-            if len(layer) % 2: layer.append(layer[-1])  # duplicate last if odd
-            layer = [hashlib.sha256(layer[i] + layer[i+1]).digest()
-                     for i in range(0, len(layer), 2)]
-        return layer[0].hex()
+        """RFC 6962 Merkle root over entry hashes."""
+        return merkle_root_of([bytes.fromhex(e.hash) for e in self.entries])
+
+    def inclusion_proof(self, index: int) -> list[str]:
+        """RFC 6962 audit path proving entry `index` is in this chain's Merkle tree."""
+        return inclusion_proof_of([bytes.fromhex(e.hash) for e in self.entries], index)
+
+
+# --- RFC 6962 / RFC 9162 section 2.1 Merkle tree ---
+def leaf_hash(entry_hash: bytes) -> bytes:
+    return hashlib.sha256(_LEAF_PREFIX + entry_hash).digest()
+
+def _node_hash(left: bytes, right: bytes) -> bytes:
+    return hashlib.sha256(_NODE_PREFIX + left + right).digest()
+
+def _split(n: int) -> int:
+    """Largest power of two strictly less than n (n >= 2)."""
+    k = 1
+    while k * 2 < n:
+        k *= 2
+    return k
+
+def _mth(leaves: list[bytes]) -> bytes:
+    n = len(leaves)
+    if n == 0:
+        return hashlib.sha256(b"").digest()
+    if n == 1:
+        return leaf_hash(leaves[0])
+    k = _split(n)
+    return _node_hash(_mth(leaves[:k]), _mth(leaves[k:]))
+
+def merkle_root_of(leaves: list[bytes]) -> str:
+    """Merkle tree hash of a list of leaf data (here: raw 32-byte entry hashes)."""
+    return _mth(leaves).hex()
+
+def _path(m: int, leaves: list[bytes]) -> list[bytes]:
+    n = len(leaves)
+    if n <= 1:
+        return []
+    k = _split(n)
+    if m < k:
+        return _path(m, leaves[:k]) + [_mth(leaves[k:])]
+    return _path(m - k, leaves[k:]) + [_mth(leaves[:k])]
+
+def inclusion_proof_of(leaves: list[bytes], index: int) -> list[str]:
+    if not _is_int(index) or not 0 <= index < len(leaves):
+        raise IndexError(f"index {index} outside tree of size {len(leaves)}")
+    return [h.hex() for h in _path(index, leaves)]
+
+def verify_inclusion(entry_hash: str, index: int, size: int,
+                     proof: list[str], root: str) -> bool:
+    """RFC 9162 section 2.1.3.2: check an audit path against a Merkle root.
+
+    The root does not commit to the tree size by itself, so take `size` and
+    `root` from the same trusted anchor (make_anchor records both).
+    """
+    if not (_is_int(index) and _is_int(size)) or not 0 <= index < size:
+        return False
+    try:
+        r = leaf_hash(bytes.fromhex(entry_hash))
+        path = [bytes.fromhex(p) for p in proof]
+        expected = bytes.fromhex(root)
+    except (TypeError, ValueError):
+        return False
+    fn, sn = index, size - 1
+    for p in path:
+        if sn == 0:
+            return False
+        if fn & 1 or fn == sn:
+            r = _node_hash(p, r)
+            if not fn & 1:
+                while not fn & 1 and fn != 0:
+                    fn >>= 1
+                    sn >>= 1
+        else:
+            r = _node_hash(r, p)
+        fn >>= 1
+        sn >>= 1
+    return sn == 0 and r == expected
 
 
 # --- Head anchoring: closes the truncation/rewrite gap when anchor is trusted ---
@@ -103,12 +194,15 @@ def make_anchor(chron: "Chronicle") -> dict:
     """Snapshot the chain head. Publish this to an EXTERNAL append-only store
     (or have witnesses co-sign it). Truncation/rewrite then becomes detectable."""
     return {"count": len(chron.entries), "head": chron.head(),
-            "merkle_root": chron.merkle_root()}
+            "merkle_root": chron.merkle_root(), "merkle_scheme": MERKLE_SCHEME}
 
 def verify_against_anchor(chron: "Chronicle", anchor: dict) -> tuple[bool, str]:
     ok, msg = chron.verify()
     if not ok:
         return False, msg
+    if anchor.get("merkle_scheme") != MERKLE_SCHEME:
+        return False, (f"anchor merkle_scheme {anchor.get('merkle_scheme')!r} != "
+                       f"{MERKLE_SCHEME!r} (anchor from an older format)")
     if len(chron.entries) != anchor["count"]:
         return False, (f"entry count {len(chron.entries)} != anchored {anchor['count']} "
                        f"(truncation/insertion detected)")

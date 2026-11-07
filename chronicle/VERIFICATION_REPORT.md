@@ -3,7 +3,7 @@
 **Module:** `chronicle.py`  
 **Date:** 2026-06-22  
 **Tool:** Python 3 + stdlib `hashlib`  
-**Status:** ✅ 15/15 adversarial checks pass
+**Status:** ✅ 26/26 adversarial checks pass (chronicle-v2 format)
 
 Reproduce:
 
@@ -39,8 +39,19 @@ If tampering is detected, the verifier fails.
 | T10 | Merkle root determinism + sensitivity | verified ✓ |
 | T11 | Head-anchoring closes truncation gap | detected when anchored ✓ |
 | T12 | Full forward-recompute rewrite | internally valid, but caught by anchor ✓ |
+| T13 | RFC 6962 tree: `[a,b,c]` vs `[a,b,c,c]`, leaf/node separation, empty tree | distinct roots ✓ |
+| T14 | Inclusion proofs for every entry of trees of size 1..17; wrong entry, bent proof, larger tree's root, out-of-range index | valid proofs verify, altered ones fail ✓ |
+| T15 | Float timestamp on append, float timestamp in a stored entry, default timestamp | refused, caught, integer ns ✓ |
+| T16 | Anchor records its Merkle scheme; anchor without it | recorded, refused ✓ |
+| T17 | Known-answer test: certificate-transparency 8-leaf reference root | matches ✓ |
 
-Total checks: **15 passed, 0 failed**
+Total checks: **26 passed, 0 failed**
+
+## chronicle-v2 format changes
+
+- **Merkle tree:** RFC 6962 / RFC 9162 section 2.1. The earlier version duplicated the last leaf on odd layers, so `[a,b,c]` and `[a,b,c,c]` had the same root, and leaves were not domain-separated from interior nodes. Anchors also check the entry count, so anchored chains were not affected, but inclusion proofs built on that root would not have been safe. Proofs are now provided: `Chronicle.inclusion_proof(i)` and `verify_inclusion(entry_hash, i, size, proof, root)`. The root does not commit to the size on its own, so take size and root from the same anchor.
+- **Timestamps:** integer nanoseconds (`time.time_ns()`). A float inside the hashed JSON makes the hash depend on how a language prints floats, which gets in the way of an independent verifier in another language. Payloads should avoid floats for the same reason.
+- **Compatibility:** Merkle roots and anchors from the earlier format do not verify under v2, and entries with float timestamps fail `verify()`. Anchors now carry `merkle_scheme: rfc6962-sha256`.
 
 ---
 
@@ -69,9 +80,9 @@ This repo implements the local detection primitive and anchor check. It does not
 
 ## Files
 
-- `chronicle.py` — SHA-256 chain, canonical serialization, `verify()`, `head()`, `merkle_root()`, anchor verification
-- `test_chronicle.py` — 15-check adversarial suite
-- `test_results.log` — captured run output showing 15/15 pass
+- `chronicle.py` — SHA-256 chain, canonical serialization, `verify()`, `head()`, `merkle_root()`, `inclusion_proof()`, `verify_inclusion()`, anchor verification
+- `test_chronicle.py` — 26-check adversarial suite
+- `test_results.log` — captured run output showing 26/26 pass
 
 ---
 
