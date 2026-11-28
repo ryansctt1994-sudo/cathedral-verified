@@ -1,0 +1,6 @@
+shard 1 exit 2 at 15:20:19
+shard 0 exit 3 at 15:27:01
+shard 3 exit 4 at 15:27:20
+shard 3 exit 4 at 15:27:48
+shard 2 exit 2 at 15:31:01
+shard 3 exit 2 at 15:39:50

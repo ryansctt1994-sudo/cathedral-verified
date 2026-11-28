@@ -1,0 +1,122 @@
+   Compiling cathedral-core v0.2.0-candidate (/home/user/t81audit/cathedral-runtime/crates/cathedral-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.44s
+     Running tests/law_gate.rs (/tmp/cr-target/debug/deps/law_gate-7bb11bb926d5557f)
+
+running 13 tests
+test child_committer ... ignored, helper process for g05; runs only when LAW_CHILD_CFG is set
+test g03_veto_in_the_precommit_window_cannot_be_missed ... FAILED
+test g04_revocation_in_the_precommit_window_cannot_be_missed ... FAILED
+test g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit ... FAILED
+
+running 1 test
+test l01_default_denial ... ok
+test g01_veto_ordered_before_commit_refuses_it ... ok
+test l02_constitution_is_not_overridable ... ok
+test g05_crash_with_a_pending_veto ... ok
+test l03_policy_changes_require_governor_and_order ... ok
+test l04_new_epoch_invalidates_outstanding_grants ... ok
+test l05_admissibility_is_not_authority ... ok
+test l06_replay_recovers_historical_policy_semantics ... ok
+test g06_stress_commits_racing_veto_toggles_never_commit_under_veto ... FAILED
+
+failures:
+
+---- g03_veto_in_the_precommit_window_cannot_be_missed stdout ----
+
+thread 'g03_veto_in_the_precommit_window_cannot_be_missed' (18318) panicked at crates/cathedral-core/tests/law_gate.rs:259:9:
+a commit ordered AFTER an effective veto exists (commit seq 2, veto seq 1): the veto was missed
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: law_gate::g03_veto_in_the_precommit_window_cannot_be_missed
+             at ./tests/law_gate.rs:259:9
+   3: law_gate::g03_veto_in_the_precommit_window_cannot_be_missed::{closure#0}
+             at ./tests/law_gate.rs:254:55
+   4: <law_gate::g03_veto_in_the_precommit_window_cannot_be_missed::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   5: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- g04_revocation_in_the_precommit_window_cannot_be_missed stdout ----
+
+thread 'g04_revocation_in_the_precommit_window_cannot_be_missed' (18319) panicked at crates/cathedral-core/tests/law_gate.rs:288:27:
+commit (seq 2) used a grant revoked earlier (seq 1)
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: law_gate::g04_revocation_in_the_precommit_window_cannot_be_missed
+             at ./tests/law_gate.rs:288:27
+   3: law_gate::g04_revocation_in_the_precommit_window_cannot_be_missed::{closure#0}
+             at ./tests/law_gate.rs:266:61
+   4: <law_gate::g04_revocation_in_the_precommit_window_cannot_be_missed::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   5: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit stdout ----
+
+thread 'g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit' (18317) panicked at crates/cathedral-core/tests/law_gate.rs:33:42:
+open core: StoreInconsistent("seq 2: committed while the veto was engaged (veto_seq 1)")
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1867:5
+   3: <core::result::Result<cathedral_core::Core, cathedral_core::Refusal>>::expect
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1185:23
+   4: <law_gate::Env>::core
+             at ./tests/law_gate.rs:33:42
+   5: law_gate::g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit
+             at ./tests/law_gate.rs:235:20
+   6: law_gate::g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit::{closure#0}
+             at ./tests/law_gate.rs:232:80
+   7: <law_gate::g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   8: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- g06_stress_commits_racing_veto_toggles_never_commit_under_veto stdout ----
+G06 totals: committed=47 vetoed=265 prior_root_lost=119
+
+thread 'g06_stress_commits_racing_veto_toggles_never_commit_under_veto' (18324) panicked at crates/cathedral-core/tests/law_gate.rs:33:42:
+open core: StoreInconsistent("seq 36: committed while the veto was engaged (veto_seq 17)")
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1867:5
+   3: <core::result::Result<cathedral_core::Core, cathedral_core::Refusal>>::expect
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1185:23
+   4: <law_gate::Env>::core
+             at ./tests/law_gate.rs:33:42
+   5: law_gate::g06_stress_commits_racing_veto_toggles_never_commit_under_veto
+             at ./tests/law_gate.rs:366:20
+   6: law_gate::g06_stress_commits_racing_veto_toggles_never_commit_under_veto::{closure#0}
+             at ./tests/law_gate.rs:337:68
+   7: <law_gate::g06_stress_commits_racing_veto_toggles_never_commit_under_veto::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   8: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit
+    g03_veto_in_the_precommit_window_cannot_be_missed
+    g04_revocation_in_the_precommit_window_cannot_be_missed
+    g06_stress_commits_racing_veto_toggles_never_commit_under_veto
+
+test result: FAILED. 8 passed; 4 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.79s
+
+error: test failed, to rerun pass `-p cathedral-core --test law_gate`

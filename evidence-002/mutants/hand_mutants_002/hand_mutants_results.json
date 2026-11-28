@@ -1,0 +1,35 @@
+[
+ {
+  "id": "BASELINE",
+  "what": "unmutated control",
+  "status": "PASS",
+  "rc": 0,
+  "killing_tests": [],
+  "seconds": 238
+ },
+ {
+  "id": "H01",
+  "what": "C-GATE-001 veto checked inside the commit transaction",
+  "status": "KILLED",
+  "rc": 101,
+  "killing_tests": [
+   "g01_veto_ordered_before_commit_refuses_it",
+   "g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit",
+   "g05_crash_with_a_pending_veto",
+   "g06_stress_commits_racing_veto_toggles_never_commit_under_veto"
+  ],
+  "seconds": 166
+ },
+ {
+  "id": "H02",
+  "what": "C-GATE-001 revocation checked inside the commit transaction",
+  "status": "KILLED",
+  "rc": 101,
+  "killing_tests": [
+   "a05_revoked_authorization_rejected",
+   "a11_every_refusal_leaves_protected_state_unchanged",
+   "a16_restart_preserves_consumption_and_revocation"
+  ],
+  "seconds": 123
+ }
+]

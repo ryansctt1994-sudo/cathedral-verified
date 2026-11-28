@@ -1,0 +1,499 @@
+services/cathedral/src/main.rs:31:5: replace arg -> Option<String> with None
+services/cathedral/src/main.rs:31:5: replace arg -> Option<String> with Some(String::new())
+services/cathedral/src/main.rs:31:5: replace arg -> Option<String> with Some("xyzzy".into())
+services/cathedral/src/main.rs:33:33: replace need -> String with String::new()
+services/cathedral/src/main.rs:33:33: replace need -> String with "xyzzy".into()
+services/cathedral/src/main.rs:34:26: replace h32 -> H32 with Default::default()
+services/cathedral/src/main.rs:36:5: replace read_secret -> [u8; 32] with [0; 32]
+services/cathedral/src/main.rs:36:5: replace read_secret -> [u8; 32] with [1; 32]
+services/cathedral/src/main.rs:38:19: replace now -> u64 with 0
+services/cathedral/src/main.rs:38:19: replace now -> u64 with 1
+services/cathedral/src/main.rs:41:5: replace open_core -> (Core, FileConfig) with (Default::default(), Default::default())
+services/cathedral/src/main.rs:49:9: delete match arm (Some(k), Some(sock)) in open_core
+services/cathedral/src/main.rs:50:9: delete match arm (None, None) in open_core
+services/cathedral/src/main.rs:60:5: replace respond -> serde_json::Value with Default::default()
+services/cathedral/src/main.rs:61:9: delete match arm (Some(p), None) in respond
+services/cathedral/src/main.rs:65:28: replace match guard req.grant.is_none() with true in respond
+services/cathedral/src/main.rs:65:28: replace match guard req.grant.is_none() with false in respond
+services/cathedral/src/main.rs:74:5: replace peer_uid -> Option<u32> with None
+services/cathedral/src/main.rs:74:5: replace peer_uid -> Option<u32> with Some(0)
+services/cathedral/src/main.rs:74:5: replace peer_uid -> Option<u32> with Some(1)
+services/cathedral/src/main.rs:78:11: replace == with != in peer_uid
+services/cathedral/src/main.rs:82:5: replace send with ()
+services/cathedral/src/main.rs:85:5: replace recv -> Option<Vec<u8>> with None
+services/cathedral/src/main.rs:85:5: replace recv -> Option<Vec<u8>> with Some(vec![])
+services/cathedral/src/main.rs:85:5: replace recv -> Option<Vec<u8>> with Some(vec![0])
+services/cathedral/src/main.rs:85:5: replace recv -> Option<Vec<u8>> with Some(vec![1])
+services/cathedral/src/main.rs:86:10: replace > with == in recv
+services/cathedral/src/main.rs:86:10: replace > with < in recv
+services/cathedral/src/main.rs:86:10: replace > with >= in recv
+services/cathedral/src/main.rs:91:5: replace serve with ()
+services/cathedral/src/main.rs:104:24: replace match guard allow.contains(&u) with true in serve
+services/cathedral/src/main.rs:104:24: replace match guard allow.contains(&u) with false in serve
+services/cathedral/src/main.rs:105:49: replace << with >> in serve
+services/cathedral/src/main.rs:113:16: replace += with -= in serve
+services/cathedral/src/main.rs:113:16: replace += with *= in serve
+services/cathedral/src/main.rs:114:39: replace >= with < in serve
+services/cathedral/src/main.rs:119:5: replace submit with ()
+services/cathedral/src/main.rs:122:31: replace << with >> in submit
+services/cathedral/src/main.rs:129:5: replace main with ()
+services/cathedral/src/main.rs:130:9: delete match arm Some("serve") in main
+services/cathedral/src/main.rs:131:9: delete match arm Some("submit") in main
+services/cathedral/src/main.rs:132:9: delete match arm Some("apply-one") in main
+services/cathedral/src/main.rs:138:9: delete match arm Some("export") in main
+services/cathedral/src/main.rs:142:9: delete match arm Some("witness-serve") in main
+services/cathedral/src/main.rs:149:9: delete match arm Some("custody") in main
+services/cathedral/src/main.rs:154:9: delete match arm Some("try-read") in main
+services/cathedral/src/main.rs:156:23: replace match guard e.kind() == std::io::ErrorKind::PermissionDenied with true in main
+services/cathedral/src/main.rs:156:23: replace match guard e.kind() == std::io::ErrorKind::PermissionDenied with false in main
+services/cathedral/src/main.rs:156:32: replace == with != in main
+crates/cathedral-anchor/src/lib.rs:19:9: replace LocalAnchor::open -> Result<Self, String> with Ok(Default::default())
+crates/cathedral-anchor/src/lib.rs:28:5: replace row_to_cp -> Result<SignedCheckpoint, String> with Ok(Default::default())
+crates/cathedral-anchor/src/lib.rs:33:31: replace <impl Anchor for LocalAnchor>::public -> H32 with Default::default()
+crates/cathedral-anchor/src/lib.rs:35:9: replace <impl Anchor for LocalAnchor>::latest -> Result<Option<SignedCheckpoint>, String> with Ok(None)
+crates/cathedral-anchor/src/lib.rs:35:9: replace <impl Anchor for LocalAnchor>::latest -> Result<Option<SignedCheckpoint>, String> with Ok(Some(Default::default()))
+crates/cathedral-anchor/src/lib.rs:41:9: replace <impl Anchor for LocalAnchor>::advance -> Result<SignedCheckpoint, String> with Ok(Default::default())
+crates/cathedral-anchor/src/lib.rs:49:29: replace == with != in <impl Anchor for LocalAnchor>::advance
+crates/cathedral-anchor/src/lib.rs:53:47: replace <= with > in <impl Anchor for LocalAnchor>::advance
+crates/cathedral-anchor/src/lib.rs:64:31: replace <impl Anchor for UnreachableAnchor>::public -> H32 with Default::default()
+crates/cathedral-anchor/src/lib.rs:65:68: replace <impl Anchor for UnreachableAnchor>::latest -> Result<Option<SignedCheckpoint>, String> with Ok(None)
+crates/cathedral-anchor/src/lib.rs:65:68: replace <impl Anchor for UnreachableAnchor>::latest -> Result<Option<SignedCheckpoint>, String> with Ok(Some(Default::default()))
+crates/cathedral-anchor/src/lib.rs:66:78: replace <impl Anchor for UnreachableAnchor>::advance -> Result<SignedCheckpoint, String> with Ok(Default::default())
+crates/cathedral-core/src/lib.rs:62:74: replace <impl std::fmt::Display for Refusal>::fmt -> std::fmt::Result with Ok(Default::default())
+crates/cathedral-core/src/lib.rs:64:48: replace st -> Refusal with Default::default()
+crates/cathedral-core/src/lib.rs:103:5: replace crash_point with ()
+crates/cathedral-core/src/lib.rs:103:55: replace == with != in crash_point
+crates/cathedral-core/src/lib.rs:112:48: replace interleave::set with ()
+crates/cathedral-core/src/lib.rs:113:39: replace interleave::fire with ()
+crates/cathedral-core/src/lib.rs:116:5: replace hook with ()
+crates/cathedral-core/src/lib.rs:120:48: replace arr32 -> Result<H32, Refusal> with Ok(Default::default())
+crates/cathedral-core/src/lib.rs:123:5: replace genesis_ok -> Result<Policy, Refusal> with Ok(Default::default())
+crates/cathedral-core/src/lib.rs:125:80: replace match guard *prev_policy_digest == [0u8; 32] with true in genesis_ok
+crates/cathedral-core/src/lib.rs:125:80: replace match guard *prev_policy_digest == [0u8; 32] with false in genesis_ok
+crates/cathedral-core/src/lib.rs:125:100: replace == with != in genesis_ok
+crates/cathedral-core/src/lib.rs:126:45: replace || with && in genesis_ok
+crates/cathedral-core/src/lib.rs:126:25: replace != with == in genesis_ok
+crates/cathedral-core/src/lib.rs:126:48: delete ! in genesis_ok
+crates/cathedral-core/src/lib.rs:127:16: delete ! in genesis_ok
+crates/cathedral-core/src/lib.rs:135:5: replace read_authority -> Result<Authority, Refusal> with Ok(Default::default())
+crates/cathedral-core/src/lib.rs:138:153: replace != with == in read_authority
+crates/cathedral-core/src/lib.rs:145:9: replace Core::open -> Result<Core, Refusal> with Ok(Default::default())
+crates/cathedral-core/src/lib.rs:152:9: replace Core::open_witnessed -> Result<Core, Refusal> with Ok(Default::default())
+crates/cathedral-core/src/lib.rs:153:24: replace match guard k == witness.public() with true in Core::open_witnessed
+crates/cathedral-core/src/lib.rs:153:24: replace match guard k == witness.public() with false in Core::open_witnessed
+crates/cathedral-core/src/lib.rs:153:26: replace == with != in Core::open_witnessed
+crates/cathedral-core/src/lib.rs:160:9: replace Core::open_inner -> Result<Core, Refusal> with Ok(Default::default())
+crates/cathedral-core/src/lib.rs:160:28: replace != with == in Core::open_inner
+crates/cathedral-core/src/lib.rs:162:19: delete ! in Core::open_inner
+crates/cathedral-core/src/lib.rs:169:125: replace > with == in Core::open_inner
+crates/cathedral-core/src/lib.rs:169:125: replace > with < in Core::open_inner
+crates/cathedral-core/src/lib.rs:169:125: replace > with >= in Core::open_inner
+crates/cathedral-core/src/lib.rs:170:12: delete ! in Core::open_inner
+crates/cathedral-core/src/lib.rs:173:19: replace != with == in Core::open_inner
+crates/cathedral-core/src/lib.rs:183:43: replace Core::runtime_public -> H32 with Default::default()
+crates/cathedral-core/src/lib.rs:186:9: replace Core::head -> Result<(u64, H32), Refusal> with Ok((0, Default::default()))
+crates/cathedral-core/src/lib.rs:186:9: replace Core::head -> Result<(u64, H32), Refusal> with Ok((1, Default::default()))
+crates/cathedral-core/src/lib.rs:192:9: replace Core::exec_at -> Result<Option<H32>, Refusal> with Ok(None)
+crates/cathedral-core/src/lib.rs:192:9: replace Core::exec_at -> Result<Option<H32>, Refusal> with Ok(Some(Default::default()))
+crates/cathedral-core/src/lib.rs:202:9: replace Core::check_anchor -> Result<(), Refusal> with Ok(())
+crates/cathedral-core/src/lib.rs:205:51: replace match guard m.starts_with("anchor is monotonic") && tries < 8 with true in Core::check_anchor
+crates/cathedral-core/src/lib.rs:205:51: replace match guard m.starts_with("anchor is monotonic") && tries < 8 with false in Core::check_anchor
+crates/cathedral-core/src/lib.rs:205:88: replace && with || in Core::check_anchor
+crates/cathedral-core/src/lib.rs:205:97: replace < with == in Core::check_anchor
+crates/cathedral-core/src/lib.rs:205:97: replace < with > in Core::check_anchor
+crates/cathedral-core/src/lib.rs:205:97: replace < with <= in Core::check_anchor
+crates/cathedral-core/src/lib.rs:205:112: replace += with -= in Core::check_anchor
+crates/cathedral-core/src/lib.rs:205:112: replace += with *= in Core::check_anchor
+crates/cathedral-core/src/lib.rs:212:9: replace Core::check_anchor_once -> Result<(), Refusal> with Ok(())
+crates/cathedral-core/src/lib.rs:219:20: delete ! in Core::check_anchor_once
+crates/cathedral-core/src/lib.rs:223:19: replace > with == in Core::check_anchor_once
+crates/cathedral-core/src/lib.rs:223:19: replace > with < in Core::check_anchor_once
+crates/cathedral-core/src/lib.rs:223:19: replace > with >= in Core::check_anchor_once
+crates/cathedral-core/src/lib.rs:226:28: replace == with != in Core::check_anchor_once
+crates/cathedral-core/src/lib.rs:227:15: replace != with == in Core::check_anchor_once
+crates/cathedral-core/src/lib.rs:230:22: replace > with == in Core::check_anchor_once
+crates/cathedral-core/src/lib.rs:230:22: replace > with < in Core::check_anchor_once
+crates/cathedral-core/src/lib.rs:230:22: replace > with >= in Core::check_anchor_once
+crates/cathedral-core/src/lib.rs:240:9: replace Core::check_witness -> Result<(), Refusal> with Ok(())
+crates/cathedral-core/src/lib.rs:244:12: delete ! in Core::check_witness
+crates/cathedral-core/src/lib.rs:246:19: replace > with == in Core::check_witness
+crates/cathedral-core/src/lib.rs:246:19: replace > with < in Core::check_witness
+crates/cathedral-core/src/lib.rs:246:19: replace > with >= in Core::check_witness
+crates/cathedral-core/src/lib.rs:249:34: replace != with == in Core::check_witness
+crates/cathedral-core/src/lib.rs:258:9: replace Core::sync_witness -> Option<u64> with None
+crates/cathedral-core/src/lib.rs:258:9: replace Core::sync_witness -> Option<u64> with Some(0)
+crates/cathedral-core/src/lib.rs:258:9: replace Core::sync_witness -> Option<u64> with Some(1)
+crates/cathedral-core/src/lib.rs:265:23: replace match guard cp.valid_for(&self.cfg.witness_pub?) with true in Core::sync_witness
+crates/cathedral-core/src/lib.rs:265:23: replace match guard cp.valid_for(&self.cfg.witness_pub?) with false in Core::sync_witness
+crates/cathedral-core/src/lib.rs:272:9: replace Core::custody -> Result<Custody, Refusal> with Ok(Default::default())
+crates/cathedral-core/src/lib.rs:281:9: replace Core::check_consistency -> Result<(), Refusal> with Ok(())
+crates/cathedral-core/src/lib.rs:286:44: replace != with == in Core::check_consistency
+crates/cathedral-core/src/lib.rs:287:37: replace != with == in Core::check_consistency
+crates/cathedral-core/src/lib.rs:288:36: replace != with == in Core::check_consistency
+crates/cathedral-core/src/lib.rs:290:123: replace || with && in Core::check_consistency
+crates/cathedral-core/src/lib.rs:290:66: replace != with == in Core::check_consistency
+crates/cathedral-core/src/lib.rs:290:135: replace != with == in Core::check_consistency
+crates/cathedral-core/src/lib.rs:294:26: replace != with == in Core::check_consistency
+crates/cathedral-core/src/lib.rs:299:9: replace Core::id_set -> Result<BTreeSet<[u8; 16]>, Refusal> with Ok(BTreeSet::new())
+crates/cathedral-core/src/lib.rs:299:9: replace Core::id_set -> Result<BTreeSet<[u8; 16]>, Refusal> with Ok(BTreeSet::from_iter([[0; 16]]))
+crates/cathedral-core/src/lib.rs:299:9: replace Core::id_set -> Result<BTreeSet<[u8; 16]>, Refusal> with Ok(BTreeSet::from_iter([[1; 16]]))
+crates/cathedral-core/src/lib.rs:305:9: replace Core::keys -> verifier::Keys with Default::default()
+crates/cathedral-core/src/lib.rs:310:9: replace Core::sorted_state -> Result<Vec<(String, Vec<u8>)>, Refusal> with Ok(vec![])
+crates/cathedral-core/src/lib.rs:310:9: replace Core::sorted_state -> Result<Vec<(String, Vec<u8>)>, Refusal> with Ok(vec![(String::new(), vec![])])
+crates/cathedral-core/src/lib.rs:310:9: replace Core::sorted_state -> Result<Vec<(String, Vec<u8>)>, Refusal> with Ok(vec![(String::new(), vec![0])])
+crates/cathedral-core/src/lib.rs:310:9: replace Core::sorted_state -> Result<Vec<(String, Vec<u8>)>, Refusal> with Ok(vec![(String::new(), vec![1])])
+crates/cathedral-core/src/lib.rs:310:9: replace Core::sorted_state -> Result<Vec<(String, Vec<u8>)>, Refusal> with Ok(vec![("xyzzy".into(), vec![])])
+crates/cathedral-core/src/lib.rs:310:9: replace Core::sorted_state -> Result<Vec<(String, Vec<u8>)>, Refusal> with Ok(vec![("xyzzy".into(), vec![0])])
+crates/cathedral-core/src/lib.rs:310:9: replace Core::sorted_state -> Result<Vec<(String, Vec<u8>)>, Refusal> with Ok(vec![("xyzzy".into(), vec![1])])
+crates/cathedral-core/src/lib.rs:317:56: replace Core::state_root -> Result<H32, Refusal> with Ok(Default::default())
+crates/cathedral-core/src/lib.rs:319:72: replace Core::entries -> Result<Vec<(String, Vec<u8>)>, Refusal> with Ok(vec![])
+crates/cathedral-core/src/lib.rs:319:72: replace Core::entries -> Result<Vec<(String, Vec<u8>)>, Refusal> with Ok(vec![(String::new(), vec![])])
+crates/cathedral-core/src/lib.rs:319:72: replace Core::entries -> Result<Vec<(String, Vec<u8>)>, Refusal> with Ok(vec![(String::new(), vec![0])])
+crates/cathedral-core/src/lib.rs:319:72: replace Core::entries -> Result<Vec<(String, Vec<u8>)>, Refusal> with Ok(vec![(String::new(), vec![1])])
+crates/cathedral-core/src/lib.rs:319:72: replace Core::entries -> Result<Vec<(String, Vec<u8>)>, Refusal> with Ok(vec![("xyzzy".into(), vec![])])
+crates/cathedral-core/src/lib.rs:319:72: replace Core::entries -> Result<Vec<(String, Vec<u8>)>, Refusal> with Ok(vec![("xyzzy".into(), vec![0])])
+crates/cathedral-core/src/lib.rs:319:72: replace Core::entries -> Result<Vec<(String, Vec<u8>)>, Refusal> with Ok(vec![("xyzzy".into(), vec![1])])
+crates/cathedral-core/src/lib.rs:321:9: replace Core::current_value -> Result<Option<Vec<u8>>, Refusal> with Ok(None)
+crates/cathedral-core/src/lib.rs:321:9: replace Core::current_value -> Result<Option<Vec<u8>>, Refusal> with Ok(Some(vec![]))
+crates/cathedral-core/src/lib.rs:321:9: replace Core::current_value -> Result<Option<Vec<u8>>, Refusal> with Ok(Some(vec![0]))
+crates/cathedral-core/src/lib.rs:321:9: replace Core::current_value -> Result<Option<Vec<u8>>, Refusal> with Ok(Some(vec![1]))
+crates/cathedral-core/src/lib.rs:324:9: replace Core::journal_len -> Result<u64, Refusal> with Ok(0)
+crates/cathedral-core/src/lib.rs:324:9: replace Core::journal_len -> Result<u64, Refusal> with Ok(1)
+crates/cathedral-core/src/lib.rs:327:9: replace Core::counts -> Result<(u64, u64, u64, u64), Refusal> with Ok((0, 0, 0, 0))
+crates/cathedral-core/src/lib.rs:327:9: replace Core::counts -> Result<(u64, u64, u64, u64), Refusal> with Ok((0, 0, 0, 1))
+crates/cathedral-core/src/lib.rs:327:9: replace Core::counts -> Result<(u64, u64, u64, u64), Refusal> with Ok((0, 0, 1, 0))
+crates/cathedral-core/src/lib.rs:327:9: replace Core::counts -> Result<(u64, u64, u64, u64), Refusal> with Ok((0, 0, 1, 1))
+crates/cathedral-core/src/lib.rs:327:9: replace Core::counts -> Result<(u64, u64, u64, u64), Refusal> with Ok((0, 1, 0, 0))
+crates/cathedral-core/src/lib.rs:327:9: replace Core::counts -> Result<(u64, u64, u64, u64), Refusal> with Ok((0, 1, 0, 1))
+crates/cathedral-core/src/lib.rs:327:9: replace Core::counts -> Result<(u64, u64, u64, u64), Refusal> with Ok((0, 1, 1, 0))
+crates/cathedral-core/src/lib.rs:327:9: replace Core::counts -> Result<(u64, u64, u64, u64), Refusal> with Ok((0, 1, 1, 1))
+crates/cathedral-core/src/lib.rs:327:9: replace Core::counts -> Result<(u64, u64, u64, u64), Refusal> with Ok((1, 0, 0, 0))
+crates/cathedral-core/src/lib.rs:327:9: replace Core::counts -> Result<(u64, u64, u64, u64), Refusal> with Ok((1, 0, 0, 1))
+crates/cathedral-core/src/lib.rs:327:9: replace Core::counts -> Result<(u64, u64, u64, u64), Refusal> with Ok((1, 0, 1, 0))
+crates/cathedral-core/src/lib.rs:327:9: replace Core::counts -> Result<(u64, u64, u64, u64), Refusal> with Ok((1, 0, 1, 1))
+crates/cathedral-core/src/lib.rs:327:9: replace Core::counts -> Result<(u64, u64, u64, u64), Refusal> with Ok((1, 1, 0, 0))
+crates/cathedral-core/src/lib.rs:327:9: replace Core::counts -> Result<(u64, u64, u64, u64), Refusal> with Ok((1, 1, 0, 1))
+crates/cathedral-core/src/lib.rs:327:9: replace Core::counts -> Result<(u64, u64, u64, u64), Refusal> with Ok((1, 1, 1, 0))
+crates/cathedral-core/src/lib.rs:327:9: replace Core::counts -> Result<(u64, u64, u64, u64), Refusal> with Ok((1, 1, 1, 1))
+crates/cathedral-core/src/lib.rs:334:9: replace Core::snapshot -> Result<(Vec<(String, Vec<u8>)>, H32, Authority), Refusal> with Ok((vec![], Default::default(), Default::default()))
+crates/cathedral-core/src/lib.rs:334:9: replace Core::snapshot -> Result<(Vec<(String, Vec<u8>)>, H32, Authority), Refusal> with Ok((vec![(String::new(), vec![])], Default::default(), Default::default()))
+crates/cathedral-core/src/lib.rs:334:9: replace Core::snapshot -> Result<(Vec<(String, Vec<u8>)>, H32, Authority), Refusal> with Ok((vec![(String::new(), vec![0])], Default::default(), Default::default()))
+crates/cathedral-core/src/lib.rs:334:9: replace Core::snapshot -> Result<(Vec<(String, Vec<u8>)>, H32, Authority), Refusal> with Ok((vec![(String::new(), vec![1])], Default::default(), Default::default()))
+crates/cathedral-core/src/lib.rs:334:9: replace Core::snapshot -> Result<(Vec<(String, Vec<u8>)>, H32, Authority), Refusal> with Ok((vec![("xyzzy".into(), vec![])], Default::default(), Default::default()))
+crates/cathedral-core/src/lib.rs:334:9: replace Core::snapshot -> Result<(Vec<(String, Vec<u8>)>, H32, Authority), Refusal> with Ok((vec![("xyzzy".into(), vec![0])], Default::default(), Default::default()))
+crates/cathedral-core/src/lib.rs:334:9: replace Core::snapshot -> Result<(Vec<(String, Vec<u8>)>, H32, Authority), Refusal> with Ok((vec![("xyzzy".into(), vec![1])], Default::default(), Default::default()))
+crates/cathedral-core/src/lib.rs:340:61: replace Core::authority -> Result<Authority, Refusal> with Ok(Default::default())
+crates/cathedral-core/src/lib.rs:343:9: replace Core::next_seq -> Result<(u64, H32), Refusal> with Ok((0, Default::default()))
+crates/cathedral-core/src/lib.rs:343:9: replace Core::next_seq -> Result<(u64, H32), Refusal> with Ok((1, Default::default()))
+crates/cathedral-core/src/lib.rs:345:51: replace + with - in Core::next_seq
+crates/cathedral-core/src/lib.rs:345:51: replace + with * in Core::next_seq
+crates/cathedral-core/src/lib.rs:351:9: replace Core::control -> Result<ControlEntry, Refusal> with Ok(Default::default())
+crates/cathedral-core/src/lib.rs:356:21: replace != with == in Core::control
+crates/cathedral-core/src/lib.rs:357:12: delete ! in Core::control
+crates/cathedral-core/src/lib.rs:365:27: replace != with == in Core::control
+crates/cathedral-core/src/lib.rs:365:38: replace + with - in Core::control
+crates/cathedral-core/src/lib.rs:365:38: replace + with * in Core::control
+crates/cathedral-core/src/lib.rs:366:40: replace != with == in Core::control
+crates/cathedral-core/src/lib.rs:367:20: delete ! in Core::control
+crates/cathedral-core/src/lib.rs:372:30: replace != with == in Core::control
+crates/cathedral-core/src/lib.rs:372:44: replace + with - in Core::control
+crates/cathedral-core/src/lib.rs:372:44: replace + with * in Core::control
+crates/cathedral-core/src/lib.rs:397:9: replace Core::submit -> Result<Receipt, Refusal> with Ok(Default::default())
+crates/cathedral-core/src/lib.rs:398:27: replace != with == in Core::submit
+crates/cathedral-core/src/lib.rs:399:12: delete ! in Core::submit
+crates/cathedral-core/src/lib.rs:400:16: replace > with == in Core::submit
+crates/cathedral-core/src/lib.rs:400:16: replace > with < in Core::submit
+crates/cathedral-core/src/lib.rs:400:16: replace > with >= in Core::submit
+crates/cathedral-core/src/lib.rs:401:40: replace || with && in Core::submit
+crates/cathedral-core/src/lib.rs:401:24: replace != with == in Core::submit
+crates/cathedral-core/src/lib.rs:401:62: replace != with == in Core::submit
+crates/cathedral-core/src/lib.rs:426:36: replace != with == in Core::submit
+crates/cathedral-core/src/lib.rs:427:34: replace != with == in Core::submit
+crates/cathedral-core/src/lib.rs:429:12: delete ! in Core::submit
+crates/cathedral-core/src/lib.rs:435:18: replace != with == in Core::submit
+crates/cathedral-core/src/lib.rs:437:17: replace != with == in Core::submit
+crates/cathedral-core/src/lib.rs:457:68: replace || with && in Core::submit
+crates/cathedral-core/src/lib.rs:457:129: replace >= with < in Core::submit
+crates/cathedral-core/src/lib.rs:458:67: replace >= with < in Core::submit
+crates/cathedral-core/src/lib.rs:464:9: replace Core::write_state_unchecked_tx -> Result<(), Refusal> with Ok(())
+crates/cathedral-core/src/lib.rs:471:9: replace Core::write_state_unchecked with ()
+crates/cathedral-core/src/lib.rs:478:9: replace Core::export -> Result<verifier::ReproPackage, Refusal> with Ok(Default::default())
+crates/cathedral-core/src/lib.rs:487:47: replace match guard kind == "transition" with true in Core::export
+crates/cathedral-core/src/lib.rs:487:47: replace match guard kind == "transition" with false in Core::export
+crates/cathedral-core/src/lib.rs:488:44: replace match guard kind == "control" with true in Core::export
+crates/cathedral-core/src/lib.rs:488:44: replace match guard kind == "control" with false in Core::export
+crates/cathedral-core/src/lib.rs:487:52: replace == with != in Core::export
+crates/cathedral-core/src/lib.rs:488:49: replace == with != in Core::export
+crates/cathedral-core/src/lib.rs:501:5: replace restrict with ()
+crates/cathedral-core/src/verifier.rs:38:5: replace check_witnessed -> Result<u64, String> with Ok(0)
+crates/cathedral-core/src/verifier.rs:38:5: replace check_witnessed -> Result<u64, String> with Ok(1)
+crates/cathedral-core/src/verifier.rs:38:8: delete ! in check_witnessed
+crates/cathedral-core/src/verifier.rs:39:15: replace == with != in check_witnessed
+crates/cathedral-core/src/verifier.rs:40:37: replace - with + in check_witnessed
+crates/cathedral-core/src/verifier.rs:40:37: replace - with / in check_witnessed
+crates/cathedral-core/src/verifier.rs:41:11: replace != with == in check_witnessed
+crates/cathedral-core/src/verifier.rs:66:5: replace verify -> Result<Verified, String> with Ok(Default::default())
+crates/cathedral-core/src/verifier.rs:66:19: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:67:23: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:68:24: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:69:42: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:69:25: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:69:58: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:70:27: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:73:80: replace match guard *prev_policy_digest == [0u8; 32] && g0.signer == keys.governor && g0.signature_valid() && cathedral_policy::well_formed(policy) with true in verify
+crates/cathedral-core/src/verifier.rs:73:80: replace match guard *prev_policy_digest == [0u8; 32] && g0.signer == keys.governor && g0.signature_valid() && cathedral_policy::well_formed(policy) with false in verify
+crates/cathedral-core/src/verifier.rs:74:67: replace && with || in verify
+crates/cathedral-core/src/verifier.rs:74:43: replace && with || in verify
+crates/cathedral-core/src/verifier.rs:74:13: replace && with || in verify
+crates/cathedral-core/src/verifier.rs:73:100: replace == with != in verify
+crates/cathedral-core/src/verifier.rs:74:26: replace == with != in verify
+crates/cathedral-core/src/verifier.rs:85:26: replace + with - in verify
+crates/cathedral-core/src/verifier.rs:85:26: replace + with * in verify
+crates/cathedral-core/src/verifier.rs:86:24: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:87:25: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:91:38: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:92:50: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:92:34: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:92:53: delete ! in verify
+crates/cathedral-core/src/verifier.rs:95:20: delete ! in verify
+crates/cathedral-core/src/verifier.rs:98:45: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:99:75: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:99:44: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:99:31: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:99:40: replace + with - in verify
+crates/cathedral-core/src/verifier.rs:99:40: replace + with * in verify
+crates/cathedral-core/src/verifier.rs:99:67: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:99:78: delete ! in verify
+crates/cathedral-core/src/verifier.rs:105:45: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:106:31: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:106:43: replace + with - in verify
+crates/cathedral-core/src/verifier.rs:106:43: replace + with * in verify
+crates/cathedral-core/src/verifier.rs:110:45: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:111:28: delete ! in verify
+crates/cathedral-core/src/verifier.rs:118:33: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:120:36: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:121:50: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:121:35: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:121:53: delete ! in verify
+crates/cathedral-core/src/verifier.rs:122:39: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:123:50: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:123:32: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:123:72: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:124:34: replace > with == in verify
+crates/cathedral-core/src/verifier.rs:124:34: replace > with < in verify
+crates/cathedral-core/src/verifier.rs:124:34: replace > with >= in verify
+crates/cathedral-core/src/verifier.rs:127:53: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:127:44: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:127:78: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:128:74: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:128:47: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:128:38: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:128:66: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:128:88: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:130:20: delete ! in verify
+crates/cathedral-core/src/verifier.rs:131:20: delete ! in verify
+crates/cathedral-core/src/verifier.rs:133:40: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:133:32: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:133:72: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:135:38: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:136:50: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:136:34: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:136:53: delete ! in verify
+crates/cathedral-core/src/verifier.rs:139:41: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:143:29: replace += with -= in verify
+crates/cathedral-core/src/verifier.rs:143:29: replace += with *= in verify
+crates/cathedral-core/src/verifier.rs:150:29: replace && with || in verify
+crates/cathedral-core/src/verifier.rs:152:12: delete ! in verify
+crates/cathedral-core/src/verifier.rs:153:28: replace == with != in verify
+crates/cathedral-core/src/verifier.rs:153:83: replace - with + in verify
+crates/cathedral-core/src/verifier.rs:153:83: replace - with / in verify
+crates/cathedral-core/src/verifier.rs:154:15: replace != with == in verify
+crates/cathedral-issuer/src/lib.rs:14:33: replace Issuer::generate -> Self with Default::default()
+crates/cathedral-issuer/src/lib.rs:15:52: replace Issuer::from_secret -> Self with Default::default()
+crates/cathedral-issuer/src/lib.rs:16:35: replace Issuer::public -> H32 with Default::default()
+crates/cathedral-issuer/src/lib.rs:20:9: replace Issuer::issue_set -> SignedGrant with Default::default()
+crates/cathedral-issuer/src/lib.rs:27:65: replace Issuer::revoke -> SignedControl with Default::default()
+crates/cathedral-policy/src/lib.rs:64:49: replace Decision::deny -> Self with Default::default()
+crates/cathedral-policy/src/lib.rs:65:37: replace Decision::allowed -> bool with true
+crates/cathedral-policy/src/lib.rs:65:37: replace Decision::allowed -> bool with false
+crates/cathedral-policy/src/lib.rs:68:33: replace key_char_ok -> bool with true
+crates/cathedral-policy/src/lib.rs:68:33: replace key_char_ok -> bool with false
+crates/cathedral-policy/src/lib.rs:68:78: replace || with && in key_char_ok
+crates/cathedral-policy/src/lib.rs:68:56: replace || with && in key_char_ok
+crates/cathedral-policy/src/lib.rs:72:5: replace constitutional_check -> Option<ReasonCode> with None
+crates/cathedral-policy/src/lib.rs:72:5: replace constitutional_check -> Option<ReasonCode> with Some(Default::default())
+crates/cathedral-policy/src/lib.rs:74:16: replace > with == in constitutional_check
+crates/cathedral-policy/src/lib.rs:74:16: replace > with < in constitutional_check
+crates/cathedral-policy/src/lib.rs:74:16: replace > with >= in constitutional_check
+crates/cathedral-policy/src/lib.rs:75:8: delete ! in constitutional_check
+crates/cathedral-policy/src/lib.rs:77:18: replace > with == in constitutional_check
+crates/cathedral-policy/src/lib.rs:77:18: replace > with < in constitutional_check
+crates/cathedral-policy/src/lib.rs:77:18: replace > with >= in constitutional_check
+crates/cathedral-policy/src/lib.rs:84:5: replace well_formed -> bool with true
+crates/cathedral-policy/src/lib.rs:84:5: replace well_formed -> bool with false
+crates/cathedral-policy/src/lib.rs:85:9: replace && with || in well_formed
+crates/cathedral-policy/src/lib.rs:84:19: replace <= with > in well_formed
+crates/cathedral-policy/src/lib.rs:85:69: replace && with || in well_formed
+crates/cathedral-policy/src/lib.rs:85:54: replace <= with > in well_formed
+crates/cathedral-policy/src/lib.rs:90:5: replace evaluate -> Decision with Default::default()
+crates/cathedral-policy/src/lib.rs:90:8: delete ! in evaluate
+crates/cathedral-policy/src/lib.rs:94:35: replace > with == in evaluate
+crates/cathedral-policy/src/lib.rs:94:35: replace > with < in evaluate
+crates/cathedral-policy/src/lib.rs:94:35: replace > with >= in evaluate
+crates/cathedral-policy/src/lib.rs:102:5: replace put_bytes with ()
+crates/cathedral-policy/src/lib.rs:108:5: replace canonical -> Vec<u8> with vec![]
+crates/cathedral-policy/src/lib.rs:108:5: replace canonical -> Vec<u8> with vec![0]
+crates/cathedral-policy/src/lib.rs:108:5: replace canonical -> Vec<u8> with vec![1]
+crates/cathedral-types/src/lib.rs:56:43: replace policy_digest -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:63:9: replace Enc::put_bytes -> &mut Self with Box::leak(Box::new(Default::default()))
+crates/cathedral-types/src/lib.rs:66:54: replace Enc::put_u64 -> &mut Self with Box::leak(Box::new(Default::default()))
+crates/cathedral-types/src/lib.rs:67:43: replace Enc::finish -> Vec<u8> with vec![]
+crates/cathedral-types/src/lib.rs:67:43: replace Enc::finish -> Vec<u8> with vec![0]
+crates/cathedral-types/src/lib.rs:67:43: replace Enc::finish -> Vec<u8> with vec![1]
+crates/cathedral-types/src/lib.rs:70:50: replace hash -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:71:27: replace genesis -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:72:38: replace value_hash -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:76:5: replace state_root -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:84:5: replace root_after_set -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:84:72: replace != with == in root_after_set
+crates/cathedral-types/src/lib.rs:93:89: replace hexser::ser -> Result<S::Ok, S::Error> with Ok(Default::default())
+crates/cathedral-types/src/lib.rs:95:9: replace hexser::de_vec -> Result<Vec<u8>, D::Error> with Ok(vec![])
+crates/cathedral-types/src/lib.rs:95:9: replace hexser::de_vec -> Result<Vec<u8>, D::Error> with Ok(vec![0])
+crates/cathedral-types/src/lib.rs:95:9: replace hexser::de_vec -> Result<Vec<u8>, D::Error> with Ok(vec![1])
+crates/cathedral-types/src/lib.rs:98:9: replace hexser::de_arr -> Result<[u8; N], D::Error> with Ok([0; N])
+crates/cathedral-types/src/lib.rs:98:9: replace hexser::de_arr -> Result<[u8; N], D::Error> with Ok([1; N])
+crates/cathedral-types/src/lib.rs:114:9: replace Proposal::canonical -> Vec<u8> with vec![]
+crates/cathedral-types/src/lib.rs:114:9: replace Proposal::canonical -> Vec<u8> with vec![0]
+crates/cathedral-types/src/lib.rs:114:9: replace Proposal::canonical -> Vec<u8> with vec![1]
+crates/cathedral-types/src/lib.rs:116:33: replace Proposal::hash -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:143:9: replace Grant::canonical -> Vec<u8> with vec![]
+crates/cathedral-types/src/lib.rs:143:9: replace Grant::canonical -> Vec<u8> with vec![0]
+crates/cathedral-types/src/lib.rs:143:9: replace Grant::canonical -> Vec<u8> with vec![1]
+crates/cathedral-types/src/lib.rs:156:52: replace SignedGrant::signing_message -> Vec<u8> with vec![]
+crates/cathedral-types/src/lib.rs:156:52: replace SignedGrant::signing_message -> Vec<u8> with vec![0]
+crates/cathedral-types/src/lib.rs:156:52: replace SignedGrant::signing_message -> Vec<u8> with vec![1]
+crates/cathedral-types/src/lib.rs:157:45: replace SignedGrant::signature_valid -> bool with true
+crates/cathedral-types/src/lib.rs:157:45: replace SignedGrant::signature_valid -> bool with false
+crates/cathedral-types/src/lib.rs:159:9: replace SignedGrant::hash -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:186:9: replace ControlBody::canonical -> Vec<u8> with vec![]
+crates/cathedral-types/src/lib.rs:186:9: replace ControlBody::canonical -> Vec<u8> with vec![0]
+crates/cathedral-types/src/lib.rs:186:9: replace ControlBody::canonical -> Vec<u8> with vec![1]
+crates/cathedral-types/src/lib.rs:208:9: replace SignedControl::signing_message -> Vec<u8> with vec![]
+crates/cathedral-types/src/lib.rs:208:9: replace SignedControl::signing_message -> Vec<u8> with vec![0]
+crates/cathedral-types/src/lib.rs:208:9: replace SignedControl::signing_message -> Vec<u8> with vec![1]
+crates/cathedral-types/src/lib.rs:215:45: replace SignedControl::signature_valid -> bool with true
+crates/cathedral-types/src/lib.rs:215:45: replace SignedControl::signature_valid -> bool with false
+crates/cathedral-types/src/lib.rs:217:9: replace SignedControl::hash -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:227:5: replace transition_commitment -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:233:5: replace control_commitment -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:237:5: replace observation_message -> Vec<u8> with vec![]
+crates/cathedral-types/src/lib.rs:237:5: replace observation_message -> Vec<u8> with vec![0]
+crates/cathedral-types/src/lib.rs:237:5: replace observation_message -> Vec<u8> with vec![1]
+crates/cathedral-types/src/lib.rs:241:5: replace checkpoint_message -> Vec<u8> with vec![]
+crates/cathedral-types/src/lib.rs:241:5: replace checkpoint_message -> Vec<u8> with vec![0]
+crates/cathedral-types/src/lib.rs:241:5: replace checkpoint_message -> Vec<u8> with vec![1]
+crates/cathedral-types/src/lib.rs:295:32: replace LedgerEntry::seq -> u64 with 0
+crates/cathedral-types/src/lib.rs:295:32: replace LedgerEntry::seq -> u64 with 1
+crates/cathedral-types/src/lib.rs:296:33: replace LedgerEntry::prev -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:297:33: replace LedgerEntry::exec -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:298:52: replace LedgerEntry::transition -> Option<&Receipt> with None
+crates/cathedral-types/src/lib.rs:298:52: replace LedgerEntry::transition -> Option<&Receipt> with Some(Box::leak(Box::new(Default::default())))
+crates/cathedral-types/src/lib.rs:298:65: delete match arm Self::Transition(r) in LedgerEntry::transition
+crates/cathedral-types/src/lib.rs:299:64: replace LedgerEntry::transition_mut -> Option<&mut Receipt> with None
+crates/cathedral-types/src/lib.rs:299:64: replace LedgerEntry::transition_mut -> Option<&mut Receipt> with Some(Box::leak(Box::new(Default::default())))
+crates/cathedral-types/src/lib.rs:299:77: delete match arm Self::Transition(r) in LedgerEntry::transition_mut
+crates/cathedral-types/src/lib.rs:314:9: replace SignedCheckpoint::valid_for -> bool with true
+crates/cathedral-types/src/lib.rs:314:9: replace SignedCheckpoint::valid_for -> bool with false
+crates/cathedral-types/src/lib.rs:314:45: replace && with || in SignedCheckpoint::valid_for
+crates/cathedral-types/src/lib.rs:314:26: replace == with != in SignedCheckpoint::valid_for
+crates/cathedral-types/src/lib.rs:331:5: replace witness_message -> Vec<u8> with vec![]
+crates/cathedral-types/src/lib.rs:331:5: replace witness_message -> Vec<u8> with vec![0]
+crates/cathedral-types/src/lib.rs:331:5: replace witness_message -> Vec<u8> with vec![1]
+crates/cathedral-types/src/lib.rs:348:9: replace WitnessCheckpoint::valid_for -> bool with true
+crates/cathedral-types/src/lib.rs:348:9: replace WitnessCheckpoint::valid_for -> bool with false
+crates/cathedral-types/src/lib.rs:348:39: replace && with || in WitnessCheckpoint::valid_for
+crates/cathedral-types/src/lib.rs:348:27: replace == with != in WitnessCheckpoint::valid_for
+crates/cathedral-types/src/lib.rs:353:35: replace new_secret -> [u8; 32] with [0; 32]
+crates/cathedral-types/src/lib.rs:353:35: replace new_secret -> [u8; 32] with [1; 32]
+crates/cathedral-types/src/lib.rs:354:33: replace new_id16 -> [u8; 16] with [0; 16]
+crates/cathedral-types/src/lib.rs:354:33: replace new_id16 -> [u8; 16] with [1; 16]
+crates/cathedral-types/src/lib.rs:355:47: replace public_key -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:357:5: replace sign -> [u8; 64] with [0; 64]
+crates/cathedral-types/src/lib.rs:357:5: replace sign -> [u8; 64] with [1; 64]
+crates/cathedral-types/src/lib.rs:361:5: replace verify -> bool with true
+crates/cathedral-types/src/lib.rs:361:5: replace verify -> bool with false
+crates/cathedral-witness/src/lib.rs:38:5: replace decide -> Result<Vec<&'a LinkRecord>, WitnessRefusal> with Ok(vec![])
+crates/cathedral-witness/src/lib.rs:38:5: replace decide -> Result<Vec<&'a LinkRecord>, WitnessRefusal> with Ok(vec![Box::leak(Box::new(Default::default()))])
+crates/cathedral-witness/src/lib.rs:42:5: replace decide_from -> Result<Vec<&'a LinkRecord>, WitnessRefusal> with Ok(vec![])
+crates/cathedral-witness/src/lib.rs:42:5: replace decide_from -> Result<Vec<&'a LinkRecord>, WitnessRefusal> with Ok(vec![Box::leak(Box::new(Default::default()))])
+crates/cathedral-witness/src/lib.rs:49:5: replace decide_generic -> Result<Vec<usize>, WitnessRefusal> with Ok(vec![])
+crates/cathedral-witness/src/lib.rs:49:5: replace decide_generic -> Result<Vec<usize>, WitnessRefusal> with Ok(vec![0])
+crates/cathedral-witness/src/lib.rs:49:5: replace decide_generic -> Result<Vec<usize>, WitnessRefusal> with Ok(vec![1])
+crates/cathedral-witness/src/lib.rs:50:35: replace == with != in decide_generic
+crates/cathedral-witness/src/lib.rs:53:16: replace == with != in decide_generic
+crates/cathedral-witness/src/lib.rs:53:73: replace + with - in decide_generic
+crates/cathedral-witness/src/lib.rs:53:73: replace + with * in decide_generic
+crates/cathedral-witness/src/lib.rs:54:16: replace <= with > in decide_generic
+crates/cathedral-witness/src/lib.rs:56:33: replace match guard p == prev && h == head with true in decide_generic
+crates/cathedral-witness/src/lib.rs:56:33: replace match guard p == prev && h == head with false in decide_generic
+crates/cathedral-witness/src/lib.rs:56:43: replace && with || in decide_generic
+crates/cathedral-witness/src/lib.rs:56:35: replace == with != in decide_generic
+crates/cathedral-witness/src/lib.rs:56:48: replace == with != in decide_generic
+crates/cathedral-witness/src/lib.rs:60:16: replace != with == in decide_generic
+crates/cathedral-witness/src/lib.rs:60:26: replace + with - in decide_generic
+crates/cathedral-witness/src/lib.rs:60:26: replace + with * in decide_generic
+crates/cathedral-witness/src/lib.rs:60:82: replace + with - in decide_generic
+crates/cathedral-witness/src/lib.rs:60:82: replace + with * in decide_generic
+crates/cathedral-witness/src/lib.rs:61:17: replace != with == in decide_generic
+crates/cathedral-witness/src/lib.rs:72:9: replace LocalWitness::open -> Result<Self, String> with Ok(Default::default())
+crates/cathedral-witness/src/lib.rs:72:19: delete ! in LocalWitness::open
+crates/cathedral-witness/src/lib.rs:83:9: replace LocalWitness::sign -> WitnessCheckpoint with Default::default()
+crates/cathedral-witness/src/lib.rs:88:9: replace LocalWitness::conflicts -> Vec<(u64, String)> with vec![]
+crates/cathedral-witness/src/lib.rs:88:9: replace LocalWitness::conflicts -> Vec<(u64, String)> with vec![(0, String::new())]
+crates/cathedral-witness/src/lib.rs:88:9: replace LocalWitness::conflicts -> Vec<(u64, String)> with vec![(0, "xyzzy".into())]
+crates/cathedral-witness/src/lib.rs:88:9: replace LocalWitness::conflicts -> Vec<(u64, String)> with vec![(1, String::new())]
+crates/cathedral-witness/src/lib.rs:88:9: replace LocalWitness::conflicts -> Vec<(u64, String)> with vec![(1, "xyzzy".into())]
+crates/cathedral-witness/src/lib.rs:94:37: replace h32 -> Option<H32> with None
+crates/cathedral-witness/src/lib.rs:94:37: replace h32 -> Option<H32> with Some(Default::default())
+crates/cathedral-witness/src/lib.rs:97:31: replace <impl Witness for LocalWitness>::public -> H32 with Default::default()
+crates/cathedral-witness/src/lib.rs:99:9: replace <impl Witness for LocalWitness>::latest -> Result<Option<WitnessCheckpoint>, String> with Ok(None)
+crates/cathedral-witness/src/lib.rs:99:9: replace <impl Witness for LocalWitness>::latest -> Result<Option<WitnessCheckpoint>, String> with Ok(Some(Default::default()))
+crates/cathedral-witness/src/lib.rs:105:9: replace <impl Witness for LocalWitness>::witness -> Result<WitnessCheckpoint, WitnessRefusal> with Ok(Default::default())
+crates/cathedral-witness/src/lib.rs:121:75: replace == with != in <impl Witness for LocalWitness>::witness
+crates/cathedral-witness/src/lib.rs:128:38: delete match arm WitnessRefusal::Fork{seq} | WitnessRefusal::BrokenLink{seq} in <impl Witness for LocalWitness>::witness
+crates/cathedral-witness/src/lib.rs:128:113: delete match arm WitnessRefusal::Gap{got, ..} in <impl Witness for LocalWitness>::witness
+crates/cathedral-witness/src/lib.rs:141:31: replace <impl Witness for UnreachableWitness>::public -> H32 with Default::default()
+crates/cathedral-witness/src/lib.rs:142:69: replace <impl Witness for UnreachableWitness>::latest -> Result<Option<WitnessCheckpoint>, String> with Ok(None)
+crates/cathedral-witness/src/lib.rs:142:69: replace <impl Witness for UnreachableWitness>::latest -> Result<Option<WitnessCheckpoint>, String> with Ok(Some(Default::default()))
+crates/cathedral-witness/src/lib.rs:143:88: replace <impl Witness for UnreachableWitness>::witness -> Result<WitnessCheckpoint, WitnessRefusal> with Ok(Default::default())
+crates/cathedral-witness/src/lib.rs:157:9: replace net::send -> std::io::Result<()> with Ok(())
+crates/cathedral-witness/src/lib.rs:160:9: replace net::recv -> Option<Vec<u8>> with None
+crates/cathedral-witness/src/lib.rs:160:9: replace net::recv -> Option<Vec<u8>> with Some(vec![])
+crates/cathedral-witness/src/lib.rs:160:9: replace net::recv -> Option<Vec<u8>> with Some(vec![0])
+crates/cathedral-witness/src/lib.rs:160:9: replace net::recv -> Option<Vec<u8>> with Some(vec![1])
+crates/cathedral-witness/src/lib.rs:161:14: replace > with == in net::recv
+crates/cathedral-witness/src/lib.rs:161:14: replace > with < in net::recv
+crates/cathedral-witness/src/lib.rs:161:14: replace > with >= in net::recv
+crates/cathedral-witness/src/lib.rs:165:9: replace net::peer_uid -> Option<u32> with None
+crates/cathedral-witness/src/lib.rs:165:9: replace net::peer_uid -> Option<u32> with Some(0)
+crates/cathedral-witness/src/lib.rs:165:9: replace net::peer_uid -> Option<u32> with Some(1)
+crates/cathedral-witness/src/lib.rs:169:15: replace == with != in net::peer_uid
+crates/cathedral-witness/src/lib.rs:174:9: replace net::serve with ()
+crates/cathedral-witness/src/lib.rs:183:28: replace match guard allow.contains(&u) with true in net::serve
+crates/cathedral-witness/src/lib.rs:183:28: replace match guard allow.contains(&u) with false in net::serve
+crates/cathedral-witness/src/lib.rs:183:71: replace << with >> in net::serve
+crates/cathedral-witness/src/lib.rs:187:64: replace match guard m.contains("fault injection") with true in net::serve
+crates/cathedral-witness/src/lib.rs:187:64: replace match guard m.contains("fault injection") with false in net::serve
+crates/cathedral-witness/src/lib.rs:187:101: replace += with -= in net::serve
+crates/cathedral-witness/src/lib.rs:187:101: replace += with *= in net::serve
+crates/cathedral-witness/src/lib.rs:187:132: replace >= with < in net::serve
+crates/cathedral-witness/src/lib.rs:195:15: replace += with -= in net::serve
+crates/cathedral-witness/src/lib.rs:195:15: replace += with *= in net::serve
+crates/cathedral-witness/src/lib.rs:196:38: replace >= with < in net::serve
+crates/cathedral-witness/src/lib.rs:204:13: replace net::SocketWitness::call -> Result<serde_json::Value, String> with Ok(Default::default())
+crates/cathedral-witness/src/lib.rs:207:36: replace << with >> in net::SocketWitness::call
+crates/cathedral-witness/src/lib.rs:212:35: replace net::<impl Witness for SocketWitness>::public -> H32 with Default::default()
+crates/cathedral-witness/src/lib.rs:214:13: replace net::<impl Witness for SocketWitness>::latest -> Result<Option<WitnessCheckpoint>, String> with Ok(None)
+crates/cathedral-witness/src/lib.rs:214:13: replace net::<impl Witness for SocketWitness>::latest -> Result<Option<WitnessCheckpoint>, String> with Ok(Some(Default::default()))
+crates/cathedral-witness/src/lib.rs:219:13: replace net::<impl Witness for SocketWitness>::witness -> Result<WitnessCheckpoint, WitnessRefusal> with Ok(Default::default())
+crates/cathedral-witness/src/lib.rs:222:106: delete ! in net::<impl Witness for SocketWitness>::witness

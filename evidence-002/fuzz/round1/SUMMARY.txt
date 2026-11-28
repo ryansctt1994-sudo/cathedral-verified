@@ -1,0 +1,4 @@
+stateful_ops seed=1201 budget=900s rc=0 elapsed=901s stat::number_of_executed_units: 29633 stat::peak_rss_mb:              457  corpus=870 artifacts=0 
+untrusted_inputs seed=1202 budget=600s rc=0 elapsed=622s stat::number_of_executed_units: 2850548 stat::peak_rss_mb:              547  corpus=3227 artifacts=0 
+package_tamper seed=1203 budget=600s rc=1 elapsed=43s stat::number_of_executed_units: 1460 stat::peak_rss_mb:              246  corpus=175 artifacts=1 thread '<unnamed>' (31780) panicked at fuzz_targets/package_tamper.rs:42:9:
+DONE
