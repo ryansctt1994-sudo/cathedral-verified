@@ -1,0 +1,127 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 18 tests
+test a02_unsigned_proposal_rejected ... ok
+test a04_expired_authorization_rejected ... ok
+test a01_valid_signed_set_commits ... ok
+test a03_forged_signatures_rejected ... ok
+test a06_consumed_grant_rejected ... ok
+test a07_wrong_prior_state_root_rejected ... ok
+test a10_no_bypass_path_exists ... ok
+test a05_revoked_authorization_rejected ... ok
+test a08_incorrect_claimed_post_root_rejected ... ok
+test a09_direct_protected_resource_access_denied_by_kernel ... ok
+test a13_crash_after_commit_preserves_consistent_evidence ... ok
+test a12_crash_before_commit_leaves_no_partial_transition ... ok
+test a11_every_refusal_leaves_protected_state_unchanged ... ok
+test a16_restart_preserves_consumption_and_revocation ... ok
+{"committed":{"anchored":true,"exec_commitment":"31ae814f71a01341b7a2fb44d89fa48735fdc5365ed1153bf46c9ac795300d69","grant":{"grant":{"grant_id":"ab1dd3f7ff006641893cacac10f1fa6a","issuer":"540ab46b7d53f7b13b90ed34e949951ff2cc4a1d9fea2186ee53acac2e70ba02","key":"k","not_after":1795860708,"prior_root":"681f8b6535673d1995752094a3c77a1a2cda76fd33db7000e3cf5295c5ead728","value_hash":"4e6cc1cc1d551a8b80e3e1c3730485845451884b43ee795a86996df80ff49d19","version":1},"sig":"87d2eb0193ce4d9f3bad9d030dc2b548ed255682de5dd13f258593a2a0bb678784f3a7e5f1eab1a87dad222f94cfc578f615761b95a0a2142b6e051496039f07"},"obs_sig":"f2c41b6631e070450bd1f6b641e7fef347320ac66ec562dfac5e8805ae012bd7bd6f4daf66c1b564a043ffbd6915db451619402491c05de2ba388345b9aa2304","observed_at":1795860408,"post_root":"5ea08ef5533dc66108fdcbeb7f3742d338090ce20f6fc02069c9a98919b42629","prev":"f1f9b003b03c763113b28655765d580af9accaa7b8bb4f56c8217ee7300b4842","prior_root":"681f8b6535673d1995752094a3c77a1a2cda76fd33db7000e3cf5295c5ead728","proposal":{"claimed_post_root":"5ea08ef5533dc66108fdcbeb7f3742d338090ce20f6fc02069c9a98919b42629","key":"k","value":"7030"},"runtime_pub":"192eae687fb33ac7b1b16b789f8f55ae41de5d3b10a9ab403f8b95c45fda8097","seq":3}}
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+test a17_rollback_detected_or_blocked_without_anchor ... ok
+{"refused":"PriorRootMismatch"}
+test a14_concurrent_requests_serialize ... ok
+test a18_independent_reproduction_package_verifies_and_rejects_tampering ... ok
+test a15_receipt_and_journal_tampering_detected ... FAILED
+
+failures:
+
+---- a15_receipt_and_journal_tampering_detected stdout ----
+
+thread 'a15_receipt_and_journal_tampering_detected' (21187) panicked at services/cathedral/tests/acceptance.rs:346:9:
+tamper 'truncate_tail' not detected
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: acceptance::a15_receipt_and_journal_tampering_detected
+             at ./tests/acceptance.rs:346:9
+   3: acceptance::a15_receipt_and_journal_tampering_detected::{closure#0}
+             at ./tests/acceptance.rs:327:48
+   4: <acceptance::a15_receipt_and_journal_tampering_detected::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   5: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    a15_receipt_and_journal_tampering_detected
+
+test result: FAILED. 17 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::state_root_binds_keys_values_and_length_prefixes ... ok
+test tests::domain_separation_distinguishes_contexts ... ok
+test tests::sign_verify_roundtrip_and_reject ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test crates/cathedral-core/src/lib.rs - (line 10) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling cathedral-core v0.1.0-candidate (/tmp/crmut-mvlmshl3/ws/crates/cathedral-core)
+warning: unused variable: `at`
+  --> crates/cathedral-core/src/verifier.rs:52:13
+   |
+52 |         let at = if cp.seq == 0 { Some(genesis()) } else { pkg.entries.get(cp.seq as usize - 1).map(|e| e.exec_commitment) };
+   |             ^^ help: if this is intentional, prefix it with an underscore: `_at`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cathedral-core` (lib test) generated 1 warning (1 duplicate)
+warning: `cathedral-core` (lib) generated 1 warning (run `cargo fix --lib -p cathedral-core` to apply 1 suggestion)
+   Compiling cathedral v0.1.0-candidate (/tmp/crmut-mvlmshl3/ws/services/cathedral)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.22s
+     Running unittests src/main.rs (/tmp/cr-mut-target/debug/deps/cathedral-7a0538735fa9e301)
+     Running tests/acceptance.rs (/tmp/cr-mut-target/debug/deps/acceptance-1f2a1d611d0baaed)
+error: test failed, to rerun pass `-p cathedral --test acceptance`
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_anchor-5cd24da222375084)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_core-dada9ba309c3cd23)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_issuer-5b3d426606dcae11)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_types-948ac545b70f8ad2)
+   Doc-tests cathedral_anchor
+   Doc-tests cathedral_core
+   Doc-tests cathedral_issuer
+   Doc-tests cathedral_types
+error: 1 target failed:
+    `-p cathedral --test acceptance`
