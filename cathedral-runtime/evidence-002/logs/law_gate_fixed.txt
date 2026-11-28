@@ -1,0 +1,22 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/law_gate.rs (/tmp/cr-target/debug/deps/law_gate-c38a808de41f836d)
+
+running 13 tests
+test child_committer ... ignored, helper process for g05; runs only when LAW_CHILD_CFG is set
+test g01_veto_ordered_before_commit_refuses_it ... ok
+
+running 1 test
+test g05_crash_with_a_pending_veto ... ok
+test g03_veto_in_the_precommit_window_cannot_be_missed ... ok
+test g04_revocation_in_the_precommit_window_cannot_be_missed ... ok
+test g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit ... ok
+test l01_default_denial ... ok
+test l02_constitution_is_not_overridable ... ok
+test l05_admissibility_is_not_authority ... ok
+test l03_policy_changes_require_governor_and_order ... ok
+test l04_new_epoch_invalidates_outstanding_grants ... ok
+test l06_replay_recovers_historical_policy_semantics ... ok
+test g06_stress_commits_racing_veto_toggles_never_commit_under_veto ... ok
+
+test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 6.08s
+

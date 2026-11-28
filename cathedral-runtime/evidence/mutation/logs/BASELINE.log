@@ -1,0 +1,99 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 23 tests
+test a02_unsigned_proposal_rejected ... ok
+test a04_expired_authorization_rejected ... ok
+test a01_valid_signed_set_commits ... ok
+test a04b_service_enforces_expiry_with_its_own_clock ... ok
+test a03_forged_signatures_rejected ... ok
+test a07_wrong_prior_state_root_rejected ... ok
+test a06_consumed_grant_rejected ... ok
+test a09b_protected_db_file_is_owner_only ... ok
+test a10_no_bypass_path_exists ... ok
+test a05_revoked_authorization_rejected ... ok
+test a08_incorrect_claimed_post_root_rejected ... ok
+test a09_direct_protected_resource_access_denied_by_kernel ... ok
+test a11_every_refusal_leaves_protected_state_unchanged ... ok
+test a12_crash_before_commit_leaves_no_partial_transition ... ok
+test a13_crash_after_commit_preserves_consistent_evidence ... ok
+test a16_restart_preserves_consumption_and_revocation ... ok
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+{"committed":{"anchored":true,"exec_commitment":"393133fb40a1e1b8bb2f8befd22c7b03b12af9aa91bbbffe1959e21fd4f9d386","grant":{"grant":{"grant_id":"3c48b8fa00d9632aec0a367610b827f7","issuer":"02e42b598ca7d168c685b1036094f876dbcd5f1429f002ac405da8a5cd24f433","key":"k","not_after":1795860931,"prior_root":"a9d3d109f38d7b68fc441bcedee964650c01fea34ec240c14acb583fd96d2401","value_hash":"e17a25c57248e6a0befdae06adcb65c7e5906ec90514199e9c719513eb8341c6","version":1},"sig":"a4d4fe520e0105e49b9db1008b9c030b89fcc636fe9ee8ea18a381eb63aae9bdc3e5b469662b6b211284c091f23db51c044ebf51ca8094bbb2ac3bdd06690106"},"obs_sig":"102a4c1e4c308415e7f730b6965fa09547dddb7f30a948d711393af242079ef438fc8fc42bd60def5d76070680252eff8a20766724f44bbdb4ec62705363b408","observed_at":1795860631,"post_root":"2b87bc4801b08e5a4aeb1f187add5258faed4de9b1a895f645f5222b18ba44ab","prev":"201b7295ad341a40f7dfb8db69ed2ae92aa547ab92075e885ae8a75df7f6584a","prior_root":"a9d3d109f38d7b68fc441bcedee964650c01fea34ec240c14acb583fd96d2401","proposal":{"claimed_post_root":"2b87bc4801b08e5a4aeb1f187add5258faed4de9b1a895f645f5222b18ba44ab","key":"k","value":"7033"},"runtime_pub":"5271488b172f2d635f99a0cd75e52f6967deff3182eba87571ea7118d1cdb7e2","seq":3}}
+test a15b_replayed_grant_in_forged_journal_rejected_by_both_verifiers ... ok
+test a14_concurrent_requests_serialize ... ok
+test a17_rollback_detected_or_blocked_without_anchor ... ok
+test a17b_fork_at_anchored_seq_detected ... ok
+test a17c_unreachable_anchor_blocks_even_at_genesis ... ok
+test a18_independent_reproduction_package_verifies_and_rejects_tampering ... ok
+test a15_receipt_and_journal_tampering_detected ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+
+running 2 tests
+test tests::monotonic_refuses_lower_unseen_seq ... ok
+test tests::checkpoints_verify_only_under_the_anchor_key ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::state_root_binds_keys_values_and_length_prefixes ... ok
+test tests::domain_separation_distinguishes_contexts ... ok
+test tests::sign_verify_roundtrip_and_reject ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test crates/cathedral-core/src/lib.rs - (line 10) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling cathedral-types v0.1.0-candidate (/tmp/crmut-t85kqb5u/ws/crates/cathedral-types)
+   Compiling cathedral-anchor v0.1.0-candidate (/tmp/crmut-t85kqb5u/ws/crates/cathedral-anchor)
+   Compiling cathedral-issuer v0.1.0-candidate (/tmp/crmut-t85kqb5u/ws/crates/cathedral-issuer)
+   Compiling cathedral-core v0.1.0-candidate (/tmp/crmut-t85kqb5u/ws/crates/cathedral-core)
+   Compiling cathedral v0.1.0-candidate (/tmp/crmut-t85kqb5u/ws/services/cathedral)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.47s
+     Running unittests src/main.rs (/tmp/cr-mut-target/debug/deps/cathedral-7a0538735fa9e301)
+     Running tests/acceptance.rs (/tmp/cr-mut-target/debug/deps/acceptance-1f2a1d611d0baaed)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_anchor-5cd24da222375084)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_core-dada9ba309c3cd23)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_issuer-5b3d426606dcae11)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_types-948ac545b70f8ad2)
+   Doc-tests cathedral_anchor
+   Doc-tests cathedral_core
+   Doc-tests cathedral_issuer
+   Doc-tests cathedral_types

@@ -1,0 +1,43 @@
+   Compiling cathedral-core v0.2.0-candidate (/home/user/t81audit/cathedral-runtime/crates/cathedral-core)
+    Finished `release` profile [optimized] target(s) in 5.02s
+     Running tests/stress.rs (/tmp/cr-target/release/deps/stress-3729085cbb8246c9)
+
+running 1 test
+seed 1: Tally { commits: 55, replays_refused: 22, revoked_refused: 6, vetoed: 44, lost_race: 6, reopens: 78 }
+seed 2: Tally { commits: 79, replays_refused: 29, revoked_refused: 11, vetoed: 15, lost_race: 6, reopens: 77 }
+seed 3: Tally { commits: 60, replays_refused: 29, revoked_refused: 4, vetoed: 31, lost_race: 9, reopens: 83 }
+seed 4: Tally { commits: 67, replays_refused: 35, revoked_refused: 7, vetoed: 18, lost_race: 11, reopens: 77 }
+seed 5: Tally { commits: 82, replays_refused: 28, revoked_refused: 10, vetoed: 9, lost_race: 6, reopens: 75 }
+seed 6: Tally { commits: 86, replays_refused: 32, revoked_refused: 5, vetoed: 20, lost_race: 4, reopens: 69 }
+seed 7: Tally { commits: 92, replays_refused: 31, revoked_refused: 7, vetoed: 11, lost_race: 6, reopens: 73 }
+seed 8: Tally { commits: 73, replays_refused: 38, revoked_refused: 7, vetoed: 26, lost_race: 10, reopens: 69 }
+seed 9: Tally { commits: 71, replays_refused: 38, revoked_refused: 7, vetoed: 24, lost_race: 7, reopens: 74 }
+
+thread '<unnamed>' (3252) panicked at crates/cathedral-core/tests/stress.rs:93:61:
+seed 10 t2: concurrent reopen refused: AnchorMissing("anchor is monotonic: seq 7 <= 9")
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+   1: core::panicking::panic_fmt
+   2: stress::run_seed::{closure#0}::{closure#0}::{closure#0}
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+thread 'seeded_concurrency_stress' (3190) panicked at crates/cathedral-core/tests/stress.rs:105:50:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+   1: core::panicking::panic_fmt
+   2: core::result::unwrap_failed
+   3: <alloc::vec::into_iter::IntoIter<std::thread::join_handle::JoinHandle<stress::Tally>> as core::iter::traits::iterator::Iterator>::fold::<stress::Tally, core::iter::adapters::map::map_fold<std::thread::join_handle::JoinHandle<stress::Tally>, stress::Tally, stress::Tally, stress::run_seed::{closure#2}, stress::run_seed::{closure#3}>::{closure#0}>
+   4: stress::seeded_concurrency_stress
+   5: <stress::seeded_concurrency_stress::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+test seeded_concurrency_stress ... FAILED
+
+failures:
+
+failures:
+    seeded_concurrency_stress
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.84s
+
+error: test failed, to rerun pass `-p cathedral-core --test stress`

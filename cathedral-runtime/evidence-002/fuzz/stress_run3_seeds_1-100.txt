@@ -1,0 +1,111 @@
+   Compiling cathedral-core v0.2.0-candidate (/home/user/t81audit/cathedral-runtime/crates/cathedral-core)
+    Finished `release` profile [optimized] target(s) in 5.03s
+     Running tests/stress.rs (/tmp/cr-target/release/deps/stress-3729085cbb8246c9)
+
+running 1 test
+seed 1: Tally { commits: 64, replays_refused: 29, revoked_refused: 8, vetoed: 27, lost_race: 5, reopens: 78 }
+seed 2: Tally { commits: 74, replays_refused: 27, revoked_refused: 4, vetoed: 25, lost_race: 10, reopens: 77 }
+seed 3: Tally { commits: 49, replays_refused: 16, revoked_refused: 9, vetoed: 53, lost_race: 5, reopens: 83 }
+seed 4: Tally { commits: 66, replays_refused: 29, revoked_refused: 8, vetoed: 28, lost_race: 7, reopens: 77 }
+seed 5: Tally { commits: 72, replays_refused: 28, revoked_refused: 5, vetoed: 21, lost_race: 9, reopens: 75 }
+seed 6: Tally { commits: 78, replays_refused: 30, revoked_refused: 9, vetoed: 21, lost_race: 9, reopens: 69 }
+seed 7: Tally { commits: 80, replays_refused: 28, revoked_refused: 7, vetoed: 23, lost_race: 8, reopens: 74 }
+seed 8: Tally { commits: 50, replays_refused: 23, revoked_refused: 5, vetoed: 68, lost_race: 8, reopens: 69 }
+seed 9: Tally { commits: 59, replays_refused: 29, revoked_refused: 6, vetoed: 50, lost_race: 3, reopens: 74 }
+seed 10: Tally { commits: 61, replays_refused: 34, revoked_refused: 3, vetoed: 42, lost_race: 9, reopens: 79 }
+seed 11: Tally { commits: 58, replays_refused: 21, revoked_refused: 3, vetoed: 64, lost_race: 4, reopens: 69 }
+seed 12: Tally { commits: 74, replays_refused: 27, revoked_refused: 11, vetoed: 14, lost_race: 7, reopens: 73 }
+seed 13: Tally { commits: 76, replays_refused: 41, revoked_refused: 7, vetoed: 16, lost_race: 10, reopens: 59 }
+seed 14: Tally { commits: 60, replays_refused: 27, revoked_refused: 16, vetoed: 19, lost_race: 5, reopens: 84 }
+seed 15: Tally { commits: 65, replays_refused: 18, revoked_refused: 3, vetoed: 41, lost_race: 9, reopens: 78 }
+seed 16: Tally { commits: 76, replays_refused: 20, revoked_refused: 7, vetoed: 40, lost_race: 9, reopens: 68 }
+seed 17: Tally { commits: 47, replays_refused: 25, revoked_refused: 5, vetoed: 60, lost_race: 6, reopens: 73 }
+seed 18: Tally { commits: 62, replays_refused: 22, revoked_refused: 10, vetoed: 45, lost_race: 4, reopens: 73 }
+seed 19: Tally { commits: 84, replays_refused: 25, revoked_refused: 11, vetoed: 19, lost_race: 11, reopens: 67 }
+seed 20: Tally { commits: 83, replays_refused: 29, revoked_refused: 5, vetoed: 17, lost_race: 9, reopens: 73 }
+seed 21: Tally { commits: 61, replays_refused: 21, revoked_refused: 9, vetoed: 39, lost_race: 9, reopens: 68 }
+seed 22: Tally { commits: 78, replays_refused: 34, revoked_refused: 7, vetoed: 20, lost_race: 9, reopens: 70 }
+seed 23: Tally { commits: 62, replays_refused: 36, revoked_refused: 11, vetoed: 17, lost_race: 11, reopens: 77 }
+seed 24: Tally { commits: 76, replays_refused: 32, revoked_refused: 6, vetoed: 25, lost_race: 8, reopens: 68 }
+seed 25: Tally { commits: 68, replays_refused: 25, revoked_refused: 6, vetoed: 38, lost_race: 5, reopens: 73 }
+seed 26: Tally { commits: 69, replays_refused: 23, revoked_refused: 9, vetoed: 42, lost_race: 4, reopens: 73 }
+seed 27: Tally { commits: 80, replays_refused: 26, revoked_refused: 11, vetoed: 12, lost_race: 11, reopens: 78 }
+seed 28: Tally { commits: 79, replays_refused: 34, revoked_refused: 11, vetoed: 5, lost_race: 11, reopens: 73 }
+seed 29: Tally { commits: 70, replays_refused: 25, revoked_refused: 17, vetoed: 21, lost_race: 2, reopens: 72 }
+seed 30: Tally { commits: 74, replays_refused: 35, revoked_refused: 11, vetoed: 11, lost_race: 3, reopens: 86 }
+seed 31: Tally { commits: 83, replays_refused: 39, revoked_refused: 0, vetoed: 20, lost_race: 6, reopens: 69 }
+seed 32: Tally { commits: 69, replays_refused: 31, revoked_refused: 7, vetoed: 27, lost_race: 8, reopens: 75 }
+seed 33: Tally { commits: 62, replays_refused: 34, revoked_refused: 5, vetoed: 58, lost_race: 3, reopens: 58 }
+seed 34: Tally { commits: 74, replays_refused: 29, revoked_refused: 11, vetoed: 19, lost_race: 9, reopens: 70 }
+seed 35: Tally { commits: 62, replays_refused: 35, revoked_refused: 8, vetoed: 42, lost_race: 7, reopens: 64 }
+seed 36: Tally { commits: 76, replays_refused: 27, revoked_refused: 6, vetoed: 24, lost_race: 5, reopens: 71 }
+seed 37: Tally { commits: 31, replays_refused: 7, revoked_refused: 2, vetoed: 95, lost_race: 3, reopens: 77 }
+seed 38: Tally { commits: 79, replays_refused: 25, revoked_refused: 5, vetoed: 25, lost_race: 10, reopens: 68 }
+seed 39: Tally { commits: 87, replays_refused: 32, revoked_refused: 8, vetoed: 10, lost_race: 10, reopens: 57 }
+seed 40: Tally { commits: 62, replays_refused: 24, revoked_refused: 8, vetoed: 29, lost_race: 6, reopens: 80 }
+seed 41: Tally { commits: 77, replays_refused: 37, revoked_refused: 4, vetoed: 19, lost_race: 5, reopens: 69 }
+seed 42: Tally { commits: 83, replays_refused: 30, revoked_refused: 6, vetoed: 36, lost_race: 9, reopens: 53 }
+seed 43: Tally { commits: 57, replays_refused: 23, revoked_refused: 8, vetoed: 44, lost_race: 8, reopens: 80 }
+seed 44: Tally { commits: 73, replays_refused: 34, revoked_refused: 7, vetoed: 23, lost_race: 10, reopens: 68 }
+seed 45: Tally { commits: 72, replays_refused: 33, revoked_refused: 7, vetoed: 38, lost_race: 6, reopens: 60 }
+seed 46: Tally { commits: 52, replays_refused: 26, revoked_refused: 6, vetoed: 56, lost_race: 8, reopens: 66 }
+seed 47: Tally { commits: 78, replays_refused: 35, revoked_refused: 9, vetoed: 17, lost_race: 4, reopens: 70 }
+seed 48: Tally { commits: 69, replays_refused: 37, revoked_refused: 14, vetoed: 14, lost_race: 5, reopens: 73 }
+seed 49: Tally { commits: 67, replays_refused: 30, revoked_refused: 7, vetoed: 42, lost_race: 6, reopens: 61 }
+seed 50: Tally { commits: 71, replays_refused: 29, revoked_refused: 9, vetoed: 24, lost_race: 5, reopens: 76 }
+seed 51: Tally { commits: 55, replays_refused: 34, revoked_refused: 6, vetoed: 37, lost_race: 5, reopens: 77 }
+seed 52: Tally { commits: 78, replays_refused: 33, revoked_refused: 4, vetoed: 10, lost_race: 13, reopens: 71 }
+seed 53: Tally { commits: 71, replays_refused: 25, revoked_refused: 11, vetoed: 32, lost_race: 5, reopens: 74 }
+seed 54: Tally { commits: 84, replays_refused: 29, revoked_refused: 11, vetoed: 7, lost_race: 10, reopens: 73 }
+seed 55: Tally { commits: 79, replays_refused: 31, revoked_refused: 6, vetoed: 28, lost_race: 9, reopens: 66 }
+seed 56: Tally { commits: 65, replays_refused: 31, revoked_refused: 21, vetoed: 16, lost_race: 7, reopens: 73 }
+seed 57: Tally { commits: 66, replays_refused: 25, revoked_refused: 10, vetoed: 31, lost_race: 5, reopens: 76 }
+seed 58: Tally { commits: 40, replays_refused: 14, revoked_refused: 5, vetoed: 77, lost_race: 6, reopens: 68 }
+seed 59: Tally { commits: 68, replays_refused: 26, revoked_refused: 12, vetoed: 21, lost_race: 6, reopens: 77 }
+seed 60: Tally { commits: 80, replays_refused: 25, revoked_refused: 10, vetoed: 8, lost_race: 7, reopens: 82 }
+seed 61: Tally { commits: 85, replays_refused: 33, revoked_refused: 6, vetoed: 27, lost_race: 5, reopens: 63 }
+seed 62: Tally { commits: 88, replays_refused: 33, revoked_refused: 9, vetoed: 7, lost_race: 8, reopens: 59 }
+seed 63: Tally { commits: 69, replays_refused: 21, revoked_refused: 3, vetoed: 48, lost_race: 7, reopens: 65 }
+seed 64: Tally { commits: 55, replays_refused: 21, revoked_refused: 8, vetoed: 52, lost_race: 10, reopens: 68 }
+seed 65: Tally { commits: 66, replays_refused: 30, revoked_refused: 10, vetoed: 28, lost_race: 8, reopens: 73 }
+seed 66: Tally { commits: 57, replays_refused: 30, revoked_refused: 5, vetoed: 44, lost_race: 2, reopens: 78 }
+seed 67: Tally { commits: 58, replays_refused: 34, revoked_refused: 14, vetoed: 22, lost_race: 9, reopens: 76 }
+seed 68: Tally { commits: 71, replays_refused: 20, revoked_refused: 10, vetoed: 38, lost_race: 4, reopens: 69 }
+seed 69: Tally { commits: 69, replays_refused: 28, revoked_refused: 4, vetoed: 44, lost_race: 4, reopens: 73 }
+seed 70: Tally { commits: 82, replays_refused: 22, revoked_refused: 11, vetoed: 15, lost_race: 14, reopens: 68 }
+seed 71: Tally { commits: 52, replays_refused: 20, revoked_refused: 7, vetoed: 54, lost_race: 2, reopens: 76 }
+seed 72: Tally { commits: 58, replays_refused: 21, revoked_refused: 5, vetoed: 44, lost_race: 12, reopens: 73 }
+seed 73: Tally { commits: 83, replays_refused: 33, revoked_refused: 6, vetoed: 14, lost_race: 13, reopens: 56 }
+seed 74: Tally { commits: 74, replays_refused: 24, revoked_refused: 2, vetoed: 34, lost_race: 7, reopens: 76 }
+seed 75: Tally { commits: 65, replays_refused: 23, revoked_refused: 7, vetoed: 46, lost_race: 5, reopens: 68 }
+seed 76: Tally { commits: 85, replays_refused: 32, revoked_refused: 2, vetoed: 34, lost_race: 3, reopens: 66 }
+seed 77: Tally { commits: 64, replays_refused: 28, revoked_refused: 9, vetoed: 35, lost_race: 12, reopens: 62 }
+seed 78: Tally { commits: 67, replays_refused: 36, revoked_refused: 4, vetoed: 34, lost_race: 5, reopens: 69 }
+seed 79: Tally { commits: 63, replays_refused: 24, revoked_refused: 5, vetoed: 47, lost_race: 10, reopens: 68 }
+seed 80: Tally { commits: 75, replays_refused: 24, revoked_refused: 6, vetoed: 32, lost_race: 10, reopens: 70 }
+seed 81: Tally { commits: 64, replays_refused: 35, revoked_refused: 8, vetoed: 35, lost_race: 6, reopens: 68 }
+seed 82: Tally { commits: 62, replays_refused: 23, revoked_refused: 13, vetoed: 31, lost_race: 5, reopens: 72 }
+seed 83: Tally { commits: 78, replays_refused: 44, revoked_refused: 3, vetoed: 13, lost_race: 14, reopens: 65 }
+seed 84: Tally { commits: 95, replays_refused: 46, revoked_refused: 9, vetoed: 12, lost_race: 9, reopens: 56 }
+seed 85: Tally { commits: 48, replays_refused: 27, revoked_refused: 7, vetoed: 48, lost_race: 5, reopens: 83 }
+seed 86: Tally { commits: 77, replays_refused: 27, revoked_refused: 6, vetoed: 29, lost_race: 4, reopens: 74 }
+test seeded_concurrency_stress has been running for over 60 seconds
+seed 87: Tally { commits: 64, replays_refused: 28, revoked_refused: 10, vetoed: 33, lost_race: 7, reopens: 71 }
+seed 88: Tally { commits: 63, replays_refused: 25, revoked_refused: 10, vetoed: 31, lost_race: 6, reopens: 76 }
+seed 89: Tally { commits: 67, replays_refused: 29, revoked_refused: 8, vetoed: 32, lost_race: 7, reopens: 68 }
+seed 90: Tally { commits: 62, replays_refused: 34, revoked_refused: 11, vetoed: 39, lost_race: 8, reopens: 65 }
+seed 91: Tally { commits: 59, replays_refused: 22, revoked_refused: 3, vetoed: 55, lost_race: 3, reopens: 79 }
+seed 92: Tally { commits: 83, replays_refused: 35, revoked_refused: 8, vetoed: 12, lost_race: 12, reopens: 66 }
+seed 93: Tally { commits: 79, replays_refused: 37, revoked_refused: 6, vetoed: 5, lost_race: 7, reopens: 86 }
+seed 94: Tally { commits: 69, replays_refused: 28, revoked_refused: 12, vetoed: 24, lost_race: 6, reopens: 74 }
+seed 95: Tally { commits: 73, replays_refused: 33, revoked_refused: 8, vetoed: 17, lost_race: 5, reopens: 81 }
+seed 96: Tally { commits: 74, replays_refused: 25, revoked_refused: 8, vetoed: 31, lost_race: 5, reopens: 69 }
+seed 97: Tally { commits: 69, replays_refused: 17, revoked_refused: 8, vetoed: 36, lost_race: 12, reopens: 71 }
+seed 98: Tally { commits: 47, replays_refused: 23, revoked_refused: 1, vetoed: 69, lost_race: 2, reopens: 79 }
+seed 99: Tally { commits: 61, replays_refused: 36, revoked_refused: 9, vetoed: 38, lost_race: 6, reopens: 70 }
+seed 100: Tally { commits: 70, replays_refused: 31, revoked_refused: 10, vetoed: 26, lost_race: 12, reopens: 64 }
+STRESS seeds 1-100 total: Tally { commits: 6875, replays_refused: 2831, revoked_refused: 764, vetoed: 3167, lost_race: 717, reopens: 7125 }
+test seeded_concurrency_stress ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 69.15s
+
