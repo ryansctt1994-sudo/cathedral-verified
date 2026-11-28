@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/cathedral-types",
+  "crates/cathedral-issuer",
+  "crates/cathedral-anchor",
+  "crates/cathedral-core",
+  "services/cathedral",
+]
+
+[workspace.package]
+version = "0.1.0-candidate"
+edition = "2021"
+license = "UNLICENSED"
+publish = false
+
+[workspace.dependencies]
+blake3 = "1"
+ed25519-dalek = "2"
+getrandom = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hex = "0.4"
+rusqlite = { version = "0.32", features = ["bundled"] }
+libc = "0.2"
