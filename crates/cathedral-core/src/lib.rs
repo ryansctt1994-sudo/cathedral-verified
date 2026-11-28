@@ -1,10 +1,15 @@
-//! Cathedral CORE — the protected trusted component for MVP-001.
+//! Cathedral CORE — the protected trusted component (MVP-002 candidate).
 //!
-//! The ONLY way to change protected state is [`Core::submit`]. It authenticates the grant, checks
-//! revocation, consumption, scope, the trusted prior-state root and the claimed post-state root, then
-//! commits state (S), authorization consumption (A), journal (J) and outbox (Q) in ONE SQLite
-//! IMMEDIATE transaction (CAT-I07). Every refusal returns before any write (CAT-I09).
+//! The ONLY way to change protected state is [`Core::submit`]. The ONLY way to change authority state (policy,
+//! veto, revocation) is [`Core::control`]. Both run in a SQLite `BEGIN IMMEDIATE` transaction, so they hold the
+//! same write lock: every write is totally ordered, and its position is its ledger `seq` (C-GATE-001).
+//!
+//! `submit` checks, INSIDE its transaction and therefore against the authoritative state at its linearization
+//! point: veto, revocation, authority epoch, policy digest, policy admissibility (Cathedral Law), consumption,
+//! prior-state root and claimed post-state root. It then commits state (S), consumption (A), journal (J) and
+//! outbox (Q) atomically (CAT-I07). Every refusal returns before any write (CAT-I09).
 //! After the local commit the head is offered to the independent anchor (CAT-I12).
+//! `open` replays the whole ledger and refuses a store whose tables disagree with it (finding F-A-02).
 //!
 //! Internal write path (kept private on purpose; the doctest below fails if it becomes public):
 //! ```compile_fail,E0624
@@ -12,8 +17,11 @@
 //! ```
 
 use cathedral_anchor::Anchor;
+use cathedral_witness::{Witness, WitnessRefusal};
+use std::cell::Cell;
 use cathedral_types::*;
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 pub mod verifier;
@@ -29,8 +37,25 @@ pub enum Refusal {
     Consumed,
     PriorRootMismatch,
     PostRootMismatch,
+    /// The veto was engaged at this commit's linearization point.
+    Vetoed,
+    /// The grant was issued under a different authority epoch than the one in force.
+    EpochMismatch,
+    /// The grant was issued under a different policy than the one in force.
+    PolicyMismatch,
+    /// Cathedral Law refused the proposal (structured reason).
+    PolicyDenied(ReasonCode),
+    /// A control was signed by a key that does not hold that role.
+    UnauthorizedControl,
+    /// A control is stale, out of order, duplicated or malformed.
+    BadControl(String),
+    GenesisInvalid(String),
+    /// The protected tables disagree with the replayed ledger.
+    StoreInconsistent(String),
     RollbackDetected(String),
     AnchorMissing(String),
+    /// A witness is configured but cannot be reached or answered with a bad signature: BLOCK (fail closed at open).
+    WitnessUnavailable(String),
     Storage(String),
 }
 impl std::fmt::Display for Refusal {
@@ -43,39 +68,115 @@ pub struct Config {
     pub issuer_pub: H32,
     pub runtime_secret: [u8; 32],
     pub anchor_pub: H32,
+    /// Holds the InstallPolicy role (human governance).
+    pub governor_pub: H32,
+    /// Holds the Veto role.
+    pub veto_pub: H32,
+    /// The governor-signed InstallPolicy { epoch: 1, prev_policy_digest: 0 } that defines authority epoch 1.
+    pub genesis_policy: SignedControl,
+    /// Pinned public key of the external witness, if one is required (C-CUSTODY-001). Supplied out of band.
+    pub witness_pub: Option<H32>,
 }
 
-pub struct Core { conn: Connection, cfg: Config, runtime_pub: H32, anchor: Box<dyn Anchor> }
+/// Custody status of the ledger: committed locally, accepted by the local anchor, countersigned by the witness.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Custody { pub local_seq: u64, pub anchored_seq: u64, pub witnessed_seq: Option<u64> }
+
+/// The authority state in force (read-only view).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Authority { pub epoch: u64, pub policy: Policy, pub policy_digest: H32, pub veto_seq: u64, pub veto_active: bool }
+
+pub struct Core { conn: Connection, cfg: Config, runtime_pub: H32, anchor: Box<dyn Anchor>, witness: Option<Box<dyn Witness>>, witnessed: Cell<u64> }
 
 const SCHEMA: &str = "
-CREATE TABLE IF NOT EXISTS state    (key TEXT PRIMARY KEY, value BLOB NOT NULL);
-CREATE TABLE IF NOT EXISTS consumed (grant_id BLOB PRIMARY KEY, seq INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS revoked  (grant_id BLOB PRIMARY KEY);
-CREATE TABLE IF NOT EXISTS journal  (seq INTEGER PRIMARY KEY, prev BLOB NOT NULL, exec BLOB NOT NULL,
-    prior BLOB NOT NULL, post BLOB NOT NULL, proposal TEXT NOT NULL, grant_json TEXT NOT NULL,
-    observed_at INTEGER NOT NULL, runtime_pub BLOB NOT NULL, obs_sig BLOB NOT NULL);
-CREATE TABLE IF NOT EXISTS outbox   (seq INTEGER PRIMARY KEY, effect TEXT NOT NULL, status TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS state     (key TEXT PRIMARY KEY, value BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS consumed  (grant_id BLOB PRIMARY KEY, seq INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS revoked   (grant_id BLOB PRIMARY KEY, seq INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS journal   (seq INTEGER PRIMARY KEY, prev BLOB NOT NULL, exec BLOB NOT NULL, kind TEXT NOT NULL,
+    body TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS outbox    (seq INTEGER PRIMARY KEY, effect TEXT NOT NULL, status TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS authority (id INTEGER PRIMARY KEY CHECK (id = 1), epoch INTEGER NOT NULL, policy TEXT NOT NULL,
+    policy_digest BLOB NOT NULL, veto_seq INTEGER NOT NULL, veto_active INTEGER NOT NULL, genesis BLOB NOT NULL);
 ";
 
 fn crash_point(name: &str) {
     if std::env::var("CATHEDRAL_CRASH_AT").as_deref() == Ok(name) { std::process::abort(); }
 }
 
+/// Deterministic interleaving seam for the C-GATE-001 tests. Compiled only with `--features interleave`;
+/// otherwise a no-op. The hook is thread-local, so it fires only in the thread that installed it.
+#[cfg(feature = "interleave")]
+pub mod interleave {
+    use std::cell::RefCell;
+    thread_local! { static HOOK: RefCell<Option<Box<dyn Fn(&str)>>> = const { RefCell::new(None) }; }
+    pub fn set(h: Option<Box<dyn Fn(&str)>>) { HOOK.with(|c| *c.borrow_mut() = h); }
+    pub(crate) fn fire(point: &str) { HOOK.with(|c| if let Some(h) = c.borrow().as_ref() { h(point) }); }
+}
+fn hook(_point: &str) {
+    #[cfg(feature = "interleave")]
+    interleave::fire(_point);
+}
+
 fn arr32(v: Vec<u8>) -> Result<H32, Refusal> { v.try_into().map_err(|_| Refusal::Storage("corrupt 32-byte field".into())) }
 
+fn genesis_ok(cfg: &Config) -> Result<Policy, Refusal> {
+    let g = &cfg.genesis_policy;
+    match &g.body {
+        ControlBody::InstallPolicy { epoch: 1, prev_policy_digest, policy } if *prev_policy_digest == [0u8; 32] => {
+            if g.signer != cfg.governor_pub || !g.signature_valid() { return Err(Refusal::GenesisInvalid("not signed by the governor".into())); }
+            if !cathedral_policy::well_formed(policy) { return Err(Refusal::GenesisInvalid("malformed policy".into())); }
+            Ok(policy.clone())
+        }
+        _ => Err(Refusal::GenesisInvalid("genesis must be InstallPolicy { epoch: 1, prev_policy_digest: 0 }".into())),
+    }
+}
+
+fn read_authority(conn: &Connection) -> Result<Authority, Refusal> {
+    let (epoch, pj, pd, vs, va): (i64, String, Vec<u8>, i64, i64) = conn.query_row(
+        "SELECT epoch, policy, policy_digest, veto_seq, veto_active FROM authority WHERE id = 1", [],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))).map_err(st)?;
+    Ok(Authority { epoch: epoch as u64, policy: serde_json::from_str(&pj).map_err(st)?, policy_digest: arr32(pd)?, veto_seq: vs as u64, veto_active: va != 0 })
+}
+
 impl Core {
-    /// Open the protected store and run the rollback check against the independent anchor.
+    /// Open the protected store: verify the genesis policy, run the rollback check against the independent anchor,
+    /// then replay the ledger and require the protected tables to agree with it.
     pub fn open(cfg: Config, anchor: Box<dyn Anchor>) -> Result<Core, Refusal> {
+        if cfg.witness_pub.is_some() { return Err(Refusal::WitnessUnavailable("configuration requires a witness: use open_witnessed".into())); }
+        Self::open_inner(cfg, anchor, None)
+    }
+
+    /// Open with an external witness (C-CUSTODY-001): in addition to the anchor check, the local ledger must contain
+    /// the witnessed head at the witness's position; the unwitnessed suffix is then offered to the witness.
+    pub fn open_witnessed(cfg: Config, anchor: Box<dyn Anchor>, witness: Box<dyn Witness>) -> Result<Core, Refusal> {
+        match cfg.witness_pub {
+            Some(k) if k == witness.public() => {}
+            _ => return Err(Refusal::WitnessUnavailable("witness key does not match the pinned key".into())),
+        }
+        Self::open_inner(cfg, anchor, Some(witness))
+    }
+
+    fn open_inner(cfg: Config, anchor: Box<dyn Anchor>, witness: Option<Box<dyn Witness>>) -> Result<Core, Refusal> {
         if anchor.public() != cfg.anchor_pub { return Err(Refusal::AnchorMissing("anchor key does not match configuration".into())); }
+        let genesis_policy = genesis_ok(&cfg)?;
         let new = !cfg.db.exists();
         let conn = Connection::open(&cfg.db).map_err(st)?;
         if new { restrict(&cfg.db); }
         conn.busy_timeout(std::time::Duration::from_secs(30)).map_err(st)?;
         conn.execute_batch("PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL;").map_err(st)?;
         conn.execute_batch(SCHEMA).map_err(st)?;
+        let gh = cfg.genesis_policy.hash();
+        let has_authority: bool = conn.query_row("SELECT COUNT(*) FROM authority", [], |r| r.get::<_, i64>(0)).map_err(st)? > 0;
+        if !has_authority { conn.execute("INSERT OR IGNORE INTO authority (id, epoch, policy, policy_digest, veto_seq, veto_active, genesis) VALUES (1, 1, ?1, ?2, 0, 0, ?3)",
+            params![serde_json::to_string(&genesis_policy).map_err(st)?, &policy_digest(&genesis_policy)[..], &gh[..]]).map_err(st)?; }
+        let stored: Vec<u8> = conn.query_row("SELECT genesis FROM authority WHERE id = 1", [], |r| r.get(0)).map_err(st)?;
+        if stored != gh { return Err(Refusal::GenesisInvalid("store was created under a different genesis policy".into())); }
         let runtime_pub = public_key(&cfg.runtime_secret);
-        let core = Core { conn, cfg, runtime_pub, anchor };
+        let core = Core { conn, cfg, runtime_pub, anchor, witness, witnessed: Cell::new(0) };
         core.check_anchor()?;
+        core.check_witness()?;
+        core.check_consistency()?;
+        let _ = core.sync_witness();
         Ok(core)
     }
 
@@ -95,10 +196,23 @@ impl Core {
     /// Rollback detection (CAT-I12): the local journal must contain, at the anchor's sequence number,
     /// exactly the head the anchor signed. A missing or unreachable anchor BLOCKS.
     fn check_anchor(&self) -> Result<(), Refusal> {
+        // D7 (found by the seeded stress harness, seed 10; latent since MVP-001): concurrent committers may advance the
+        // anchor between our read of it and our re-anchor, which the anchor then refuses as non-monotonic. That is not
+        // a rollback: re-run the whole check with fresh reads. A genuinely-ahead anchor still fails the comparison.
+        let mut tries = 0;
+        loop {
+            match self.check_anchor_once() {
+                Err(Refusal::AnchorMissing(m)) if m.starts_with("anchor is monotonic") && tries < 8 => { tries += 1; }
+                r => return r,
+            }
+        }
+    }
+
+    fn check_anchor_once(&self) -> Result<(), Refusal> {
         let latest = self.anchor.latest().map_err(Refusal::AnchorMissing)?;
         let (local_seq, local_head) = self.head()?;
-        // An empty anchor is treated as a checkpoint at (seq 0, genesis). Run 1 returned early here and never
-        // re-anchored a journal that crashed after its first commit (found by acceptance test A13).
+        // An empty anchor is treated as a checkpoint at (seq 0, genesis). MVP-001 run 1 returned early here and
+        // never re-anchored a journal that crashed after its first commit (found by acceptance test A13).
         let (cp_seq, cp_head) = match latest {
             None => (0, genesis()),
             Some(cp) => {
@@ -120,10 +234,84 @@ impl Core {
         Ok(())
     }
 
+    /// C-CUSTODY-001: the witness's latest position must exist locally with exactly the witnessed head.
+    /// Detects combined rollback / history replacement of core + local anchor by a party that does not control the witness.
+    fn check_witness(&self) -> Result<(), Refusal> {
+        let Some(w) = &self.witness else { return Ok(()) };
+        let pinned = self.cfg.witness_pub.expect("checked at open");
+        let latest = w.latest().map_err(Refusal::WitnessUnavailable)?;
+        let Some(cp) = latest else { return Ok(()) };
+        if !cp.valid_for(&pinned) { return Err(Refusal::WitnessUnavailable("witness checkpoint signature invalid".into())); }
+        let (local_seq, _) = self.head()?;
+        if cp.seq > local_seq {
+            return Err(Refusal::RollbackDetected(format!("witness recorded seq {} but local journal ends at {local_seq}", cp.seq)));
+        }
+        if self.exec_at(cp.seq)? != Some(cp.head) {
+            return Err(Refusal::RollbackDetected(format!("local history differs from the witnessed head at seq {}", cp.seq)));
+        }
+        self.witnessed.set(cp.seq);
+        Ok(())
+    }
+
+    /// Offer the unwitnessed suffix to the witness. Returns the witnessed seq, or None if the witness did not answer.
+    fn sync_witness(&self) -> Option<u64> {
+        let w = self.witness.as_ref()?;
+        let from = self.witnessed.get();
+        let mut q = self.conn.prepare("SELECT seq, prev, exec FROM journal WHERE seq > ?1 ORDER BY seq").ok()?;
+        let links: Vec<LinkRecord> = q.query_map([from as i64], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Vec<u8>>(1)?, r.get::<_, Vec<u8>>(2)?))).ok()?
+            .filter_map(|r| r.ok()).filter_map(|(s, p, e)| Some(LinkRecord { seq: s as u64, prev: p.try_into().ok()?, head: e.try_into().ok()? })).collect();
+        if links.is_empty() { return Some(from); }
+        match w.witness(&links) {
+            Ok(cp) if cp.valid_for(&self.cfg.witness_pub?) => { self.witnessed.set(cp.seq); Some(cp.seq) }
+            Ok(_) | Err(WitnessRefusal::Unavailable(_)) => None,
+            Err(_) => None, // fork / gap / broken link: the witness refused; the entry stays LOCALLY_COMMITTED
+        }
+    }
+
+    pub fn custody(&self) -> Result<Custody, Refusal> {
+        let (local_seq, _) = self.head()?;
+        let anchored_seq = self.anchor.latest().ok().flatten().map(|c| c.seq).unwrap_or(0);
+        Ok(Custody { local_seq, anchored_seq, witnessed_seq: self.witness.as_ref().map(|_| self.witnessed.get()) })
+    }
+
+    /// F-A-02: replay the ledger and require state, consumption, revocation and authority tables to match it.
+    fn check_consistency(&self) -> Result<(), Refusal> {
+        // One read transaction = one snapshot. Without it a concurrent commit landing between the ledger read and the
+        // table reads made honest opens fail (MVP-002 defect D6, found by A14 on its first run). Dropped = rolled back.
+        let _snapshot = self.conn.unchecked_transaction().map_err(st)?;
+        self.conn.query_row("SELECT COUNT(*) FROM journal", [], |r| r.get::<_, i64>(0)).map_err(st)?; // take the SHARED lock now
+        let pkg = self.export()?;
+        let r = verifier::verify(&pkg, &self.keys(), None).map_err(Refusal::StoreInconsistent)?;
+        let bad = |w: &str| Err(Refusal::StoreInconsistent(format!("{w} table disagrees with the replayed ledger")));
+        if Self::sorted_state(&self.conn)? != r.state { return bad("state"); }
+        if self.id_set("consumed")? != r.consumed { return bad("consumed"); }
+        if self.id_set("revoked")? != r.revoked { return bad("revoked"); }
+        let a = read_authority(&self.conn)?;
+        if (a.epoch, a.policy_digest, a.veto_seq, a.veto_active) != (r.epoch, r.policy_digest, r.veto_seq, r.veto_active) || a.policy != r.policy {
+            return bad("authority");
+        }
+        let outbox: i64 = self.conn.query_row("SELECT COUNT(*) FROM outbox", [], |x| x.get(0)).map_err(st)?;
+        if outbox as u64 != r.transitions { return bad("outbox"); }
+        Ok(())
+    }
+
+    fn id_set(&self, table: &str) -> Result<BTreeSet<[u8; 16]>, Refusal> {
+        let mut q = self.conn.prepare(&format!("SELECT grant_id FROM {table}")).map_err(st)?;
+        let rows = q.query_map([], |r| r.get::<_, Vec<u8>>(0)).map_err(st)?;
+        rows.map(|v| v.map_err(st).and_then(|v| v.try_into().map_err(|_| Refusal::Storage("bad grant id".into())))).collect()
+    }
+
+    pub fn keys(&self) -> verifier::Keys {
+        verifier::Keys { issuer: self.cfg.issuer_pub, runtime: self.runtime_pub, governor: self.cfg.governor_pub, veto: self.cfg.veto_pub,
+                         genesis_policy: self.cfg.genesis_policy.clone() }
+    }
+
     fn sorted_state(conn: &Connection) -> Result<Vec<(String, Vec<u8>)>, Refusal> {
         let mut q = conn.prepare("SELECT key, value FROM state ORDER BY key").map_err(st)?;
         let rows = q.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Vec<u8>>(1)?))).map_err(st)?;
-        rows.collect::<Result<Vec<_>, _>>().map_err(st)
+        let mut v = rows.collect::<Result<Vec<_>, _>>().map_err(st)?;
+        v.sort_by(|a, b| a.0.as_bytes().cmp(b.0.as_bytes())); // byte order, independent of SQLite collation
+        Ok(v)
     }
 
     pub fn state_root(&self) -> Result<H32, Refusal> { Ok(state_root(&Self::sorted_state(&self.conn)?)) }
@@ -139,29 +327,106 @@ impl Core {
         let c = |t: &str| self.conn.query_row(&format!("SELECT COUNT(*) FROM {t}"), [], |r| r.get::<_, i64>(0)).map(|n| n as u64).map_err(st);
         Ok((c("state")?, c("consumed")?, c("journal")?, c("outbox")?))
     }
+    /// F-Q-01: one consistent read of (state entries, state root, authority) for proposers and issuers.
+    /// Separate `entries()` / `state_root()` / `authority()` calls can straddle a concurrent commit and yield an
+    /// inconsistent proposal (which the core then correctly refuses).
+    pub fn snapshot(&self) -> Result<(Vec<(String, Vec<u8>)>, H32, Authority), Refusal> {
+        let _read = self.conn.unchecked_transaction().map_err(st)?;
+        let entries = Self::sorted_state(&self.conn)?;
+        let root = state_root(&entries);
+        Ok((entries, root, read_authority(&self.conn)?))
+    }
+    /// The authority state in force now (proposers and issuers read this; the core re-reads it inside every commit).
+    pub fn authority(&self) -> Result<Authority, Refusal> { read_authority(&self.conn) }
 
-    /// Record an issuer-signed revocation. Revocation is checked inside the commit transaction (CAT-I03).
-    pub fn revoke(&self, rev: &Revocation) -> Result<(), Refusal> {
-        if rev.issuer != self.cfg.issuer_pub { return Err(Refusal::UnknownIssuer); }
-        if !rev.signature_valid() { return Err(Refusal::BadSignature); }
-        self.conn.execute("INSERT OR IGNORE INTO revoked (grant_id) VALUES (?1)", [&rev.grant_id[..]]).map_err(st)?;
-        Ok(())
+    fn next_seq(tx: &rusqlite::Transaction<'_>) -> Result<(u64, H32), Refusal> {
+        let last: Option<(i64, Vec<u8>)> = tx.query_row("SELECT seq, exec FROM journal ORDER BY seq DESC LIMIT 1", [],
+            |r| Ok((r.get(0)?, r.get(1)?))).optional().map_err(st)?;
+        Ok(match last { Some((s, e)) => (s as u64 + 1, arr32(e)?), None => (1, genesis()) })
+    }
+
+    /// Apply a signed control (policy installation, veto, revocation). It takes the same write lock as `submit`,
+    /// so it is ordered strictly before or strictly after every commit (C-GATE-001).
+    pub fn control(&mut self, c: &SignedControl, now: u64) -> Result<ControlEntry, Refusal> {
+        let role = match &c.body {
+            ControlBody::InstallPolicy { .. } => self.cfg.governor_pub,
+            ControlBody::Veto { .. } => self.cfg.veto_pub,
+            ControlBody::Revoke { .. } => self.cfg.issuer_pub,
+        };
+        if c.signer != role { return Err(Refusal::UnauthorizedControl); }
+        if !c.signature_valid() { return Err(Refusal::BadSignature); }
+        let runtime_pub = self.runtime_pub;
+        let secret = self.cfg.runtime_secret;
+        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate).map_err(st)?;
+        let a = read_authority(&tx)?;
+        let (seq, prev) = Self::next_seq(&tx)?;
+        match &c.body {
+            ControlBody::InstallPolicy { epoch, prev_policy_digest, policy } => {
+                if *epoch != a.epoch + 1 { return Err(Refusal::BadControl(format!("policy epoch {epoch} is not {}", a.epoch + 1))); }
+                if *prev_policy_digest != a.policy_digest { return Err(Refusal::BadControl("policy does not replace the policy in force".into())); }
+                if !cathedral_policy::well_formed(policy) { return Err(Refusal::BadControl("malformed policy".into())); }
+                tx.execute("UPDATE authority SET epoch = ?1, policy = ?2, policy_digest = ?3 WHERE id = 1",
+                    params![*epoch as i64, serde_json::to_string(policy).map_err(st)?, &policy_digest(policy)[..]]).map_err(st)?;
+            }
+            ControlBody::Veto { veto_seq, engaged } => {
+                if *veto_seq != a.veto_seq + 1 { return Err(Refusal::BadControl(format!("veto_seq {veto_seq} is not {}", a.veto_seq + 1))); }
+                tx.execute("UPDATE authority SET veto_seq = ?1, veto_active = ?2 WHERE id = 1", params![*veto_seq as i64, *engaged as i64]).map_err(st)?;
+            }
+            ControlBody::Revoke { grant_id } => {
+                if tx.query_row("SELECT 1 FROM revoked WHERE grant_id = ?1", [&grant_id[..]], |_| Ok(())).optional().map_err(st)?.is_some() {
+                    return Err(Refusal::BadControl("grant already revoked".into()));
+                }
+                tx.execute("INSERT INTO revoked (grant_id, seq) VALUES (?1, ?2)", params![&grant_id[..], seq as i64]).map_err(st)?;
+            }
+        }
+        let exec = control_commitment(seq, &prev, &c.hash());
+        let obs_sig = sign(&secret, &observation_message(&exec, now, &runtime_pub));
+        let entry = ControlEntry { seq, prev, exec_commitment: exec, control: c.clone(), observed_at: now, runtime_pub, obs_sig };
+        tx.execute("INSERT INTO journal (seq, prev, exec, kind, body) VALUES (?1, ?2, ?3, 'control', ?4)",
+            params![seq as i64, &prev[..], &exec[..], serde_json::to_string(&LedgerEntry::Control(entry.clone())).map_err(st)?]).map_err(st)?;
+        crash_point("control_before_commit");
+        tx.commit().map_err(st)?;
+        let _ = self.anchor.advance(seq, &exec);
+        let _ = self.sync_witness();
+        Ok(entry)
     }
 
     /// The mandatory protected-action path. `now` is unix seconds supplied by the host clock.
     pub fn submit(&mut self, proposal: &Proposal, grant: Option<&SignedGrant>, now: u64) -> Result<Receipt, Refusal> {
+        // Stateless checks (depend only on the request and the configured keys): safe before the transaction.
         let g = grant.ok_or(Refusal::NoGrant)?;
         if g.grant.issuer != self.cfg.issuer_pub { return Err(Refusal::UnknownIssuer); }
         if !g.signature_valid() { return Err(Refusal::BadSignature); }
         if now > g.grant.not_after { return Err(Refusal::Expired); }
         if g.grant.key != proposal.key || g.grant.value_hash != value_hash(&proposal.value) { return Err(Refusal::ScopeMismatch); }
 
+        // NEGATIVE CONTROL ONLY. `defect-gate001` reproduces the original Weaver_Os race: veto and revocation are
+        // checked before the commit transaction, so one that lands in between is missed.
+        #[cfg(feature = "defect-gate001")]
+        {
+            if read_authority(&self.conn)?.veto_active { return Err(Refusal::Vetoed); }
+            if self.conn.query_row("SELECT 1 FROM revoked WHERE grant_id = ?1", [&g.grant.grant_id[..]], |_| Ok(())).optional().map_err(st)?.is_some() {
+                return Err(Refusal::Revoked);
+            }
+            hook("precheck_done");
+        }
+
         let runtime_pub = self.runtime_pub;
         let secret = self.cfg.runtime_secret;
         let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate).map_err(st)?;
-        if tx.query_row("SELECT 1 FROM revoked WHERE grant_id = ?1", [&g.grant.grant_id[..]], |_| Ok(())).optional().map_err(st)?.is_some() {
-            return Err(Refusal::Revoked);
+        // ---- linearization point: from here until commit no other writer (commit or control) can interleave.
+        let a = read_authority(&tx)?;
+        #[cfg(not(feature = "defect-gate001"))]
+        {
+            if a.veto_active { return Err(Refusal::Vetoed); }
+            if tx.query_row("SELECT 1 FROM revoked WHERE grant_id = ?1", [&g.grant.grant_id[..]], |_| Ok(())).optional().map_err(st)?.is_some() {
+                return Err(Refusal::Revoked);
+            }
         }
+        if g.grant.authority_epoch != a.epoch { return Err(Refusal::EpochMismatch); }
+        if g.grant.policy_digest != a.policy_digest { return Err(Refusal::PolicyMismatch); }
+        let d = cathedral_policy::evaluate(&a.policy, &proposal.key, proposal.value.len());
+        if !d.allowed() { return Err(Refusal::PolicyDenied(d.reason)); }
         if tx.query_row("SELECT 1 FROM consumed WHERE grant_id = ?1", [&g.grant.grant_id[..]], |_| Ok(())).optional().map_err(st)?.is_some() {
             return Err(Refusal::Consumed);
         }
@@ -170,26 +435,28 @@ impl Core {
         if prior != g.grant.prior_root { return Err(Refusal::PriorRootMismatch); }
         let post = root_after_set(&state, &proposal.key, &proposal.value);
         if post != proposal.claimed_post_root { return Err(Refusal::PostRootMismatch); }
+        hook("in_txn_checks_done");
 
-        let last: Option<(i64, Vec<u8>)> = tx.query_row("SELECT seq, exec FROM journal ORDER BY seq DESC LIMIT 1", [],
-            |r| Ok((r.get(0)?, r.get(1)?))).optional().map_err(st)?;
-        let (seq, prev) = match last { Some((s, e)) => (s as u64 + 1, arr32(e)?), None => (1, genesis()) };
-        let exec = execution_commitment(seq, &prev, &prior, &proposal.hash(), &g.hash(), &post);
+        let (seq, prev) = Self::next_seq(&tx)?;
+        let exec = transition_commitment(seq, &prev, &prior, &proposal.hash(), &g.hash(), &post, &a.policy_digest, a.epoch, a.veto_seq);
         let obs_sig = sign(&secret, &observation_message(&exec, now, &runtime_pub));
+        let mut receipt = Receipt { seq, prev, exec_commitment: exec, prior_root: prior, post_root: post, proposal: proposal.clone(), grant: g.clone(),
+                                    observed_at: now, runtime_pub, obs_sig, policy_digest: a.policy_digest, authority_epoch: a.epoch,
+                                    veto_seq: a.veto_seq, anchored: false, witnessed: false };
 
         Self::write_state_unchecked_tx(&tx, &proposal.key, &proposal.value)?;
         tx.execute("INSERT INTO consumed (grant_id, seq) VALUES (?1, ?2)", params![&g.grant.grant_id[..], seq as i64]).map_err(st)?;
-        tx.execute("INSERT INTO journal (seq, prev, exec, prior, post, proposal, grant_json, observed_at, runtime_pub, obs_sig) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)",
-            params![seq as i64, &prev[..], &exec[..], &prior[..], &post[..], serde_json::to_string(proposal).map_err(st)?,
-                    serde_json::to_string(g).map_err(st)?, now as i64, &runtime_pub[..], &obs_sig[..]]).map_err(st)?;
+        tx.execute("INSERT INTO journal (seq, prev, exec, kind, body) VALUES (?1, ?2, ?3, 'transition', ?4)",
+            params![seq as i64, &prev[..], &exec[..], serde_json::to_string(&LedgerEntry::Transition(receipt.clone())).map_err(st)?]).map_err(st)?;
         tx.execute("INSERT INTO outbox (seq, effect, status) VALUES (?1, 'none', 'NO_EXTERNAL_EFFECT')", [seq as i64]).map_err(st)?;
         crash_point("before_commit");
         tx.commit().map_err(st)?;
         crash_point("after_commit");
 
-        let anchored = self.anchor.advance(seq, &exec).is_ok();
-        Ok(Receipt { seq, prev, exec_commitment: exec, prior_root: prior, post_root: post, proposal: proposal.clone(), grant: g.clone(),
-                     observed_at: now, runtime_pub, obs_sig, anchored })
+        // D7: a later checkpoint (from a concurrent committer) also covers this entry: its head chains over it.
+        receipt.anchored = self.anchor.advance(seq, &exec).is_ok() || self.anchor.latest().ok().flatten().is_some_and(|c| c.seq >= seq);
+        receipt.witnessed = self.sync_witness().is_some_and(|w| w >= seq);
+        Ok(receipt)
     }
 
     /// Private: the single SQL statement that mutates protected state. Only `submit` calls it.
@@ -205,20 +472,28 @@ impl Core {
         unreachable!("intentionally private and unused; exists so the compile_fail doctest is meaningful")
     }
 
-    /// Export the full journal for independent verification.
+    /// Export the full ledger for independent verification. The seq / prev / exec columns (which the anchor
+    /// check reads) override the stored body, so a body/column disagreement cannot hide from the verifier.
     pub fn export(&self) -> Result<verifier::ReproPackage, Refusal> {
-        let mut q = self.conn.prepare("SELECT seq, prev, exec, prior, post, proposal, grant_json, observed_at, runtime_pub, obs_sig FROM journal ORDER BY seq").map_err(st)?;
-        let rows = q.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Vec<u8>>(1)?, r.get::<_, Vec<u8>>(2)?, r.get::<_, Vec<u8>>(3)?,
-            r.get::<_, Vec<u8>>(4)?, r.get::<_, String>(5)?, r.get::<_, String>(6)?, r.get::<_, i64>(7)?, r.get::<_, Vec<u8>>(8)?, r.get::<_, Vec<u8>>(9)?))).map_err(st)?;
+        let mut q = self.conn.prepare("SELECT seq, prev, exec, kind, body FROM journal ORDER BY seq").map_err(st)?;
+        let rows = q.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Vec<u8>>(1)?, r.get::<_, Vec<u8>>(2)?, r.get::<_, String>(3)?,
+                                           r.get::<_, String>(4)?))).map_err(st)?;
         let mut entries = Vec::new();
         for row in rows {
-            let (seq, prev, exec, prior, post, p, g, at, rp, sig) = row.map_err(st)?;
-            entries.push(Receipt { seq: seq as u64, prev: arr32(prev)?, exec_commitment: arr32(exec)?, prior_root: arr32(prior)?, post_root: arr32(post)?,
-                proposal: serde_json::from_str(&p).map_err(st)?, grant: serde_json::from_str(&g).map_err(st)?, observed_at: at as u64,
-                runtime_pub: arr32(rp)?, obs_sig: sig.try_into().map_err(|_| Refusal::Storage("bad sig".into()))?, anchored: false });
+            let (seq, prev, exec, kind, body) = row.map_err(st)?;
+            let mut e: LedgerEntry = serde_json::from_str(&body).map_err(st)?;
+            let (prev, exec) = (arr32(prev)?, arr32(exec)?);
+            match &mut e {
+                LedgerEntry::Transition(r) if kind == "transition" => { r.seq = seq as u64; r.prev = prev; r.exec_commitment = exec; r.anchored = false; r.witnessed = false; }
+                LedgerEntry::Control(c) if kind == "control" => { c.seq = seq as u64; c.prev = prev; c.exec_commitment = exec; }
+                _ => return Err(Refusal::StoreInconsistent(format!("journal seq {seq}: kind column disagrees with body"))),
+            }
+            entries.push(e);
         }
-        Ok(verifier::ReproPackage { format: "cathedral-runtime-repro-v0".into(), issuer_pub: self.cfg.issuer_pub, runtime_pub: self.runtime_pub,
-                                    anchor_checkpoint: self.anchor.latest().ok().flatten(), entries })
+        Ok(verifier::ReproPackage { format: verifier::FORMAT.into(), issuer_pub: self.cfg.issuer_pub, runtime_pub: self.runtime_pub,
+                                    governor_pub: self.cfg.governor_pub, veto_pub: self.cfg.veto_pub, genesis_policy: self.cfg.genesis_policy.clone(),
+                                    anchor_checkpoint: self.anchor.latest().ok().flatten(),
+                                    witness_checkpoint: self.witness.as_ref().and_then(|w| w.latest().ok().flatten()), entries })
     }
 }
 

@@ -63,12 +63,13 @@ checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
 
 [[package]]
 name = "cathedral"
-version = "0.1.0-candidate"
+version = "0.2.0-candidate"
 dependencies = [
  "cathedral-anchor",
  "cathedral-core",
  "cathedral-issuer",
  "cathedral-types",
+ "cathedral-witness",
  "hex",
  "libc",
  "serde",
@@ -77,7 +78,7 @@ dependencies = [
 
 [[package]]
 name = "cathedral-anchor"
-version = "0.1.0-candidate"
+version = "0.2.0-candidate"
 dependencies = [
  "cathedral-types",
  "rusqlite",
@@ -85,10 +86,15 @@ dependencies = [
 
 [[package]]
 name = "cathedral-core"
-version = "0.1.0-candidate"
+version = "0.2.0-candidate"
 dependencies = [
  "cathedral-anchor",
+ "cathedral-core",
+ "cathedral-issuer",
  "cathedral-types",
+ "cathedral-witness",
+ "hex",
+ "libc",
  "rusqlite",
  "serde",
  "serde_json",
@@ -96,19 +102,38 @@ dependencies = [
 
 [[package]]
 name = "cathedral-issuer"
-version = "0.1.0-candidate"
+version = "0.2.0-candidate"
 dependencies = [
  "cathedral-types",
 ]
 
 [[package]]
+name = "cathedral-policy"
+version = "0.2.0-candidate"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "cathedral-types"
-version = "0.1.0-candidate"
+version = "0.2.0-candidate"
 dependencies = [
  "blake3",
+ "cathedral-policy",
  "ed25519-dalek",
  "getrandom 0.2.17",
  "hex",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "cathedral-witness"
+version = "0.2.0-candidate"
+dependencies = [
+ "cathedral-types",
+ "libc",
+ "rusqlite",
  "serde",
  "serde_json",
 ]

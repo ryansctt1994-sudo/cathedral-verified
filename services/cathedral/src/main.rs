@@ -1,8 +1,10 @@
-//! `cathedral` — MVP-001 core-owner service and tools.
+//! `cathedral` — core-owner service and tools (MVP-002 candidate). Requests carry a proposal+grant or a signed control.
 //!   cathedral serve     --config=FILE [--max-requests=N]   core owner: Unix socket, SO_PEERCRED allowlist
 //!   cathedral submit    --socket=PATH --request=FILE        client: exit 0 committed, 3 refused, 4 transport refused
 //!   cathedral apply-one --config=FILE --request=FILE        direct apply as the core owner (crash-test harness)
 //!   cathedral export    --config=FILE --out=FILE            write the reproduction package
+//!   cathedral witness-serve --store=DB --secret-file=F --socket=S --allow-uids=U[,U] [--max-requests=N]
+//!   cathedral custody   --config=FILE                       print local / anchored / witnessed positions
 //!   cathedral try-read  --path=FILE                         exit 0 readable, 13 permission denied, 2 other error
 //! The server always uses its own clock; a client cannot supply `now`.
 use cathedral_anchor::LocalAnchor;
@@ -15,15 +17,21 @@ use std::path::PathBuf;
 
 #[derive(Deserialize)]
 struct FileConfig { db: PathBuf, issuer_pub: String, runtime_secret_file: PathBuf, anchor_db: PathBuf, anchor_secret_file: PathBuf,
-                    socket: Option<PathBuf>, allow_uids: Option<Vec<u32>> }
+                    governor_pub: String, veto_pub: String, genesis_policy_file: PathBuf,
+                    socket: Option<PathBuf>, allow_uids: Option<Vec<u32>>,
+                    /// Optional external witness (C-CUSTODY-001): pinned key + socket of a separate witness process.
+                    witness_pub: Option<String>, witness_socket: Option<PathBuf> }
 
+/// Either a proposal (with its grant) or a signed control. Unknown fields are refused.
 #[derive(Deserialize, Serialize)]
-pub struct Request { pub proposal: Proposal, pub grant: Option<SignedGrant> }
+#[serde(deny_unknown_fields)]
+pub struct Request { pub proposal: Option<Proposal>, pub grant: Option<SignedGrant>, pub control: Option<SignedControl> }
 
 fn arg(name: &str) -> Option<String> {
     std::env::args().find_map(|a| a.strip_prefix(&format!("--{name}=")).map(|s| s.to_string()))
 }
 fn need(name: &str) -> String { arg(name).unwrap_or_else(|| { eprintln!("missing --{name}="); std::process::exit(64) }) }
+fn h32(s: &str) -> H32 { hex::decode(s).expect("hex key").try_into().expect("32-byte key") }
 fn read_secret(p: &PathBuf) -> [u8; 32] {
     let s = std::fs::read_to_string(p).expect("secret file"); hex::decode(s.trim()).expect("hex").try_into().expect("32 bytes")
 }
@@ -33,18 +41,32 @@ fn open_core(cfg_path: &str) -> (Core, FileConfig) {
     let fc: FileConfig = serde_json::from_str(&std::fs::read_to_string(cfg_path).expect("config")).expect("config json");
     let anchor_secret = read_secret(&fc.anchor_secret_file);
     let anchor = LocalAnchor::open(&fc.anchor_db, anchor_secret).expect("anchor");
-    let cfg = Config { db: fc.db.clone(), issuer_pub: hex::decode(&fc.issuer_pub).unwrap().try_into().unwrap(),
-                       runtime_secret: read_secret(&fc.runtime_secret_file), anchor_pub: public_key(&anchor_secret) };
-    match Core::open(cfg, Box::new(anchor)) {
+    let genesis_policy: SignedControl = serde_json::from_str(&std::fs::read_to_string(&fc.genesis_policy_file).expect("genesis policy")).expect("genesis json");
+    let cfg = Config { db: fc.db.clone(), issuer_pub: h32(&fc.issuer_pub), runtime_secret: read_secret(&fc.runtime_secret_file),
+                       anchor_pub: public_key(&anchor_secret), governor_pub: h32(&fc.governor_pub), veto_pub: h32(&fc.veto_pub), genesis_policy,
+                       witness_pub: fc.witness_pub.as_deref().map(h32) };
+    let opened = match (&cfg.witness_pub, &fc.witness_socket) {
+        (Some(k), Some(sock)) => { let w = cathedral_witness::net::SocketWitness { sock: sock.clone(), pinned: *k }; Core::open_witnessed(cfg, Box::new(anchor), Box::new(w)) }
+        (None, None) => Core::open(cfg, Box::new(anchor)),
+        _ => { println!("{}", serde_json::json!({"open_refused": "witness_pub and witness_socket must be given together"})); std::process::exit(5) }
+    };
+    match opened {
         Ok(c) => (c, fc),
         Err(e) => { println!("{}", serde_json::json!({"open_refused": e.to_string()})); std::process::exit(5) }
     }
 }
 
 fn respond(core: &mut Core, req: &Request) -> serde_json::Value {
-    match core.submit(&req.proposal, req.grant.as_ref(), now()) {
-        Ok(r) => serde_json::json!({"committed": r}),
-        Err(e) => serde_json::json!({"refused": e.to_string()}),
+    match (&req.proposal, &req.control) {
+        (Some(p), None) => match core.submit(p, req.grant.as_ref(), now()) {
+            Ok(r) => serde_json::json!({"committed": r}),
+            Err(e) => serde_json::json!({"refused": e.to_string()}),
+        },
+        (None, Some(c)) if req.grant.is_none() => match core.control(c, now()) {
+            Ok(e) => serde_json::json!({"committed": e}),
+            Err(e) => serde_json::json!({"refused": e.to_string()}),
+        },
+        _ => serde_json::json!({"refused": "request must carry exactly one of proposal or control"}),
     }
 }
 
@@ -116,6 +138,18 @@ fn main() {
         Some("export") => {
             let (core, _) = open_core(&need("config"));
             std::fs::write(need("out"), serde_json::to_vec_pretty(&core.export().unwrap()).unwrap()).unwrap();
+        }
+        Some("witness-serve") => {
+            // the witness process: its own store and key, ideally under its own uid / host / operator
+            let w = cathedral_witness::LocalWitness::open(std::path::Path::new(&need("store")), read_secret(&PathBuf::from(need("secret-file")))).expect("witness store");
+            let allow: Vec<u32> = need("allow-uids").split(',').map(|u| u.parse().unwrap()).collect();
+            let max: Option<u64> = arg("max-requests").map(|s| s.parse().unwrap());
+            cathedral_witness::net::serve(&w, std::path::Path::new(&need("socket")), &allow, max, || { println!("READY"); std::io::stdout().flush().unwrap(); });
+        }
+        Some("custody") => {
+            let (core, _) = open_core(&need("config"));
+            let c = core.custody().unwrap();
+            println!("{}", serde_json::json!({"local_seq": c.local_seq, "anchored_seq": c.anchored_seq, "witnessed_seq": c.witnessed_seq}));
         }
         Some("try-read") => match std::fs::read(need("path")) {
             Ok(_) => std::process::exit(0),

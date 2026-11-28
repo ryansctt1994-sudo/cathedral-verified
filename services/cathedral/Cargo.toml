@@ -14,6 +14,7 @@ cathedral-types = { path = "../../crates/cathedral-types" }
 cathedral-issuer = { path = "../../crates/cathedral-issuer" }
 cathedral-anchor = { path = "../../crates/cathedral-anchor" }
 cathedral-core = { path = "../../crates/cathedral-core" }
+cathedral-witness = { path = "../../crates/cathedral-witness" }
 serde.workspace = true
 serde_json.workspace = true
 hex.workspace = true
