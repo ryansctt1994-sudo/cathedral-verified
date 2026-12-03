@@ -11,3 +11,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run Chronicle verification suite
         run: cd chronicle && python3 test_chronicle.py
+
+  lucifer-latch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Run Lucifer latch simulation
+        run: make test-hw

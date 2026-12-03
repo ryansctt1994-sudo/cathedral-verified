@@ -1,5 +1,5 @@
 """Adversarial test suite for chronicle.py — tries to BREAK tamper-evidence."""
-import copy, json, os, tempfile
+import copy, json, os, sys, tempfile
 from chronicle import Chronicle, compute_hash, GENESIS_PREV
 
 P, F = 0, 0
@@ -103,7 +103,21 @@ anchor_real = make_anchor(build2([0,1,2]))     # ...but doesn't match the real a
 ok2, msg = verify_against_anchor(c2, anchor_real)
 check(ok and not ok2, f"rewritten chain verifies internally but fails anchor ({msg})")
 
+print("[T13] Consistently re-indexed chain -> detected by the index check")
+c = fresh(3)
+prev = GENESIS_PREV
+for e in c.entries:                            # shift indices to 1..n and re-hash the whole
+    e.index += 1                               # chain so links and hashes stay consistent;
+    e.prev_hash = prev                         # only the position/index check can catch it
+    e.hash = compute_hash(e.index, e.timestamp, e.payload, e.prev_hash)
+    prev = e.hash
+ok, msg = c.verify()
+check(not ok and "index mismatch at position 0" in msg, f"re-indexed chain caught ({msg})")
+
 print(f"\n================ RESULT ================")
 print(f"  PASSED: {P}   FAILED: {F}")
 print(f"=======================================")
 print("  VERDICT: TAMPER-EVIDENCE VERIFIED" if F == 0 else "  VERDICT: FAILURES — SEE ABOVE")
+
+# Non-zero exit on any failure so CI cannot pass a failing run.
+sys.exit(1 if F else 0)
