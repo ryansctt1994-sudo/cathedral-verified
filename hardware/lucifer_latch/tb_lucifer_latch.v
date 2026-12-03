@@ -86,9 +86,11 @@ module tb_lucifer_latch;
         $display("=======================================");
         if (fail==0) $display("  VERDICT: SAFETY-CRITICAL BEHAVIOR VERIFIED");
         else         $display("  VERDICT: DESIGN HAS FAILURES — SEE ABOVE");
+        // Non-zero simulator exit on any failure so CI cannot pass a failing run.
+        if (fail != 0) $fatal(1, "%0d check(s) failed", fail);
         $finish;
     end
 
     // global watchdog
-    initial begin #2000000; $display("WATCHDOG TIMEOUT"); $finish; end
+    initial begin #2000000; $fatal(1, "WATCHDOG TIMEOUT"); end
 endmodule
