@@ -1,5 +1,5 @@
 """Adversarial test suite for chronicle.py — tries to BREAK tamper-evidence."""
-import copy, json, os, tempfile
+import copy, json, os, sys, tempfile
 from chronicle import Chronicle, compute_hash, GENESIS_PREV
 
 P, F = 0, 0
@@ -107,3 +107,5 @@ print(f"\n================ RESULT ================")
 print(f"  PASSED: {P}   FAILED: {F}")
 print(f"=======================================")
 print("  VERDICT: TAMPER-EVIDENCE VERIFIED" if F == 0 else "  VERDICT: FAILURES — SEE ABOVE")
+# DREAMS C7 remediation: propagate failure to the exit status (also guards "nothing ran").
+sys.exit(1 if (F or P == 0) else 0)
