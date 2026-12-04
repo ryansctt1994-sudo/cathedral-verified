@@ -1,5 +1,5 @@
 """Adversarial test suite for chronicle.py — tries to BREAK tamper-evidence."""
-import copy, json, os, tempfile
+import copy, json, os, sys, tempfile
 from chronicle import Chronicle, compute_hash, GENESIS_PREV
 
 P, F = 0, 0
@@ -103,7 +103,17 @@ anchor_real = make_anchor(build2([0,1,2]))     # ...but doesn't match the real a
 ok2, msg = verify_against_anchor(c2, anchor_real)
 check(ok and not ok2, f"rewritten chain verifies internally but fails anchor ({msg})")
 
+print("[T13] Index integrity: terminal index altered AND its hash recomputed -> detected")
+c = fresh()
+ok, _ = c.verify(); check(ok, "valid sequential indices accepted")
+last = c.entries[-1]; last.index = 99
+last.hash = compute_hash(last.index, last.timestamp, last.payload, last.prev_hash)
+ok, msg = c.verify()
+check(not ok and "index" in msg, f"terminal index tamper with valid hash caught ({msg})")
+
 print(f"\n================ RESULT ================")
 print(f"  PASSED: {P}   FAILED: {F}")
 print(f"=======================================")
 print("  VERDICT: TAMPER-EVIDENCE VERIFIED" if F == 0 else "  VERDICT: FAILURES — SEE ABOVE")
+# DREAMS C7 remediation: propagate failure to the exit status (also guards "nothing ran").
+sys.exit(1 if (F or P == 0) else 0)
