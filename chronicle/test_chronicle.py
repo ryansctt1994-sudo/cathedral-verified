@@ -70,7 +70,7 @@ with tempfile.TemporaryDirectory() as d:
     check(not ok, f"file-level tamper caught on reload ({msg})")
 
 print("[T10] Merkle root is deterministic and content-sensitive")
-def build(values, ts0=1000.0):
+def build(values, ts0=1_000_000_000_000_000_000):
     c = Chronicle()
     for i, v in enumerate(values):
         c.append({"event": f"action_{i}", "actor": "L0:Steward", "value": v}, timestamp=ts0+i)
@@ -84,7 +84,7 @@ check(r3 != r1, "any change -> different merkle root")
 
 print("[T11] Head-anchoring closes the truncation gap (T6)")
 from chronicle import make_anchor, verify_against_anchor
-def build2(values, ts0=2000.0):
+def build2(values, ts0=2_000_000_000_000_000_000):
     c = Chronicle()
     for i, v in enumerate(values):
         c.append({"event": f"e{i}", "value": v}, timestamp=ts0+i)
@@ -102,6 +102,61 @@ ok, _ = c2.verify()                            # internally valid...
 anchor_real = make_anchor(build2([0,1,2]))     # ...but doesn't match the real anchor
 ok2, msg = verify_against_anchor(c2, anchor_real)
 check(ok and not ok2, f"rewritten chain verifies internally but fails anchor ({msg})")
+
+print("[T13] RFC 6962 tree: no duplicate-leaf collision, leaves and nodes separated")
+from chronicle import (merkle_root_of, inclusion_proof_of, verify_inclusion,
+                       leaf_hash, MERKLE_SCHEME)
+import hashlib
+a, b, cc = (hashlib.sha256(bytes([i])).digest() for i in range(3))
+check(merkle_root_of([a, b, cc]) != merkle_root_of([a, b, cc, cc]),
+      "[a,b,c] and [a,b,c,c] have different roots (old scheme gave them the same)")
+node_ab = hashlib.sha256(b"\x01" + leaf_hash(a) + leaf_hash(b)).digest()
+check(merkle_root_of([a, b]) != merkle_root_of([node_ab]),
+      "an interior node cannot pose as a leaf (0x00/0x01 domain separation)")
+check(merkle_root_of([]) == hashlib.sha256(b"").hexdigest(),
+      "empty tree root is SHA-256 of the empty string (RFC 6962)")
+
+print("[T14] Inclusion proofs verify for every entry and fail when altered")
+all_ok, all_bad = True, True
+for n in range(1, 18):
+    ch = build(list(range(n)))
+    root = ch.merkle_root()
+    for i in range(n):
+        proof = ch.inclusion_proof(i)
+        all_ok &= verify_inclusion(ch.entries[i].hash, i, n, proof, root)
+        all_bad &= not verify_inclusion(ch.entries[(i + 1) % n].hash, i, n, proof, root) or n == 1
+        if proof:
+            bent = proof[:-1] + ["00" * 32]
+            all_bad &= not verify_inclusion(ch.entries[i].hash, i, n, bent, root)
+        bigger = build(list(range(n + 1)))
+        all_bad &= not verify_inclusion(ch.entries[i].hash, i, n + 1, proof, bigger.merkle_root())
+        all_bad &= not verify_inclusion(ch.entries[i].hash, n, n, proof, root)
+check(all_ok, "every entry of trees of size 1..17 has a verifying proof")
+check(all_bad, "wrong entry, bent proof, a larger tree's root and out-of-range index all fail")
+
+print("[T15] Timestamps are integer nanoseconds")
+c = Chronicle()
+try:
+    c.append({"event": "x"}, timestamp=1.5); raised = False
+except TypeError:
+    raised = True
+check(raised, "float timestamp refused on append")
+c = fresh(3); c.entries[1].timestamp = float(c.entries[1].timestamp)
+ok, msg = c.verify(); check(not ok and "non-integer timestamp" in msg, f"float timestamp in stored entry caught ({msg})")
+c = fresh(2); check(isinstance(c.entries[0].timestamp, int), "default timestamp is time.time_ns()")
+
+print("[T16] Anchor names its Merkle scheme")
+c = build2([0, 1, 2]); anc = make_anchor(c)
+check(anc["merkle_scheme"] == MERKLE_SCHEME, "anchor records rfc6962-sha256")
+old = dict(anc); old.pop("merkle_scheme")
+ok, msg = verify_against_anchor(c, old); check(not ok and "older format" in msg, f"anchor without scheme refused ({msg})")
+
+print("[T17] Known-answer test against the RFC 6962 reference vector")
+_kat = [b"", b"\x00", b"\x10", b"\x20\x21", b"\x30\x31", b"\x40\x41\x42\x43",
+        bytes(range(0x50, 0x58)), bytes(range(0x60, 0x70))]
+check(merkle_root_of(_kat) ==
+      "5dc9da79a70659a9ad559cb701ded9a2ab9d823aad2f4960cfe370eff4604328",
+      "8-leaf root matches the certificate-transparency reference value")
 
 print(f"\n================ RESULT ================")
 print(f"  PASSED: {P}   FAILED: {F}")

@@ -1,5 +1,5 @@
 [T1] Honest chain verifies
-  PASS: clean 5-entry chain valid (chain valid: 5 entries, head=f2b757ab8e2048fc...)
+  PASS: clean 5-entry chain valid (chain valid: 5 entries, head=f907f1f7417b53ff...)
 [T2] Tamper a payload field -> detected
   PASS: middle-entry edit caught (content tampered at index 2: hash != recomputed hash)
 [T3] Tamper + recompute that ONE entry's hash -> still detected (chain break)
@@ -14,7 +14,7 @@
 [T7] Insert a forged entry in the middle -> detected
   PASS: inserted forged entry caught (content tampered at index 2: hash != recomputed hash)
 [T8] Persistence round-trip: write to disk, reload, verify
-  PASS: reloaded chain verifies & head matches (chain valid: 10 entries, head=1151cf67bdd77912...)
+  PASS: reloaded chain verifies & head matches (chain valid: 10 entries, head=b22bc745e9138d33...)
 [T9] On-disk tamper: edit the JSONL file, reload -> detected
   PASS: file-level tamper caught on reload (content tampered at index 2: hash != recomputed hash)
 [T10] Merkle root is deterministic and content-sensitive
@@ -25,8 +25,24 @@
   PASS: truncation now DETECTED via anchor (entry count 4 != anchored 7 (truncation/insertion detected))
 [T12] Full forward-recompute rewrite is caught by anchor
   PASS: rewritten chain verifies internally but fails anchor (head hash != anchored head (rewrite detected))
+[T13] RFC 6962 tree: no duplicate-leaf collision, leaves and nodes separated
+  PASS: [a,b,c] and [a,b,c,c] have different roots (old scheme gave them the same)
+  PASS: an interior node cannot pose as a leaf (0x00/0x01 domain separation)
+  PASS: empty tree root is SHA-256 of the empty string (RFC 6962)
+[T14] Inclusion proofs verify for every entry and fail when altered
+  PASS: every entry of trees of size 1..17 has a verifying proof
+  PASS: wrong entry, bent proof, a larger tree's root and out-of-range index all fail
+[T15] Timestamps are integer nanoseconds
+  PASS: float timestamp refused on append
+  PASS: float timestamp in stored entry caught (non-integer timestamp at index 1 (chronicle-v2 uses nanoseconds))
+  PASS: default timestamp is time.time_ns()
+[T16] Anchor names its Merkle scheme
+  PASS: anchor records rfc6962-sha256
+  PASS: anchor without scheme refused (anchor merkle_scheme None != 'rfc6962-sha256' (anchor from an older format))
+[T17] Known-answer test against the RFC 6962 reference vector
+  PASS: 8-leaf root matches the certificate-transparency reference value
 
 ================ RESULT ================
-  PASSED: 15   FAILED: 0
+  PASSED: 26   FAILED: 0
 =======================================
   VERDICT: TAMPER-EVIDENCE VERIFIED
