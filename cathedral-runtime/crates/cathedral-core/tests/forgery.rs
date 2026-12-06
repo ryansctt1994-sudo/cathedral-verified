@@ -338,3 +338,31 @@ fn a_witness_acknowledgement_with_a_bad_signature_does_not_count() {
     assert!(!r.witnessed, "a forged acknowledgement must leave the entry LOCALLY_COMMITTED");
     assert_eq!(c.custody().unwrap().witnessed_seq, Some(0));
 }
+
+#[test]
+fn q13_restore_older_valid_database() {
+    let env = Env::new();
+    let db = env.dir.join("core.db");
+    let backup = env.dir.join("older.db");
+    {
+        let mut c = env.core();
+        assert!(commit(&env, &mut c, "restore", b"old").anchored);
+    }
+    std::fs::copy(&db, &backup).unwrap();
+    {
+        let mut c = env.core();
+        assert!(commit(&env, &mut c, "restore", b"new").anchored);
+    }
+    assert_eq!(env.local_anchor().latest().unwrap().unwrap().seq, 2);
+    std::fs::copy(&backup, &db).unwrap();
+    let r = env.open();
+    match r {
+        Err(Refusal::RollbackDetected(s)) => {
+            assert!(s.contains("anchor at seq 2 but local journal ends at 1") ||
+                    s.contains("local journal disagrees with anchor at seq 2"), "Q13_UNEXPECTED_REFUSAL: {s}");
+            println!("Q13_ROLLBACK_REFUSED: {s}");
+        }
+        _ => panic!("Q13_ROLLBACK_NOT_REFUSED"),
+    }
+    assert_eq!(env.local_anchor().latest().unwrap().unwrap().seq, 2);
+}
