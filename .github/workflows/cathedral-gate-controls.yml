@@ -1,0 +1,83 @@
+name: Cathedral MVP-002 pinned gate controls
+on:
+  push:
+    branches: ['qualification/gate-controls-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gate-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PIN: d327a700af44288e9ed889bbe471a6e3cbf31946
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: d327a700af44288e9ed889bbe471a6e3cbf31946
+          persist-credentials: false
+      - name: Check source and prepare dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p gate-evidence
+          exec > >(tee gate-evidence/setup.log) 2>&1
+          test "$(git rev-parse HEAD)" = "$PIN"
+          cd cathedral-runtime
+          test "$(git hash-object Cargo.lock)" = c9dadd0ed46234966ae255e732f746514b41095e
+          test "$(git hash-object crates/cathedral-core/tests/law_gate.rs)" = f7ecb9ffd2d9a3217a09838df616807dcac3d6d8
+          rustup toolchain install 1.97.0 --profile minimal
+          python3 -m venv "$RUNNER_TEMP/cathedral-venv"
+          "$RUNNER_TEMP/cathedral-venv/bin/pip" install blake3==1.0.8 cryptography==50.0.0
+          echo "CATHEDRAL_PY=$RUNNER_TEMP/cathedral-venv/bin/python" >> "$GITHUB_ENV"
+          cargo +1.97.0 fetch --locked
+      - name: Exercise fixed and deliberately defective race tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/gate-evidence"
+          mkdir -p "$out"
+          cd cathedral-runtime
+          { date -u +%FT%TZ; git rev-parse HEAD; uname -a; id; rustc +1.97.0 --version; cargo +1.97.0 --version; "$CATHEDRAL_PY" -V; "$CATHEDRAL_PY" -m pip freeze; sha256sum Cargo.lock crates/cathedral-core/tests/law_gate.rs; } > "$out/environment.log"
+          result=0
+          for mode in fixed defect; do
+            features=interleave
+            if [[ $mode == defect ]]; then features=interleave,defect-gate001; fi
+            for test in g03_veto_in_the_precommit_window_cannot_be_missed g04_revocation_in_the_precommit_window_cannot_be_missed; do
+              log="$out/$mode-$test.log"
+              cmd=(cargo +1.97.0 test --locked --offline -p cathedral-core --features "$features" --test law_gate "$test" -- --exact --test-threads=1)
+              printf '%q ' "${cmd[@]}" >> "$out/commands.log"; printf '\n' >> "$out/commands.log"
+              rc=0; "${cmd[@]}" > "$log" 2>&1 || rc=$?
+              printf '%s\t%s\t%s\n' "$mode" "$test" "$rc" >> "$out/exit-codes.tsv"
+              cat "$log"
+              if [[ $mode == fixed ]]; then
+                if [[ $rc != 0 ]] || ! grep -Fxq "test $test ... ok" "$log" || ! grep -Fq 'test result: ok. 1 passed; 0 failed;' "$log"; then result=1; fi
+              else
+                if [[ $rc != 101 ]] || ! grep -Fxq "test $test ... FAILED" "$log" || ! grep -Fq 'test result: FAILED. 0 passed; 1 failed;' "$log"; then result=1; fi
+                if [[ $test == g03_* ]]; then
+                  if ! grep -Eq 'a commit ordered AFTER an effective veto exists .*the veto was missed' "$log"; then result=1; fi
+                else
+                  if ! grep -Eq 'commit \(seq [0-9]+\) used a grant revoked earlier \(seq [0-9]+\)' "$log"; then result=1; fi
+                fi
+              fi
+            done
+          done
+          printf 'campaign_exit=%s\n' "$result" > "$out/verdict.txt"
+          exit "$result"
+      - name: Hash evidence regardless of verdict
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p gate-evidence
+          cd gate-evidence
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - name: Retain logs regardless of verdict
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cathedral-gate-controls-${{ github.run_id }}-${{ github.run_attempt }}
+          path: gate-evidence/
+          if-no-files-found: warn
