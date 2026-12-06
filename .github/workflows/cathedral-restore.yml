@@ -1,0 +1,106 @@
+name: Cathedral restore and residual mutant controls
+on:
+  push:
+    branches: ['qualification/restore-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  restore-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PIN: d327a700af44288e9ed889bbe471a6e3cbf31946
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Pin original runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p restore-evidence
+          exec > >(tee restore-evidence/setup.log) 2>&1
+          test "$(git rev-parse HEAD^)" = "$PIN"
+          cd cathedral-runtime
+          test "$(git hash-object Cargo.lock)" = c9dadd0ed46234966ae255e732f746514b41095e
+          test "$(git hash-object crates/cathedral-core/src/lib.rs)" = 11cf2393aa51fcc493bf72db37236ccd93d3c643
+          rustup toolchain install 1.97.0 --profile minimal
+          cargo +1.97.0 fetch --locked
+      - name: Run baseline and exact residual mutations
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/restore-evidence"
+          cd cathedral-runtime
+          src=crates/cathedral-core/src/lib.rs
+          { date -u +%FT%TZ; git rev-parse HEAD; git rev-parse HEAD^; uname -a; rustc +1.97.0 --version; sha256sum Cargo.lock "$src" crates/cathedral-core/tests/forgery.rs; } > "$out/environment.log"
+          trap 'git restore -- "$src"' EXIT
+          result=0
+          for m in C13 M01 M03; do
+            git restore -- "$src"
+            case "$m" in
+              C13) test=q13_restored_valid_database_is_refused_by_newer_anchor;;
+              M01) test=q01_existing_authority_must_not_attempt_reinitialization;;
+              M03) test=doc;;
+            esac
+            if [[ $m == M03 ]]; then
+              cmd=(cargo +1.97.0 test --locked --offline -p cathedral-core --doc)
+            else
+              cmd=(cargo +1.97.0 test --locked --offline -p cathedral-core --test forgery "$test" -- --exact --nocapture --test-threads=1)
+            fi
+            printf '%q ' "${cmd[@]}" >> "$out/commands.log"; printf '\n' >> "$out/commands.log"
+            log="$out/$m-fixed.log"
+            rc=0; "${cmd[@]}" > "$log" 2>&1 || rc=$?
+            printf '%s\tfixed\t%s\n' "$m" "$rc" >> "$out/exit-codes.tsv"
+            cat "$log"
+            if [[ $rc != 0 ]] || ! grep -Fq 'test result: ok. 1 passed; 0 failed;' "$log"; then result=1; continue; fi
+            if [[ $m == C13 ]] && ! grep -Fq 'Q13_REFUSED: anchor at seq 2 but local journal ends at 1' "$log"; then result=1; continue; fi
+            if [[ $m == M03 ]] && ! grep -Fq 'compile fail' "$log"; then result=1; continue; fi
+            python3 - "$m" "$src" <<'PY'
+          import sys
+          from pathlib import Path
+          m, path = sys.argv[1:]
+          p = Path(path)
+          old, new = {
+              "C13": ("if cp_seq > local_seq {", "if false {"),
+              "M01": ('let has_authority: bool = conn.query_row("SELECT COUNT(*) FROM authority", [], |r| r.get::<_, i64>(0)).map_err(st)? > 0;', 'let has_authority: bool = conn.query_row("SELECT COUNT(*) FROM authority", [], |r| r.get::<_, i64>(0)).map_err(st)? < 0;'),
+              "M03": ('let _ = (key, value);\n        unreachable!("intentionally private and unused; exists so the compile_fail doctest is meaningful")', '()'),
+          }[m]
+          s = p.read_text()
+          assert s.count(old) == 1
+          p.write_text(s.replace(old, new))
+          PY
+            git diff -- "$src" > "$out/$m.patch"
+            sha256sum "$src" >> "$out/mutant-source-hashes.log"
+            log="$out/$m-mutant.log"
+            rc=0; "${cmd[@]}" > "$log" 2>&1 || rc=$?
+            printf '%s\tmutant\t%s\n' "$m" "$rc" >> "$out/exit-codes.tsv"
+            cat "$log"
+            case "$m" in
+              C13)
+                if [[ $rc != 0 ]] || ! grep -Fq 'test result: ok. 1 passed; 0 failed;' "$log" || ! grep -Fq 'Q13_REFUSED: local journal disagrees with anchor at seq 2' "$log"; then result=1; else echo C13_REDUNDANT_ROLLBACK_REFUSAL >> "$out/findings.txt"; fi;;
+              M01)
+                if [[ $rc != 101 ]] || ! grep -Fq 'test result: FAILED. 0 passed; 1 failed;' "$log" || ! grep -Fq 'Q01_REOPEN_FAILED:' "$log" || ! grep -Fq 'Q01_REDUNDANT_AUTHORITY_INSERT' "$log"; then result=1; else echo M01_DETECTED_WITH_INSTRUMENTED_SCHEMA >> "$out/findings.txt"; fi;;
+              M03)
+                if [[ $rc != 0 ]] || ! grep -Fq 'test result: ok. 1 passed; 0 failed;' "$log" || ! grep -Fq 'compile fail' "$log"; then result=1; else echo M03_PRIVACY_DOCTEST_UNCHANGED >> "$out/findings.txt"; fi;;
+            esac
+          done
+          printf 'campaign_exit=%s\n' "$result" > "$out/verdict.txt"
+          exit "$result"
+      - name: Hash evidence
+        if: always()
+        run: |
+          mkdir -p restore-evidence
+          cd restore-evidence
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cathedral-restore-${{ github.run_id }}-${{ github.run_attempt }}
+          path: restore-evidence/

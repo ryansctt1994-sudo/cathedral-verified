@@ -338,3 +338,60 @@ fn a_witness_acknowledgement_with_a_bad_signature_does_not_count() {
     assert!(!r.witnessed, "a forged acknowledgement must leave the entry LOCALLY_COMMITTED");
     assert_eq!(c.custody().unwrap().witnessed_seq, Some(0));
 }
+
+#[test]
+fn q13_restored_valid_database_is_refused_by_newer_anchor() {
+    let env = Env::new();
+    let db = env.dir.join("core.db");
+    let saved = env.dir.join("old.db");
+    let old_root;
+    {
+        let mut c = env.core();
+        let r = commit(&env, &mut c, "q13/key", b"old");
+        assert!(r.anchored);
+        old_root = r.post_root;
+    }
+    std::fs::copy(&db, &saved).unwrap();
+    {
+        let mut c = env.core();
+        assert_eq!(c.state_root().unwrap(), old_root, "old snapshot was valid before rollback");
+        let r = commit(&env, &mut c, "q13/key", b"new");
+        assert!(r.anchored);
+        assert_ne!(r.post_root, old_root);
+        assert_eq!(r.seq, 2);
+    }
+    let a = env.local_anchor();
+    let cp = a.latest().unwrap().unwrap();
+    assert_eq!(cp.seq, 2);
+    assert!(cp.valid_for(&a.public()));
+    drop(a);
+    std::fs::copy(&saved, &db).unwrap();
+    assert_eq!(std::fs::read(&db).unwrap(), std::fs::read(&saved).unwrap());
+    let sql = rusqlite::Connection::open_with_flags(&db, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
+    let seq: i64 = sql.query_row("SELECT MAX(seq) FROM journal", [], |r| r.get(0)).unwrap();
+    assert_eq!(seq, 1);
+    drop(sql);
+    match env.open() {
+        Err(Refusal::RollbackDetected(m)) => println!("Q13_REFUSED: {m}"),
+        Err(e) => panic!("Q13_WRONG_REFUSAL: {e:?}"),
+        Ok(_) => panic!("Q13_ROLLBACK_ACCEPTED"),
+    }
+    assert_eq!(env.local_anchor().latest().unwrap().unwrap(), cp);
+}
+
+#[test]
+fn q01_existing_authority_must_not_attempt_reinitialization() {
+    let env = Env::new();
+    {
+        let mut c = env.core();
+        assert!(commit(&env, &mut c, "q01/key", b"valid").anchored);
+    }
+    // Instrument an already initialized store. SQLite runs BEFORE INSERT
+    // triggers before deciding whether INSERT OR IGNORE hits a duplicate.
+    // This is an explicit schema-extension experiment, not a stock schema.
+    let db = rusqlite::Connection::open(env.dir.join("core.db")).unwrap();
+    db.execute_batch("CREATE TRIGGER q01_no_reinit BEFORE INSERT ON authority BEGIN SELECT RAISE(ABORT,'Q01_REDUNDANT_AUTHORITY_INSERT'); END;").unwrap();
+    drop(db);
+    let c = env.open().unwrap_or_else(|e| panic!("Q01_REOPEN_FAILED: {e:?}"));
+    assert_eq!(c.custody().unwrap().anchored_seq, 1);
+}
