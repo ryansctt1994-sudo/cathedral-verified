@@ -1,0 +1,99 @@
+name: Cathedral targeted survivor controls
+on:
+  push:
+    branches: ['qualification/survivors-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  survivor-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PIN: d327a700af44288e9ed889bbe471a6e3cbf31946
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify source pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p survivor-evidence
+          exec > >(tee survivor-evidence/setup.log) 2>&1
+          test "$(git rev-parse HEAD^)" = "$PIN"
+          cd cathedral-runtime
+          test "$(git hash-object Cargo.lock)" = c9dadd0ed46234966ae255e732f746514b41095e
+          test "$(git hash-object crates/cathedral-core/src/lib.rs)" = 11cf2393aa51fcc493bf72db37236ccd93d3c643
+          test "$(git hash-object crates/cathedral-witness/src/lib.rs)" = daaec2dd0491d1b81711d930b9446b4bbce30ccd
+          rustup toolchain install 1.97.0 --profile minimal
+          cargo +1.97.0 fetch --locked
+      - name: Test normal and exact mutant variants
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/survivor-evidence"
+          cd cathedral-runtime
+          { date -u +%FT%TZ; git rev-parse HEAD; git rev-parse HEAD^; uname -a; rustc +1.97.0 --version; sha256sum Cargo.lock crates/cathedral-core/tests/forgery.rs crates/cathedral-witness/tests/q_transport.rs; } > "$out/environment.log"
+          core=crates/cathedral-core/src/lib.rs
+          witness=crates/cathedral-witness/src/lib.rs
+          trap 'git restore -- "$core" "$witness"' EXIT
+          env -u CATHEDRAL_WITNESS_DROP_ACK -u CATHEDRAL_Q_TRANSPORT_CHILD cargo +1.97.0 test --locked --offline -p cathedral-witness --test q_transport -- --test-threads=2 > "$out/transport-parallel.log" 2>&1
+          cat "$out/transport-parallel.log"
+          grep -Fq 'test result: ok. 2 passed; 0 failed;' "$out/transport-parallel.log"
+          result=0
+          for m in M02 M04 M05; do
+            git restore -- "$core" "$witness"
+            case "$m" in
+              M02) src="$core"; pkg=cathedral-core; suite=forgery; test=q02_anchor_retry_budget_is_exact; marker=Q02_ANCHOR_RETRY_BUDGET_CHANGED; drop=0;;
+              M04) src="$witness"; pkg=cathedral-witness; suite=q_transport; test=q04_ordinary_storage_refusal_is_explicit; marker=Q04_EXPLICIT_REFUSAL_LOST; drop=0;;
+              M05) src="$witness"; pkg=cathedral-witness; suite=q_transport; test=q05_lost_ack_is_transport_loss_after_durable_write; marker=Q05_LOST_ACK_NOT_TRANSPORT_LOSS; drop=1;;
+            esac
+            cmd=(cargo +1.97.0 test --locked --offline -p "$pkg" --test "$suite" "$test" -- --exact --test-threads=1)
+            printf 'CATHEDRAL_WITNESS_DROP_ACK=%s ' "$drop" >> "$out/commands.log"
+            printf '%q ' "${cmd[@]}" >> "$out/commands.log"; printf '\n' >> "$out/commands.log"
+            log="$out/$m-fixed.log"
+            rc=0; CATHEDRAL_WITNESS_DROP_ACK="$drop" "${cmd[@]}" > "$log" 2>&1 || rc=$?
+            printf '%s\tfixed\t%s\n' "$m" "$rc" >> "$out/exit-codes.tsv"
+            cat "$log"
+            if [[ $rc != 0 ]] || ! grep -Fxq "test $test ... ok" "$log" || ! grep -Fq 'test result: ok. 1 passed; 0 failed;' "$log"; then result=1; continue; fi
+            python3 - "$m" "$src" <<'PY'
+          import sys
+          from pathlib import Path
+          m, path = sys.argv[1:]
+          p = Path(path)
+          old, new = {
+              "M02": ("tries < 8", "tries <= 8"),
+              "M04": ('m.contains("fault injection")', "true"),
+              "M05": ('m.contains("fault injection")', "false"),
+          }[m]
+          s = p.read_text()
+          assert s.count(old) == 1
+          p.write_text(s.replace(old, new))
+          PY
+            git diff -- "$src" > "$out/$m.patch"
+            sha256sum "$src" >> "$out/mutant-source-hashes.log"
+            log="$out/$m-mutant.log"
+            rc=0; CATHEDRAL_WITNESS_DROP_ACK="$drop" "${cmd[@]}" > "$log" 2>&1 || rc=$?
+            printf '%s\tmutant\t%s\n' "$m" "$rc" >> "$out/exit-codes.tsv"
+            cat "$log"
+            if [[ $rc != 101 ]] || ! grep -Fxq "test $test ... FAILED" "$log" || ! grep -Fq 'test result: FAILED. 0 passed; 1 failed;' "$log" || ! grep -Fq "$marker" "$log"; then result=1; fi
+          done
+          printf 'campaign_exit=%s\n' "$result" > "$out/verdict.txt"
+          exit "$result"
+      - name: Hash evidence
+        if: always()
+        run: |
+          mkdir -p survivor-evidence
+          cd survivor-evidence
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cathedral-survivors-${{ github.run_id }}-${{ github.run_attempt }}
+          path: survivor-evidence/
