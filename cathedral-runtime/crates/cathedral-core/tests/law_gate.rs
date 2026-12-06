@@ -371,3 +371,30 @@ fn g06_stress_commits_racing_veto_toggles_never_commit_under_veto() {
     assert_eq!(v.veto_seq, 40);
     assert!(!v.veto_active);
 }
+
+ 
+// Qualification candidate: distinguish an actual protected effect from a signed receipt.
+#[test]
+fn q01_receipt_requires_actual_protected_state_write() {
+    use rusqlite::{Connection, OpenFlags, OptionalExtension};
+    let env = Env::new();
+    let mut core = env.core();
+    let before = core.state_root().unwrap();
+    let first = commit(&env, &mut core, "q01/key", b"forty-two");
+    let db = Connection::open_with_flags(env.dir.join("core.db"), OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
+    let actual: Option<Vec<u8>> = db.query_row("SELECT value FROM state WHERE key = ?1", ["q01/key"], |row| row.get(0)).optional().unwrap();
+    assert_eq!(actual.as_deref(), Some(&b"forty-two"[..]), "Q01_STATE_EFFECT_MISSING_OR_WRONG");
+    assert_ne!(before, first.post_root);
+    assert_eq!(core.state_root().unwrap(), first.post_root);
+    let second = commit(&env, &mut core, "q01/key", b"forty-three");
+    let actual: Option<Vec<u8>> = db.query_row("SELECT value FROM state WHERE key = ?1", ["q01/key"], |row| row.get(0)).optional().unwrap();
+    assert_eq!(actual.as_deref(), Some(&b"forty-three"[..]), "Q01_UPDATE_MISSING_OR_WRONG");
+    assert_eq!(second.prior_root, first.post_root);
+    assert_eq!(core.state_root().unwrap(), second.post_root);
+    assert_both_accept(&env, &core);
+    drop(db);
+    drop(core);
+    let reopened = env.core();
+    assert_eq!(reopened.state_root().unwrap(), second.post_root);
+    assert_both_accept(&env, &reopened);
+}

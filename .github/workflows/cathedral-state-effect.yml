@@ -1,0 +1,86 @@
+name: Cathedral state-effect negative control
+on:
+  push:
+    branches: ['qualification/state-effect-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  state-effect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PIN: d327a700af44288e9ed889bbe471a6e3cbf31946
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Validate and prepare candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p state-evidence
+          exec > >(tee state-evidence/setup.log) 2>&1
+          test "$(git rev-parse HEAD^)" = "$PIN"
+          test "$(git diff --name-only "$PIN" HEAD | sort)" = "$(printf '%s\n' .github/workflows/cathedral-state-effect.yml cathedral-runtime/crates/cathedral-core/tests/law_gate.rs)"
+          cd cathedral-runtime
+          test "$(git hash-object Cargo.lock)" = c9dadd0ed46234966ae255e732f746514b41095e
+          test "$(git hash-object crates/cathedral-core/src/lib.rs)" = 11cf2393aa51fcc493bf72db37236ccd93d3c643
+          rustup toolchain install 1.97.0 --profile minimal
+          python3 -m venv "$RUNNER_TEMP/cathedral-venv"
+          "$RUNNER_TEMP/cathedral-venv/bin/pip" install blake3==1.0.8 cryptography==50.0.0
+          echo "CATHEDRAL_PY=$RUNNER_TEMP/cathedral-venv/bin/python" >> "$GITHUB_ENV"
+          cargo +1.97.0 fetch --locked
+      - name: Compare actual state to signed receipt with deliberate omission control
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/state-evidence"
+          cd cathedral-runtime
+          src=crates/cathedral-core/src/lib.rs
+          { date -u +%FT%TZ; git rev-parse HEAD; git rev-parse HEAD^; uname -a; rustc +1.97.0 --version; "$CATHEDRAL_PY" -m pip freeze; sha256sum Cargo.lock "$src" crates/cathedral-core/tests/law_gate.rs; } > "$out/environment.log"
+          trap 'git restore -- "$src"' EXIT
+          test=q01_receipt_requires_actual_protected_state_write
+          cmd=(cargo +1.97.0 test --locked --offline -p cathedral-core --features interleave --test law_gate "$test" -- --exact --test-threads=1)
+          printf '%q ' "${cmd[@]}" > "$out/command.log"; printf '\n' >> "$out/command.log"
+          rc=0; "${cmd[@]}" > "$out/fixed.log" 2>&1 || rc=$?
+          printf 'fixed\t%s\n' "$rc" > "$out/exit-codes.tsv"
+          cat "$out/fixed.log"
+          test "$rc" = 0
+          grep -Fxq "test $test ... ok" "$out/fixed.log"
+          grep -Fq 'test result: ok. 1 passed; 0 failed;' "$out/fixed.log"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("crates/cathedral-core/src/lib.rs")
+          s = p.read_text()
+          needle = "Self::write_state_unchecked_tx(&tx, &proposal.key, &proposal.value)?;"
+          assert s.count(needle) == 1
+          p.write_text(s.replace(needle, "// Q01 NEGATIVE CONTROL ONLY: omit actual protected-state write"))
+          PY
+          git diff -- "$src" > "$out/negative-control.patch"
+          sha256sum "$src" > "$out/negative-source.log"
+          rc=0; "${cmd[@]}" > "$out/defect.log" 2>&1 || rc=$?
+          printf 'defect\t%s\n' "$rc" >> "$out/exit-codes.tsv"
+          cat "$out/defect.log"
+          test "$rc" = 101
+          grep -Fxq "test $test ... FAILED" "$out/defect.log"
+          grep -Fq 'test result: FAILED. 0 passed; 1 failed;' "$out/defect.log"
+          grep -Fq 'Q01_STATE_EFFECT_MISSING_OR_WRONG' "$out/defect.log"
+          printf 'campaign_exit=0\n' > "$out/verdict.txt"
+      - name: Hash evidence
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p state-evidence
+          cd state-evidence
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cathedral-state-effect-${{ github.run_id }}-${{ github.run_attempt }}
+          path: state-evidence/
