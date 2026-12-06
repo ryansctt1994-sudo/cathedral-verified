@@ -338,3 +338,21 @@ fn a_witness_acknowledgement_with_a_bad_signature_does_not_count() {
     assert!(!r.witnessed, "a forged acknowledgement must leave the entry LOCALLY_COMMITTED");
     assert_eq!(c.custody().unwrap().witnessed_seq, Some(0));
 }
+
+#[test]
+fn q02_anchor_retry_budget_is_exact() {
+    let env = Env::new();
+    {
+        let (fa, fail, _, _) = flaky(&env);
+        let mut c = Core::open(env.cfg(), Box::new(fa)).unwrap();
+        fail.store(1, Ordering::SeqCst);
+        assert!(!commit(&env, &mut c, "q02", b"1").anchored);
+    }
+    let (fa, fail, _, adv) = flaky(&env);
+    fail.store(9, Ordering::SeqCst);
+    let r = Core::open(env.cfg(), Box::new(fa));
+    assert_eq!(adv.load(Ordering::SeqCst), 9, "Q02_ANCHOR_RETRY_BUDGET_CHANGED");
+    assert!(matches!(r, Err(Refusal::AnchorMissing(_))));
+    let c = env.core();
+    assert_eq!(c.custody().unwrap().anchored_seq, 1);
+}
