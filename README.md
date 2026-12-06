@@ -24,8 +24,10 @@ make test          # runs both suites
 make test-chronicle
 make test-hw        # requires: iverilog
 ```
-The GitHub Actions workflow currently runs the Chronicle verification suite on every push.
-Run `make test` locally for the full Chronicle + Lucifer Latch check until hardware-simulation CI is expanded.
+GitHub Actions runs both suites on every push and pull request: the Chronicle checks, and the
+Lucifer Latch RTL simulation under Icarus Verilog. The testbench exits 0 even when a check fails,
+so CI reads the verdict from the log and requires `PASSED: 8   FAILED: 0` with no watchdog
+timeout. The simulation log is uploaded as a workflow artifact named for the commit.
 
 ## What is NOT claimed (read this)
 Honesty is the point of this repo, so the limits are stated up front:
