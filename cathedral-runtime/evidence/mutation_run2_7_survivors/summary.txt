@@ -1,0 +1,32 @@
+BASELINE PASS
+C01 KILLED        submit ignores issuer identity                     a03_forged_signatures_rejected
+C02 KILLED        submit skips grant signature check                 a03_forged_signatures_rejected,a11_every_refusal_leaves_protected_state_unchanged
+C03 KILLED        submit ignores expiry                              a04_expired_authorization_rejected,a11_every_refusal_leaves_protected_state_unchanged
+C04 KILLED        expiry off by one second                           a04_expired_authorization_rejected
+C05 KILLED        grant scope not enforced                           a03_forged_signatures_rejected,a11_every_refusal_leaves_protected_state_unchanged
+C06 KILLED        revocation ignored at commit                       a05_revoked_authorization_rejected,a11_every_refusal_leaves_protected_state_unchanged,a16_restart_preserves_co
+C07 KILLED        consumed grant accepted again                      a06_consumed_grant_rejected,a13_crash_after_commit_preserves_consistent_evidence,a14_concurrent_requests_seria
+C08 KILLED        prior-state root not bound                         a07_wrong_prior_state_root_rejected,a11_every_refusal_leaves_protected_state_unchanged,a14_concurrent_requests
+C09 KILLED        claimed post-state root not checked                a08_incorrect_claimed_post_root_rejected,a11_every_refusal_leaves_protected_state_unchanged
+C10 KILLED        consumption not recorded in the commit             a01_valid_signed_set_commits,a06_consumed_grant_rejected,a13_crash_after_commit_preserves_consistent_evidence,
+C11 KILLED        journal predecessor link not chained               a14_concurrent_requests_serialize,a15_receipt_and_journal_tampering_detected,a18_independent_reproduction_pack
+C12 KILLED        observation signature not bound to execution       a01_valid_signed_set_commits,a13_crash_after_commit_preserves_consistent_evidence,a14_concurrent_requests_seri
+C13 SURVIVED      rollback (anchor ahead) not detected               
+C14 SURVIVED      fork/rewrite at anchored seq not detected          
+C15 SURVIVED      unreachable anchor treated as empty                
+C16 KILLED        anchor key not checked                             a17_rollback_detected_or_blocked_without_anchor
+C17 KILLED        anchor accepts a different head at an anchored seq a17_rollback_detected_or_blocked_without_anchor
+C18 SURVIVED      anchor accepts lower unseen seq                    
+C19 KILLED        revocation signature not checked                   a05_revoked_authorization_rejected
+C20 KILLED        revocation issuer not checked                      a05_revoked_authorization_rejected
+C21 KILLED        socket accepts any peer uid                        a09_direct_protected_resource_access_denied_by_kernel
+C22 KILLED        verifier skips predecessor link                    a15_receipt_and_journal_tampering_detected
+C23 KILLED        verifier skips execution commitment                a15_receipt_and_journal_tampering_detected
+C24 KILLED        verifier skips observation signature               a15_receipt_and_journal_tampering_detected
+C25 KILLED        verifier skips anchor checkpoint (truncation)      a15_receipt_and_journal_tampering_detected
+C26 SURVIVED      verifier accepts reused grant                      
+C27 KILLED        Ed25519 verify always true                         a03_forged_signatures_rejected,a05_revoked_authorization_rejected,a11_every_refusal_leaves_protected_state_unc
+C28 KILLED        state root ignores values                          a08_incorrect_claimed_post_root_rejected,a14_concurrent_requests_serialize,a18_independent_reproduction_packag
+C29 SURVIVED      DB file not chmod 0600                             
+C30 SURVIVED      service uses a fixed (attacker-favourable) clock   
+{'KILLED': 23, 'SURVIVED': 7}

@@ -1,0 +1,26 @@
+# Provenance for cathedral-runtime 0.1.0-candidate (MVP-001)
+[project]
+name = "cathedral-runtime"
+version = "0.1.0-candidate"
+status = "CANDIDATE_UNRATIFIED"
+standing = "E2 claim-scoped · W0 · O0 · V008 HOLD"
+authored_by = "reviewer session (AI), 2026-11-28"
+independent_review = false
+
+[reused_code]
+# No source code was copied from any prior repository or archive.
+files = []
+
+[design_sources]   # see docs/source_selection/SOURCE_SELECTION_MANIFEST.md
+vgi = { repository = "ryansctt1994-sudo/V.-G.-I-", commit = "36acf758c13a3de6f556ddbb0627a37f04e75902", use = "design reference only" }
+a717 = { archive = "a717_rdt_v0_1_reconstructed_package.zip", sha256 = "706bd2da098716df721d906c641d9924c9a5b145d2476afc7f3a7a5de5517f6f", use = "lessons only" }
+chronicle = { repository = "ryansctt1994-sudo/cathedral-verified", commit = "1c41817", use = "design reference only" }
+chronicle_mmr = { archive = "chronicle-mmr-conformance.zip", sha256 = "91bc76042a363bfec9930cf008b65e1d27ae2c5a5bcc2b3a703dda2acec4abbb", use = "BLAKE3 choice" }
+
+[toolchain]
+rustc = "1.97.0"
+lockfile = "Cargo.lock (committed)"
+python_verifier = "python 3.13 + blake3 1.0.11 + cryptography 50.0.2"
+
+[third_party_crates]   # resolved versions are pinned in Cargo.lock
+direct = ["blake3", "ed25519-dalek", "getrandom", "serde", "serde_json", "hex", "rusqlite (bundled SQLite)", "libc"]

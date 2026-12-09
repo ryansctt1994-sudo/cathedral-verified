@@ -1,0 +1,217 @@
+   Compiling cathedral-core v0.2.0-candidate (/home/user/t81audit/cathedral-runtime/crates/cathedral-core)
+   Compiling cathedral v0.2.0-candidate (/home/user/t81audit/cathedral-runtime/services/cathedral)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.13s
+     Running unittests src/main.rs (/tmp/cr-target/debug/deps/cathedral-85c0f10087696bae)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/acceptance.rs (/tmp/cr-target/debug/deps/acceptance-015d2b30db16e127)
+
+running 24 tests
+test a02_unsigned_proposal_rejected ... ok
+test a04_expired_authorization_rejected ... ok
+test a01_valid_signed_set_commits ... ok
+test a03_forged_signatures_rejected ... ok
+test a04b_service_enforces_expiry_with_its_own_clock ... ok
+test a06_consumed_grant_rejected ... ok
+test a07_wrong_prior_state_root_rejected ... ok
+test a05_revoked_authorization_rejected ... ok
+test a10_no_bypass_path_exists ... ok
+test a09b_protected_db_file_is_owner_only ... ok
+test a08_incorrect_claimed_post_root_rejected ... ok
+test a11_every_refusal_leaves_protected_state_unchanged ... ok
+test a09_direct_protected_resource_access_denied_by_kernel ... ok
+test a13_crash_after_commit_preserves_consistent_evidence ... ok
+test a12_crash_before_commit_leaves_no_partial_transition ... ok
+test a15b_replayed_grant_in_forged_journal_rejected_by_both_verifiers ... ok
+test a15c_stripped_anchor_checkpoint_with_truncation_rejected_by_both_verifiers ... ok
+test a16_restart_preserves_consumption_and_revocation ... ok
+{"committed":{"anchored":true,"authority_epoch":1,"exec_commitment":"b4e5780db8f4c4d759cfe3d17ce08d5121b1af9092387b360c21e91a77a84726","grant":{"grant":{"authority_epoch":1,"grant_id":"216bc27698ca80ebd012aa4e26089999","issuer":"02983300de83eb286db0cfad87d68141f3cccbad22aeedce10088d0bf9438ee0","key":"k","not_after":1795884322,"policy_digest":"2d3cce95ab6653f105693396965546798c8c3d2f93688b8acd8ddb0ddbfe5c58","prior_root":"bfbe6f4c80741925c87ecdc2647d0c232812449d3d5395670258fc0282f1b235","value_hash":"4e6cc1cc1d551a8b80e3e1c3730485845451884b43ee795a86996df80ff49d19","version":2},"sig":"fc7fd6d7bf5e4e5a50d8d7186fbe03782a4752346d0f82cb806369c3aff6cb2dee00e56d29a1382536c1c0e88c54937a026d6e07b70fdf64072806bce3148d01"},"obs_sig":"21545d1b6c5a341cba2850f2b707a219f07ef2459be9d52a264beac88403e86dbdc5bc4923d46de7f6249513dc327d844f122ebdb932eb98b98aecd13d586a00","observed_at":1795884022,"policy_digest":"2d3cce95ab6653f105693396965546798c8c3d2f93688b8acd8ddb0ddbfe5c58","post_root":"5ea08ef5533dc66108fdcbeb7f3742d338090ce20f6fc02069c9a98919b42629","prev":"684fa7fa8fd9ebd115b9553d2a24b12555e54399b689173ddd1ede01df33fe91","prior_root":"bfbe6f4c80741925c87ecdc2647d0c232812449d3d5395670258fc0282f1b235","proposal":{"claimed_post_root":"5ea08ef5533dc66108fdcbeb7f3742d338090ce20f6fc02069c9a98919b42629","key":"k","value":"7030"},"runtime_pub":"061d972865ef9a417874b4eb2ca8b3986358687a7b67ba7617bfd03df1800ef1","seq":3,"veto_seq":0,"witnessed":false}}
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+test a17_rollback_detected_or_blocked_without_anchor ... ok
+test a17b_fork_at_anchored_seq_detected ... ok
+test a17c_unreachable_anchor_blocks_even_at_genesis ... ok
+test a14_concurrent_requests_serialize ... ok
+test a15_receipt_and_journal_tampering_detected ... ok
+test a18_independent_reproduction_package_verifies_and_rejects_tampering ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.54s
+
+     Running tests/custody.rs (/tmp/cr-target/debug/deps/custody-2c14ca141db5d890)
+
+running 10 tests
+test w01_honest_operation_is_externally_witnessed ... ok
+test w02_core_only_rollback_is_detected_by_anchor_and_witness ... ok
+test w06_conflicting_checkpoints_never_both_signed ... ok
+test w04_combined_core_and_anchor_rollback ... ok
+test w03_anchor_only_rollback_then_core_rollback ... ok
+test w07_interrupted_acknowledgement_is_retried_idempotently ... ok
+test w08_unreachable_witness_blocks_open_and_degrades_commits_explicitly ... ok
+test w05_history_replacement_by_the_key_holder ... ok
+test w09_witness_as_a_separate_process_and_uid ... ok
+test w10_python_verifier_checks_the_witness_checkpoint ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running tests/service.rs (/tmp/cr-target/debug/deps/service-8839ec325c270b3c)
+
+running 5 tests
+No such file or directory (os error 2)
+test s04_try_read_distinguishes_permission_denied_from_other_errors ... ok
+test s02_request_frame_size_limit_is_exactly_one_mebibyte ... ok
+test s05_service_configured_with_a_witness_socket_uses_it ... ok
+test s03_export_and_custody_subcommands ... ok
+test s01_controls_go_through_the_service_and_mixed_requests_are_refused ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running tests/witness_net.rs (/tmp/cr-target/debug/deps/witness_net-39e0540b788e6e47)
+
+running 4 tests
+test wn04_socket_client_reports_the_forked_position ... ok
+test wn03_max_requests_is_honoured_on_normal_and_dropped_acknowledgements ... ok
+test wn01_witness_refuses_peers_outside_its_allowlist ... ok
+test wn02_witness_frame_limit_is_exactly_sixteen_mebibytes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running unittests src/lib.rs (/tmp/cr-target/debug/deps/cathedral_anchor-587f3c8781f36d21)
+
+running 2 tests
+test tests::monotonic_refuses_lower_unseen_seq ... ok
+test tests::checkpoints_verify_only_under_the_anchor_key ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/lib.rs (/tmp/cr-target/debug/deps/cathedral_core-d43f97e8d71343cc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/forgery.rs (/tmp/cr-target/debug/deps/forgery-6c4f122c5829b775)
+
+running 16 tests
+test a_witness_acknowledgement_with_a_bad_signature_does_not_count ... ok
+test d7_persistent_monotonicity_refusal_terminates_with_an_error ... ok
+test anchored_flag_reports_coverage_by_a_later_checkpoint_and_only_then ... ok
+test d7_open_recovers_from_a_transient_monotonicity_refusal ... ok
+test fq03_control_observation_signature ... ok
+test fq03_forged_grant_signature ... ok
+test fq03_expiry_boundary ... ok
+test fq03_forger_control_reseal_is_accepted_when_nothing_is_changed ... ok
+test fq03_grant_from_a_previous_epoch_with_an_identical_policy ... ok
+test fq03_single_substituted_governance_key ... ok
+test fq03_misrecorded_authority_fields ... ok
+test fq03_value_outside_grant_scope ... ok
+test journal_kind_column_disagreeing_with_body_is_refused ... ok
+test genesis_must_be_a_governor_signed_well_formed_epoch_one_installation ... ok
+test tampered_authority_row_alone_is_refused_at_open ... ok
+test fq03_policy_installation_out_of_order ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+
+     Running tests/law_gate.rs (/tmp/cr-target/debug/deps/law_gate-9933638328b45dad)
+
+running 13 tests
+test child_committer ... ignored, helper process for g05; runs only when LAW_CHILD_CFG is set
+test g01_veto_ordered_before_commit_refuses_it ... ok
+
+running 1 test
+test g05_crash_with_a_pending_veto ... ok
+test g03_veto_in_the_precommit_window_cannot_be_missed ... ok
+test g04_revocation_in_the_precommit_window_cannot_be_missed ... ok
+test g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit ... ok
+test l01_default_denial ... ok
+test l02_constitution_is_not_overridable ... ok
+test l05_admissibility_is_not_authority ... ok
+test l04_new_epoch_invalidates_outstanding_grants ... ok
+test l03_policy_changes_require_governor_and_order ... ok
+test l06_replay_recovers_historical_policy_semantics ... ok
+test g06_stress_commits_racing_veto_toggles_never_commit_under_veto ... ok
+
+test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.92s
+
+     Running tests/stress.rs (/tmp/cr-target/debug/deps/stress-82818e73ce26bd7f)
+
+running 1 test
+test seeded_concurrency_stress has been running for over 60 seconds
+test seeded_concurrency_stress ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 152.49s
+
+     Running unittests src/lib.rs (/tmp/cr-target/debug/deps/cathedral_issuer-a06706b1266267bb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/tmp/cr-target/debug/deps/cathedral_policy-51681724c282f036)
+
+running 5 tests
+test tests::default_deny_and_first_match ... ok
+test tests::malformed_policy_denies_everything ... ok
+test tests::canonical_encoding_distinguishes_rule_boundaries ... ok
+test tests::constitution_overrides_every_policy ... ok
+test tests::constitutional_limits_are_inclusive ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/tmp/cr-target/debug/deps/cathedral_types-30f7b0789f11ec1a)
+
+running 3 tests
+test tests::domain_separation_distinguishes_contexts ... ok
+test tests::state_root_binds_keys_values_and_length_prefixes ... ok
+test tests::sign_verify_roundtrip_and_reject ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/lib.rs (/tmp/cr-target/debug/deps/cathedral_witness-192da17b90ef4978)
+
+running 2 tests
+test tests::zero_seq_gap_payload_and_store_mode ... ok
+test tests::append_idempotent_fork_gap_and_broken_link ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests cathedral_anchor
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cathedral_core
+
+running 1 test
+test crates/cathedral-core/src/lib.rs - (line 15) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+   Doc-tests cathedral_issuer
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cathedral_policy
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cathedral_types
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cathedral_witness
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

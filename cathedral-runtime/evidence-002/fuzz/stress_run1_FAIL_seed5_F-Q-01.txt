@@ -1,0 +1,36 @@
+    Finished `release` profile [optimized] target(s) in 0.07s
+     Running tests/stress.rs (/tmp/cr-target/release/deps/stress-3729085cbb8246c9)
+
+running 1 test
+seed 1: Tally { commits: 61, replays_refused: 23, revoked_refused: 12, vetoed: 33, lost_race: 4, reopens: 78 }
+seed 2: Tally { commits: 67, replays_refused: 28, revoked_refused: 3, vetoed: 35, lost_race: 7, reopens: 77 }
+seed 3: Tally { commits: 68, replays_refused: 35, revoked_refused: 5, vetoed: 19, lost_race: 5, reopens: 83 }
+seed 4: Tally { commits: 66, replays_refused: 30, revoked_refused: 7, vetoed: 30, lost_race: 5, reopens: 77 }
+
+thread '<unnamed>' (3104) panicked at crates/cathedral-core/tests/stress.rs:66:35:
+seed 5 t0: honest commit refused PostRootMismatch
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+   1: core::panicking::panic_fmt
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+thread 'seeded_concurrency_stress' (3079) panicked at crates/cathedral-core/tests/stress.rs:104:50:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+   1: core::panicking::panic_fmt
+   2: core::result::unwrap_failed
+   3: <alloc::vec::into_iter::IntoIter<std::thread::join_handle::JoinHandle<stress::Tally>> as core::iter::traits::iterator::Iterator>::fold::<stress::Tally, core::iter::adapters::map::map_fold<std::thread::join_handle::JoinHandle<stress::Tally>, stress::Tally, stress::Tally, stress::run_seed::{closure#2}, stress::run_seed::{closure#3}>::{closure#0}>
+   4: stress::seeded_concurrency_stress
+   5: <stress::seeded_concurrency_stress::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+test seeded_concurrency_stress ... FAILED
+
+failures:
+
+failures:
+    seeded_concurrency_stress
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.10s
+
+error: test failed, to rerun pass `-p cathedral-core --test stress`
