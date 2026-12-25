@@ -1,0 +1,10 @@
+[package]
+name = "cathedral-anchor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+cathedral-types = { path = "../cathedral-types" }
+rusqlite.workspace = true

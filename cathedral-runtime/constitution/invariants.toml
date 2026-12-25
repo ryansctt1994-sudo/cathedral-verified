@@ -1,0 +1,102 @@
+# Cathedral constitutional invariants: MVP-001 status.
+# status: ENFORCED_TESTED | PARTIAL | NOT_IN_SCOPE. "tests" are acceptance tests; "mutants" are the enforcement
+# mutants (tools/mutants.py) whose removal those tests detect. Requirements, not claims beyond the listed evidence.
+
+[CAT-I01]
+text = "Intelligence cannot grant itself execution authority."
+status = "ENFORCED_TESTED"
+evidence = "Core accepts only grants signed by the configured issuer key; clients hold no signing key."
+tests = ["a03_forged_signatures_rejected"]
+mutants = ["C01", "C02", "C27"]
+limits = "Issuer key custody on the same host is out of scope."
+
+[CAT-I02]
+text = "Every protected action requires a valid scoped authorization."
+status = "ENFORCED_TESTED"
+tests = ["a02_unsigned_proposal_rejected", "a03_forged_signatures_rejected", "a11_every_refusal_leaves_protected_state_unchanged"]
+mutants = ["C01", "C02", "C05", "C27"]
+
+[CAT-I03]
+text = "Revoked, expired or consumed grants cannot authorize new actions."
+status = "ENFORCED_TESTED"
+tests = ["a04_expired_authorization_rejected", "a04b_service_enforces_expiry_with_its_own_clock", "a05_revoked_authorization_rejected", "a06_consumed_grant_rejected", "a14_concurrent_requests_serialize", "a16_restart_preserves_consumption_and_revocation"]
+mutants = ["C03", "C04", "C06", "C07", "C10", "C19", "C20", "C30"]
+
+[CAT-I04]
+text = "Every transition binds the trusted prior-state root."
+status = "ENFORCED_TESTED"
+tests = ["a07_wrong_prior_state_root_rejected", "a14_concurrent_requests_serialize"]
+mutants = ["C08"]
+
+[CAT-I05]
+text = "Every transition binds the recomputed post-state root."
+status = "ENFORCED_TESTED"
+tests = ["a08_incorrect_claimed_post_root_rejected"]
+mutants = ["C09", "C28"]
+
+[CAT-I06]
+text = "Every committed transition binds its predecessor journal commitment."
+status = "ENFORCED_TESTED"
+tests = ["a15_receipt_and_journal_tampering_detected", "a18_independent_reproduction_package_verifies_and_rejects_tampering"]
+mutants = ["C11", "C22", "C23"]
+
+[CAT-I07]
+text = "Protected state and local evidence commit atomically."
+status = "ENFORCED_TESTED"
+evidence = "S, A, J, Q are written in one SQLite IMMEDIATE transaction; real abort() at the commit boundaries."
+tests = ["a01_valid_signed_set_commits", "a12_crash_before_commit_leaves_no_partial_transition", "a13_crash_after_commit_preserves_consistent_evidence"]
+mutants = ["C10", "C12"]
+
+[CAT-I08]
+text = "No alternative execution path bypasses mandatory enforcement."
+status = "PARTIAL"
+evidence = "Kernel uid boundary (EACCES on DB/keys/anchor for an unprivileged uid), SO_PEERCRED allowlist, compile_fail,E0624 doctest on the internal writer, structural source checks."
+tests = ["a09_direct_protected_resource_access_denied_by_kernel", "a09b_protected_db_file_is_owner_only", "a10_no_bypass_path_exists"]
+mutants = ["C21", "C29"]
+limits = "Root and the core-owner account can bypass; out of scope."
+
+[CAT-I09]
+text = "Rejected actions produce no unauthorized protected effects."
+status = "ENFORCED_TESTED"
+evidence = "Every refusal asserts unchanged root, row counts and DB file bytes."
+tests = ["a11_every_refusal_leaves_protected_state_unchanged"]
+
+[CAT-I10]
+text = "Unauthorized cryptographic downgrade is rejected."
+status = "NOT_IN_SCOPE"
+limits = "Single algorithm (Ed25519, BLAKE3) with no negotiation; there is no downgrade path to test yet."
+
+[CAT-I11]
+text = "Unknown external outcomes remain explicitly unknown."
+status = "NOT_IN_SCOPE"
+limits = "No external effects in MVP-001; the outbox records NO_EXTERNAL_EFFECT."
+
+[CAT-I12]
+text = "Rollback detection requires evidence outside the rollback domain."
+status = "PARTIAL"
+evidence = "Separate anchor store and key; monotonic and fork-refusing; DB rollback, fork, unreachable and wrong-key anchors detected or blocked."
+tests = ["a17_rollback_detected_or_blocked_without_anchor", "a17b_fork_at_anchored_seq_detected", "a17c_unreachable_anchor_blocks_even_at_genesis"]
+mutants = ["C14", "C15", "C16", "C17", "C18", "C25"]
+equivalent_mutants = ["C13"]
+limits = "Anchor on the same host and in the same process: no separate custody."
+
+[CAT-I13]
+text = "Evidence cannot automatically promote its own authority."
+status = "PARTIAL"
+evidence = "Receipts and checkpoints confer no authority; only issuer grants authorize. Not separately tested."
+
+[CAT-I14]
+text = "Safety-critical external operations require applicable independent veto enforcement."
+status = "NOT_IN_SCOPE"
+
+[CAT-I15]
+text = "Humans retain governance authority and accountability."
+status = "NOT_IN_SCOPE"
+
+[CAT-I16]
+text = "Verification mechanisms must remain independently challengeable."
+status = "PARTIAL"
+evidence = "Rust verifier plus a separately written Python verifier agree on roots and heads and both reject tampering and grant reuse; every enforcement check was mutation-tested."
+tests = ["a15_receipt_and_journal_tampering_detected", "a15b_replayed_grant_in_forged_journal_rejected_by_both_verifiers", "a18_independent_reproduction_package_verifies_and_rejects_tampering"]
+mutants = ["C22", "C23", "C24", "C25", "C26"]
+limits = "Both verifiers have the same author; independent authorship not established."

@@ -1,0 +1,229 @@
+   Compiling version_check v0.9.5
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling cfg-if v1.0.5
+   Compiling find-msvc-tools v0.1.16
+   Compiling shlex v2.0.1
+   Compiling cc v1.12.0
+   Compiling serde_core v1.0.229
+   Compiling generic-array v0.14.7
+   Compiling typenum v1.20.1
+   Compiling rustversion v1.0.23
+   Compiling syn v3.0.10
+   Compiling semver v1.0.28
+   Compiling serde v1.0.229
+   Compiling rustc_version v0.4.1
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling curve25519-dalek v4.1.3
+   Compiling syn v2.0.119
+   Compiling constant_time_eq v0.6.2
+   Compiling libc v0.2.191
+   Compiling zmij v1.0.23
+   Compiling cpufeatures v0.2.17
+   Compiling zeroize v1.9.2
+   Compiling serde_json v1.0.154
+   Compiling subtle v2.6.1
+   Compiling signature v2.2.0
+   Compiling ed25519 v2.2.3
+   Compiling blake3 v1.8.8
+   Compiling sha2 v0.10.9
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling arrayvec v0.7.8
+   Compiling cpufeatures v0.3.1
+   Compiling getrandom v0.2.17
+   Compiling zerocopy v0.8.66
+   Compiling hex v0.4.3
+   Compiling ahash v0.8.15
+   Compiling vcpkg v0.2.15
+   Compiling serde_derive v1.0.229
+   Compiling once_cell v1.21.4
+   Compiling pkg-config v0.3.34
+   Compiling hashbrown v0.14.5
+   Compiling hashlink v0.9.1
+   Compiling fallible-iterator v0.3.0
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling libsqlite3-sys v0.30.1
+   Compiling bitflags v2.13.2
+   Compiling smallvec v1.16.6
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling cathedral-policy v0.2.0-candidate (/tmp/cathedral-hm-BASELINE-t_uy_fef/src/crates/cathedral-policy)
+   Compiling ed25519-dalek v2.2.0
+   Compiling cathedral-types v0.2.0-candidate (/tmp/cathedral-hm-BASELINE-t_uy_fef/src/crates/cathedral-types)
+   Compiling cathedral-issuer v0.2.0-candidate (/tmp/cathedral-hm-BASELINE-t_uy_fef/src/crates/cathedral-issuer)
+   Compiling rusqlite v0.32.1
+   Compiling cathedral-witness v0.2.0-candidate (/tmp/cathedral-hm-BASELINE-t_uy_fef/src/crates/cathedral-witness)
+   Compiling cathedral-anchor v0.2.0-candidate (/tmp/cathedral-hm-BASELINE-t_uy_fef/src/crates/cathedral-anchor)
+   Compiling cathedral-core v0.2.0-candidate (/tmp/cathedral-hm-BASELINE-t_uy_fef/src/crates/cathedral-core)
+   Compiling cathedral v0.2.0-candidate (/tmp/cathedral-hm-BASELINE-t_uy_fef/src/services/cathedral)
+    Finished `mutants` profile [unoptimized + debuginfo] target(s) in 3m 51s
+     Running unittests src/main.rs (target/mutants/deps/cathedral-1807483486c2a8ac)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/acceptance.rs (target/mutants/deps/acceptance-46ba22a3733cfbf6)
+
+running 24 tests
+test a02_unsigned_proposal_rejected ... ok
+test a01_valid_signed_set_commits ... ok
+test a04_expired_authorization_rejected ... ok
+test a03_forged_signatures_rejected ... ok
+test a04b_service_enforces_expiry_with_its_own_clock ... ok
+test a06_consumed_grant_rejected ... ok
+test a07_wrong_prior_state_root_rejected ... ok
+test a05_revoked_authorization_rejected ... ok
+test a10_no_bypass_path_exists ... ok
+test a08_incorrect_claimed_post_root_rejected ... ok
+test a09b_protected_db_file_is_owner_only ... ok
+test a11_every_refusal_leaves_protected_state_unchanged ... ok
+test a12_crash_before_commit_leaves_no_partial_transition ... ok
+test a13_crash_after_commit_preserves_consistent_evidence ... ok
+test a09_direct_protected_resource_access_denied_by_kernel ... ok
+{"committed":{"anchored":true,"authority_epoch":1,"exec_commitment":"ecaf31370595b1c266bf3aca4a0ef9454285829268bc7c8fef0fd7991fde1e0e","grant":{"grant":{"authority_epoch":1,"grant_id":"e57eda34e30efc8e07382f009f316dec","issuer":"163f5abc5625ede340eae032e90d90c18fc47cbe1fc2e550b1b989cb2820739e","key":"k","not_after":1795879146,"policy_digest":"2d3cce95ab6653f105693396965546798c8c3d2f93688b8acd8ddb0ddbfe5c58","prior_root":"c30be88f3940fa56d16482c8e91da0501a5346c5fb5ccb9f5f330603c6da186e","value_hash":"4f8a1b643265d8d8b5b5bd1b57be23546ad562c564a5b68ace82eeed9d184614","version":2},"sig":"714a5898f43821180d72aa185b81a18d22fb05db2eb5b1ef6bec4d89e030201d2e2fc13b9de43ccf50207735f517715bc4b5e648789a76a7d142980d2683a90e"},"obs_sig":"7064111cff8b7c51a603612fc91883571e8e8404b05dfad597015c58d925ac6d9e122b476aa3c6857168d1730cac87f8e9e8300ae7475fc333ec8b6bb035db04","observed_at":1795878846,"policy_digest":"2d3cce95ab6653f105693396965546798c8c3d2f93688b8acd8ddb0ddbfe5c58","post_root":"84f7aca57b1eb10c234bb3400c249d26a1adaad00fd669bc0c142515c03a6eec","prev":"63eec1e66368e3ac0b96479420a158405ab00abf3920af912b3cd4cc834b111f","prior_root":"c30be88f3940fa56d16482c8e91da0501a5346c5fb5ccb9f5f330603c6da186e","proposal":{"claimed_post_root":"84f7aca57b1eb10c234bb3400c249d26a1adaad00fd669bc0c142515c03a6eec","key":"k","value":"7031"},"runtime_pub":"25da05ad2a0379a7aa1fa29a05bef7abcd6e10586199981a4a4b441d35d4b189","seq":3,"veto_seq":0,"witnessed":false}}
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+test a14_concurrent_requests_serialize ... ok
+test a15_receipt_and_journal_tampering_detected ... ok
+test a15b_replayed_grant_in_forged_journal_rejected_by_both_verifiers ... ok
+test a16_restart_preserves_consumption_and_revocation ... ok
+test a17_rollback_detected_or_blocked_without_anchor ... ok
+test a15c_stripped_anchor_checkpoint_with_truncation_rejected_by_both_verifiers ... ok
+test a17c_unreachable_anchor_blocks_even_at_genesis ... ok
+test a17b_fork_at_anchored_seq_detected ... ok
+test a18_independent_reproduction_package_verifies_and_rejects_tampering ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running tests/custody.rs (target/mutants/deps/custody-6f74b4242ed81686)
+
+running 10 tests
+test w02_core_only_rollback_is_detected_by_anchor_and_witness ... ok
+test w03_anchor_only_rollback_then_core_rollback ... ok
+test w01_honest_operation_is_externally_witnessed ... ok
+test w04_combined_core_and_anchor_rollback ... ok
+test w07_interrupted_acknowledgement_is_retried_idempotently ... ok
+test w08_unreachable_witness_blocks_open_and_degrades_commits_explicitly ... ok
+test w05_history_replacement_by_the_key_holder ... ok
+test w06_conflicting_checkpoints_never_both_signed ... ok
+test w10_python_verifier_checks_the_witness_checkpoint ... ok
+test w09_witness_as_a_separate_process_and_uid ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
+     Running unittests src/lib.rs (target/mutants/deps/cathedral_anchor-b8db52278b11719f)
+
+running 2 tests
+test tests::checkpoints_verify_only_under_the_anchor_key ... ok
+test tests::monotonic_refuses_lower_unseen_seq ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/mutants/deps/cathedral_core-0ee6aef0edce7002)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/law_gate.rs (target/mutants/deps/law_gate-7d690f1f252e113a)
+
+running 13 tests
+test child_committer ... ignored, helper process for g05; runs only when LAW_CHILD_CFG is set
+test g01_veto_ordered_before_commit_refuses_it ... ok
+
+running 1 test
+test g05_crash_with_a_pending_veto ... ok
+test g04_revocation_in_the_precommit_window_cannot_be_missed ... ok
+test g03_veto_in_the_precommit_window_cannot_be_missed ... ok
+test l01_default_denial ... ok
+test g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit ... ok
+test l02_constitution_is_not_overridable ... ok
+test l03_policy_changes_require_governor_and_order ... ok
+test l05_admissibility_is_not_authority ... ok
+test l04_new_epoch_invalidates_outstanding_grants ... ok
+test l06_replay_recovers_historical_policy_semantics ... ok
+test g06_stress_commits_racing_veto_toggles_never_commit_under_veto ... ok
+
+test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.32s
+
+     Running tests/stress.rs (target/mutants/deps/stress-16e9850d4930144e)
+
+running 1 test
+test seeded_concurrency_stress ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.42s
+
+     Running unittests src/lib.rs (target/mutants/deps/cathedral_issuer-6bfd830163720a5a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/mutants/deps/cathedral_policy-b82e6766ac3b9c93)
+
+running 4 tests
+test tests::constitution_overrides_every_policy ... ok
+test tests::canonical_encoding_distinguishes_rule_boundaries ... ok
+test tests::default_deny_and_first_match ... ok
+test tests::malformed_policy_denies_everything ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/mutants/deps/cathedral_types-b81fc308d36e3d62)
+
+running 3 tests
+test tests::state_root_binds_keys_values_and_length_prefixes ... ok
+test tests::domain_separation_distinguishes_contexts ... ok
+test tests::sign_verify_roundtrip_and_reject ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/mutants/deps/cathedral_witness-246c2b2de151e387)
+
+running 1 test
+test tests::append_idempotent_fork_gap_and_broken_link ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests cathedral_anchor
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cathedral_core
+
+running 1 test
+test crates/cathedral-core/src/lib.rs - (line 15) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests cathedral_issuer
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cathedral_policy
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cathedral_types
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cathedral_witness
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

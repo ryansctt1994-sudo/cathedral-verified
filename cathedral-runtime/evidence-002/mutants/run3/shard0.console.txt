@@ -1,0 +1,24 @@
+Found 125 mutants to test
+ok       Unmutated baseline in 211s build + 7s test
+MISSED   services/cathedral/src/main.rs:49:9: delete match arm (Some(k), Some(sock)) in open_core in 1s build + 6s test
+MISSED   services/cathedral/src/main.rs:65:28: replace match guard req.grant.is_none() with true in respond in 1s build + 8s test
+MISSED   services/cathedral/src/main.rs:65:28: replace match guard req.grant.is_none() with false in respond in 1s build + 8s test
+MISSED   services/cathedral/src/main.rs:86:10: replace > with == in recv in 1s build + 12s test
+MISSED   services/cathedral/src/main.rs:86:10: replace > with >= in recv in 1s build + 13s test
+TIMEOUT  services/cathedral/src/main.rs:113:16: replace += with *= in serve in 1s build + 240s test
+MISSED   services/cathedral/src/main.rs:114:39: replace >= with < in serve in 0s build + 5s test
+MISSED   services/cathedral/src/main.rs:138:9: delete match arm Some("export") in main in 1s build + 5s test
+MISSED   services/cathedral/src/main.rs:149:9: delete match arm Some("custody") in main in 1s build + 5s test
+MISSED   services/cathedral/src/main.rs:156:23: replace match guard e.kind() == std::io::ErrorKind::PermissionDenied with true in main in 1s build + 5s test
+MISSED   crates/cathedral-anchor/src/lib.rs:64:31: replace <impl Anchor for UnreachableAnchor>::public -> H32 with Default::default() in 1s build + 8s test
+MISSED   crates/cathedral-core/src/lib.rs:125:80: replace match guard *prev_policy_digest == [0u8; 32] with true in genesis_ok in 1s build + 6s test
+MISSED   crates/cathedral-core/src/lib.rs:126:45: replace || with && in genesis_ok in 1s build + 7s test
+MISSED   crates/cathedral-core/src/lib.rs:169:125: replace > with < in Core::open_inner in 1s build + 6s test
+MISSED   crates/cathedral-core/src/lib.rs:205:51: replace match guard m.starts_with("anchor is monotonic") && tries < 8 with false in Core::check_anchor in 1s build + 5s test
+MISSED   crates/cathedral-core/src/lib.rs:205:88: replace && with || in Core::check_anchor in 1s build + 7s test
+MISSED   crates/cathedral-core/src/lib.rs:205:97: replace < with == in Core::check_anchor in 1s build + 6s test
+MISSED   crates/cathedral-core/src/lib.rs:205:97: replace < with > in Core::check_anchor in 1s build + 5s test
+MISSED   crates/cathedral-core/src/lib.rs:205:97: replace < with <= in Core::check_anchor in 1s build + 6s test
+MISSED   crates/cathedral-core/src/lib.rs:205:112: replace += with -= in Core::check_anchor in 1s build + 6s test
+MISSED   crates/cathedral-core/src/lib.rs:205:112: replace += with *= in Core::check_anchor in 1s build + 6s test
+125 mutants tested in 17m: 20 missed, 91 caught, 13 unviable, 1 timeouts

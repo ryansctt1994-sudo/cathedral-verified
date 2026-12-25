@@ -1,0 +1,4 @@
+package_tamper seed=2203 budget=600s rc=1 elapsed=602s stat::number_of_executed_units: 850153 stat::peak_rss_mb:              462 stat::number_of_executed_units: 850153 stat::peak_rss_mb:              462  corpus=904 artifacts=1 
+stateful_ops seed=2201 budget=600s rc=0 elapsed=602s stat::number_of_executed_units: 10556 stat::peak_rss_mb:              466  corpus=1074 artifacts=0 
+replay round-1 crash-9d6074c2 on fixed build: rc=0
+DONE

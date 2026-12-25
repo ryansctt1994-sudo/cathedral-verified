@@ -1,0 +1,101 @@
+crates/cathedral-core/src/verifier.rs:85:26: replace + with * in verify
+crates/cathedral-core/src/verifier.rs:86:24: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:87:25: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:91:38: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:92:34: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:92:53: delete ! in verify
+crates/cathedral-core/src/verifier.rs:95:20: delete ! in verify
+crates/cathedral-core/src/verifier.rs:98:45: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:99:31: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:99:40: replace + with - in verify
+crates/cathedral-core/src/verifier.rs:99:40: replace + with * in verify
+crates/cathedral-core/src/verifier.rs:99:67: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:99:78: delete ! in verify
+crates/cathedral-core/src/verifier.rs:105:45: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:106:31: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:106:43: replace + with - in verify
+crates/cathedral-core/src/verifier.rs:106:43: replace + with * in verify
+crates/cathedral-core/src/verifier.rs:110:45: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:111:28: delete ! in verify
+crates/cathedral-core/src/verifier.rs:118:33: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:120:36: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:121:35: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:121:53: delete ! in verify
+crates/cathedral-core/src/verifier.rs:122:39: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:123:32: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:123:72: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:124:34: replace > with < in verify
+crates/cathedral-core/src/verifier.rs:127:44: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:127:78: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:128:47: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:128:38: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:128:66: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:128:88: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:130:20: delete ! in verify
+crates/cathedral-core/src/verifier.rs:131:20: delete ! in verify
+crates/cathedral-core/src/verifier.rs:133:40: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:133:32: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:133:72: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:135:38: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:136:50: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:136:34: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:136:53: delete ! in verify
+crates/cathedral-core/src/verifier.rs:139:41: replace != with == in verify
+crates/cathedral-core/src/verifier.rs:143:29: replace += with -= in verify
+crates/cathedral-core/src/verifier.rs:143:29: replace += with *= in verify
+crates/cathedral-core/src/verifier.rs:150:29: replace && with || in verify
+crates/cathedral-core/src/verifier.rs:152:12: delete ! in verify
+crates/cathedral-core/src/verifier.rs:153:28: replace == with != in verify
+crates/cathedral-core/src/verifier.rs:153:83: replace - with + in verify
+crates/cathedral-core/src/verifier.rs:153:83: replace - with / in verify
+crates/cathedral-core/src/verifier.rs:154:15: replace != with == in verify
+crates/cathedral-issuer/src/lib.rs:16:35: replace Issuer::public -> H32 with Default::default()
+crates/cathedral-policy/src/lib.rs:65:37: replace Decision::allowed -> bool with true
+crates/cathedral-policy/src/lib.rs:65:37: replace Decision::allowed -> bool with false
+crates/cathedral-policy/src/lib.rs:68:33: replace key_char_ok -> bool with true
+crates/cathedral-policy/src/lib.rs:68:33: replace key_char_ok -> bool with false
+crates/cathedral-policy/src/lib.rs:68:78: replace || with && in key_char_ok
+crates/cathedral-policy/src/lib.rs:68:56: replace || with && in key_char_ok
+crates/cathedral-policy/src/lib.rs:72:5: replace constitutional_check -> Option<ReasonCode> with None
+crates/cathedral-policy/src/lib.rs:74:16: replace > with == in constitutional_check
+crates/cathedral-policy/src/lib.rs:74:16: replace > with < in constitutional_check
+crates/cathedral-policy/src/lib.rs:75:8: delete ! in constitutional_check
+crates/cathedral-policy/src/lib.rs:77:18: replace > with == in constitutional_check
+crates/cathedral-policy/src/lib.rs:77:18: replace > with < in constitutional_check
+crates/cathedral-policy/src/lib.rs:84:5: replace well_formed -> bool with true
+crates/cathedral-policy/src/lib.rs:84:5: replace well_formed -> bool with false
+crates/cathedral-policy/src/lib.rs:85:9: replace && with || in well_formed
+crates/cathedral-policy/src/lib.rs:84:19: replace <= with > in well_formed
+crates/cathedral-policy/src/lib.rs:85:69: replace && with || in well_formed
+crates/cathedral-policy/src/lib.rs:85:54: replace <= with > in well_formed
+crates/cathedral-policy/src/lib.rs:90:8: delete ! in evaluate
+crates/cathedral-policy/src/lib.rs:94:35: replace > with == in evaluate
+crates/cathedral-policy/src/lib.rs:94:35: replace > with < in evaluate
+crates/cathedral-policy/src/lib.rs:94:35: replace > with >= in evaluate
+crates/cathedral-policy/src/lib.rs:102:5: replace put_bytes with ()
+crates/cathedral-types/src/lib.rs:56:43: replace policy_digest -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:67:43: replace Enc::finish -> Vec<u8> with vec![]
+crates/cathedral-types/src/lib.rs:67:43: replace Enc::finish -> Vec<u8> with vec![0]
+crates/cathedral-types/src/lib.rs:67:43: replace Enc::finish -> Vec<u8> with vec![1]
+crates/cathedral-types/src/lib.rs:70:50: replace hash -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:71:27: replace genesis -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:72:38: replace value_hash -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:76:5: replace state_root -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:84:5: replace root_after_set -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:84:72: replace != with == in root_after_set
+crates/cathedral-types/src/lib.rs:95:9: replace hexser::de_vec -> Result<Vec<u8>, D::Error> with Ok(vec![])
+crates/cathedral-types/src/lib.rs:95:9: replace hexser::de_vec -> Result<Vec<u8>, D::Error> with Ok(vec![0])
+crates/cathedral-types/src/lib.rs:95:9: replace hexser::de_vec -> Result<Vec<u8>, D::Error> with Ok(vec![1])
+crates/cathedral-types/src/lib.rs:98:9: replace hexser::de_arr -> Result<[u8; N], D::Error> with Ok([0; N])
+crates/cathedral-types/src/lib.rs:98:9: replace hexser::de_arr -> Result<[u8; N], D::Error> with Ok([1; N])
+crates/cathedral-types/src/lib.rs:114:9: replace Proposal::canonical -> Vec<u8> with vec![]
+crates/cathedral-types/src/lib.rs:114:9: replace Proposal::canonical -> Vec<u8> with vec![0]
+crates/cathedral-types/src/lib.rs:114:9: replace Proposal::canonical -> Vec<u8> with vec![1]
+crates/cathedral-types/src/lib.rs:116:33: replace Proposal::hash -> H32 with Default::default()
+crates/cathedral-types/src/lib.rs:143:9: replace Grant::canonical -> Vec<u8> with vec![]
+crates/cathedral-types/src/lib.rs:143:9: replace Grant::canonical -> Vec<u8> with vec![0]
+crates/cathedral-types/src/lib.rs:143:9: replace Grant::canonical -> Vec<u8> with vec![1]
+crates/cathedral-types/src/lib.rs:156:52: replace SignedGrant::signing_message -> Vec<u8> with vec![]
+crates/cathedral-types/src/lib.rs:156:52: replace SignedGrant::signing_message -> Vec<u8> with vec![0]
+crates/cathedral-types/src/lib.rs:156:52: replace SignedGrant::signing_message -> Vec<u8> with vec![1]
+crates/cathedral-types/src/lib.rs:157:45: replace SignedGrant::signature_valid -> bool with true

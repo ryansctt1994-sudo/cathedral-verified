@@ -1,0 +1,76 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 18 tests
+test a02_unsigned_proposal_rejected ... ok
+test a04_expired_authorization_rejected ... ok
+test a01_valid_signed_set_commits ... ok
+test a03_forged_signatures_rejected ... ok
+test a06_consumed_grant_rejected ... ok
+test a07_wrong_prior_state_root_rejected ... ok
+test a10_no_bypass_path_exists ... ok
+test a05_revoked_authorization_rejected ... ok
+test a08_incorrect_claimed_post_root_rejected ... ok
+test a09_direct_protected_resource_access_denied_by_kernel ... ok
+test a11_every_refusal_leaves_protected_state_unchanged ... ok
+test a13_crash_after_commit_preserves_consistent_evidence ... ok
+test a12_crash_before_commit_leaves_no_partial_transition ... ok
+{"committed":{"anchored":true,"exec_commitment":"ad67f9cc6bd7f030f5bff19c5df30e8f6e579e9400a022c2032fefbd21ec6cf8","grant":{"grant":{"grant_id":"ec02e03b2734a0f2a2c1a24d09829700","issuer":"37733009d735af032b5f2b93a6d0a3bbddc4a629ddaa4288629fb0705248bd77","key":"k","not_after":1795860440,"prior_root":"3ed22ec2ca22d9b627aefbce8cb5c3e2295f2b2b8d50e9c0491ff2107b8a7449","value_hash":"4e6cc1cc1d551a8b80e3e1c3730485845451884b43ee795a86996df80ff49d19","version":1},"sig":"00b1ef413b7d159cfce1e7c54eff812d3a000aeae4fd113265af5110d8a2390f0015e1b513e8185b6d91167eeab86656e69f6c6968774c0370f5c3c6be40eb0a"},"obs_sig":"8c06527882972398fc16e789637961a5609c1752de13426dd1ba9125666923e1eebd50b316e186f12825c7e9b0ad9fd86fb606f78fe19262257efb1253c85c06","observed_at":1795860140,"post_root":"5ea08ef5533dc66108fdcbeb7f3742d338090ce20f6fc02069c9a98919b42629","prev":"0a28ccfc77e41a00d0b0bcaa1784ab6b15d32c63ce2c730b1007bdf51b53970d","prior_root":"3ed22ec2ca22d9b627aefbce8cb5c3e2295f2b2b8d50e9c0491ff2107b8a7449","proposal":{"claimed_post_root":"5ea08ef5533dc66108fdcbeb7f3742d338090ce20f6fc02069c9a98919b42629","key":"k","value":"7030"},"runtime_pub":"f7952e906038389489d7a1db8f766166fd0d902a562ee3045d2aaca72d819f71","seq":3}}
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+test a17_rollback_detected_or_blocked_without_anchor ... ok
+{"refused":"PriorRootMismatch"}
+test a16_restart_preserves_consumption_and_revocation ... ok
+test a14_concurrent_requests_serialize ... ok
+test a18_independent_reproduction_package_verifies_and_rejects_tampering ... ok
+test a15_receipt_and_journal_tampering_detected ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::domain_separation_distinguishes_contexts ... ok
+test tests::state_root_binds_keys_values_and_length_prefixes ... ok
+test tests::sign_verify_roundtrip_and_reject ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test crates/cathedral-core/src/lib.rs - (line 10) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

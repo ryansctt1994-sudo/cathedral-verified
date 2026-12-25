@@ -1,0 +1,144 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 23 tests
+test a02_unsigned_proposal_rejected ... ok
+test a01_valid_signed_set_commits ... ok
+test a03_forged_signatures_rejected ... ok
+test a04_expired_authorization_rejected ... ok
+test a06_consumed_grant_rejected ... ok
+test a07_wrong_prior_state_root_rejected ... ok
+test a04b_service_enforces_expiry_with_its_own_clock ... FAILED
+test a05_revoked_authorization_rejected ... ok
+test a10_no_bypass_path_exists ... ok
+test a09b_protected_db_file_is_owner_only ... ok
+test a08_incorrect_claimed_post_root_rejected ... ok
+test a09_direct_protected_resource_access_denied_by_kernel ... ok
+test a13_crash_after_commit_preserves_consistent_evidence ... ok
+test a11_every_refusal_leaves_protected_state_unchanged ... ok
+test a12_crash_before_commit_leaves_no_partial_transition ... ok
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+{"committed":{"anchored":true,"exec_commitment":"e054d3be3550ed292a1018fa5bcbb7608d16fa1aeff15c842900875ce1073072","grant":{"grant":{"grant_id":"64f478ac84248d6400eaf4f4addfc9f9","issuer":"6fa5be8cb771bffce2e25995963697104488c51be72d38f61f253ac63d664b7a","key":"k","not_after":1795861037,"prior_root":"21f448854365e2b49468659a183198b4a5b87884ef34986af8b31ab3f9a34978","value_hash":"4e6cc1cc1d551a8b80e3e1c3730485845451884b43ee795a86996df80ff49d19","version":1},"sig":"939a163e50ef50d8098a01178e58443ae88f842bf4625387edbce98d9c961d00ed2e11f1f5f797aaf8537a339559221d2a4e73b2e1588ea26119bc2b74ac3007"},"obs_sig":"690c855acf3364b2eafd0b17446c316e7e871be43aff1e854fa9e026c64e940bcfa663f32b3c15f8948e164e04add88b1fd2ddb1d9808671c6ef45e0a2f3ed0a","observed_at":0,"post_root":"5ea08ef5533dc66108fdcbeb7f3742d338090ce20f6fc02069c9a98919b42629","prev":"46e25dd91f0c07905531b084ebb5bb0b66d56581eee6a7c151a9fba9f4564f32","prior_root":"21f448854365e2b49468659a183198b4a5b87884ef34986af8b31ab3f9a34978","proposal":{"claimed_post_root":"5ea08ef5533dc66108fdcbeb7f3742d338090ce20f6fc02069c9a98919b42629","key":"k","value":"7030"},"runtime_pub":"f2b70270ef5bd7a575cf4ddb9755cf88c21f996122e63c2b6e8d6f7bbaff300c","seq":3}}
+{"refused":"PriorRootMismatch"}
+test a16_restart_preserves_consumption_and_revocation ... ok
+test a15b_replayed_grant_in_forged_journal_rejected_by_both_verifiers ... ok
+test a14_concurrent_requests_serialize ... ok
+test a17_rollback_detected_or_blocked_without_anchor ... ok
+test a17c_unreachable_anchor_blocks_even_at_genesis ... ok
+test a17b_fork_at_anchored_seq_detected ... ok
+test a18_independent_reproduction_package_verifies_and_rejects_tampering ... ok
+test a15_receipt_and_journal_tampering_detected ... ok
+
+failures:
+
+---- a04b_service_enforces_expiry_with_its_own_clock stdout ----
+
+thread 'a04b_service_enforces_expiry_with_its_own_clock' (4079) panicked at services/cathedral/tests/acceptance.rs:435:5:
+assertion `left == right` failed: expired grant must be refused by the service: {"committed":{"anchored":true,"exec_commitment":"04e04180b7fe04a2eb339edd4ef5cde1ac4c8a4f55f204f15763121999d404ad","grant":{"grant":{"grant_id":"6a8d33bd7bfb734a2317fa27522d18bc","issuer":"aa4c387c01f112a6ca3e3f3870d3cf5d51478f5eb6535d8c9b7df4b117d900d8","key":"research","not_after":1795860726,"prior_root":"a6704649ba7282d8ef51b6787ef6d55b420664b26bbfa8267d23a4c9ce4f31e4","value_hash":"355ba3be2ba44ecdd6d07e56472ddce0fa0d008c5e59e098884d95bd404309d9","version":1},"sig":"5dcdd6e4b1edd7ad0fcdb2f481fbd3d789e6f987f85d43247764e7c383870d402b1e6dd686fb557c5c35af35a6a7eceebf5cc8d14a7b6ac382419dcd1351090e"},"obs_sig":"155100bec6f83e54311bc8e4f58ca588463ddc469d6a399ab365e8d06ab123f4a9ed2147df1f0da43a07d66c3d876ee32723ddd03c10912183b07cfe140e7500","observed_at":0,"post_root":"5628957815cd729c0062c82125c2d1c477f00c8363bf26d1fc0419f727221184","prev":"be63499ef9144294f4a6f50f2fa59eac05d626ce4ddbc0ed5c40126792677ea7","prior_root":"a6704649ba7282d8ef51b6787ef6d55b420664b26bbfa8267d23a4c9ce4f31e4","proposal":{"claimed_post_root":"5628957815cd729c0062c82125c2d1c477f00c8363bf26d1fc0419f727221184","key":"research","value":"7265616479"},"runtime_pub":"1627627dc81f2606be8745311210703f359636d0c8a2d8814f360bb2cb937d54","seq":1}}
+
+  left: Some(0)
+ right: Some(3)
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::panicking::assert_failed_inner
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:434:23
+   3: core::panicking::assert_failed::<core::option::Option<i32>, core::option::Option<i32>>
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:394:5
+   4: acceptance::a04b_service_enforces_expiry_with_its_own_clock
+             at ./tests/acceptance.rs:435:5
+   5: acceptance::a04b_service_enforces_expiry_with_its_own_clock::{closure#0}
+             at ./tests/acceptance.rs:426:53
+   6: <acceptance::a04b_service_enforces_expiry_with_its_own_clock::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    a04b_service_enforces_expiry_with_its_own_clock
+
+test result: FAILED. 22 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+
+
+running 2 tests
+test tests::monotonic_refuses_lower_unseen_seq ... ok
+test tests::checkpoints_verify_only_under_the_anchor_key ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::domain_separation_distinguishes_contexts ... ok
+test tests::state_root_binds_keys_values_and_length_prefixes ... ok
+test tests::sign_verify_roundtrip_and_reject ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test crates/cathedral-core/src/lib.rs - (line 10) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling cathedral-types v0.1.0-candidate (/tmp/crmut-a5b30lc0/ws/crates/cathedral-types)
+   Compiling cathedral-anchor v0.1.0-candidate (/tmp/crmut-a5b30lc0/ws/crates/cathedral-anchor)
+   Compiling cathedral-issuer v0.1.0-candidate (/tmp/crmut-a5b30lc0/ws/crates/cathedral-issuer)
+   Compiling cathedral-core v0.1.0-candidate (/tmp/crmut-a5b30lc0/ws/crates/cathedral-core)
+   Compiling cathedral v0.1.0-candidate (/tmp/crmut-a5b30lc0/ws/services/cathedral)
+warning: function `now` is never used
+  --> services/cathedral/src/main.rs:30:4
+   |
+30 | fn now() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() }
+   |    ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cathedral` (bin "cathedral" test) generated 1 warning
+warning: `cathedral` (bin "cathedral") generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.39s
+     Running unittests src/main.rs (/tmp/cr-mut-target/debug/deps/cathedral-7a0538735fa9e301)
+     Running tests/acceptance.rs (/tmp/cr-mut-target/debug/deps/acceptance-1f2a1d611d0baaed)
+error: test failed, to rerun pass `-p cathedral --test acceptance`
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_anchor-5cd24da222375084)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_core-dada9ba309c3cd23)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_issuer-5b3d426606dcae11)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_types-948ac545b70f8ad2)
+   Doc-tests cathedral_anchor
+   Doc-tests cathedral_core
+   Doc-tests cathedral_issuer
+   Doc-tests cathedral_types
+error: 1 target failed:
+    `-p cathedral --test acceptance`

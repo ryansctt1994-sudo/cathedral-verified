@@ -1,0 +1,154 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 23 tests
+test a02_unsigned_proposal_rejected ... ok
+test a01_valid_signed_set_commits ... ok
+test a04b_service_enforces_expiry_with_its_own_clock ... ok
+test a04_expired_authorization_rejected ... ok
+test a03_forged_signatures_rejected ... ok
+test a06_consumed_grant_rejected ... ok
+test a07_wrong_prior_state_root_rejected ... ok
+test a08_incorrect_claimed_post_root_rejected ... ok
+test a10_no_bypass_path_exists ... ok
+test a05_revoked_authorization_rejected ... ok
+test a09b_protected_db_file_is_owner_only ... ok
+test a09_direct_protected_resource_access_denied_by_kernel ... ok
+test a11_every_refusal_leaves_protected_state_unchanged ... ok
+test a12_crash_before_commit_leaves_no_partial_transition ... ok
+test a13_crash_after_commit_preserves_consistent_evidence ... ok
+test a16_restart_preserves_consumption_and_revocation ... ok
+{"committed":{"anchored":true,"exec_commitment":"a21c4016ed9db2665af43160daefaffbae3efafdebcb6761a14cb53a2deff5bd","grant":{"grant":{"grant_id":"5e9d6e33a6c16a509af2f38a1c80fff4","issuer":"f467b708ddccdab4b440dc034b4cf4e30ecd47ffd850e2bd54e6248fa4c63364","key":"k","not_after":1795860991,"prior_root":"c30be88f3940fa56d16482c8e91da0501a5346c5fb5ccb9f5f330603c6da186e","value_hash":"0a30ee09d3480803357997c82de804bf63d0e271f11c6bd4393224ce546228f5","version":1},"sig":"eb3e5e94b67ef62184efea45e2a92d3d9a0ffd9ea3eef1a430c958b9a06689da90034c7d45ba4c13ba613b31c45c55ec430e82e83954826d925b667a1c11710d"},"obs_sig":"25a7276f1d417e496377624e54ec0dae83b1b3f414818e24134c446fe7cdf460d88879e2f4ad393ec60caf2a0a553c286acc0a64870c5ccc99febda31a51e602","observed_at":1795860691,"post_root":"0146c5b944ea628f89e46fabeff84dd22389ea49c87e1617db7bbcf813c3fd1d","prev":"57cdbfc23674a8c5ceb62e9318b13805d7adc016d74ab1312f5b3fec236460d1","prior_root":"c30be88f3940fa56d16482c8e91da0501a5346c5fb5ccb9f5f330603c6da186e","proposal":{"claimed_post_root":"0146c5b944ea628f89e46fabeff84dd22389ea49c87e1617db7bbcf813c3fd1d","key":"k","value":"7032"},"runtime_pub":"7f4ac6964f0408a29c9329d3e285c44fb387b3a06760ab8d06a86efaa5dee124","seq":3}}
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+test a15b_replayed_grant_in_forged_journal_rejected_by_both_verifiers ... ok
+{"refused":"PriorRootMismatch"}
+test a17b_fork_at_anchored_seq_detected ... ok
+test a14_concurrent_requests_serialize ... ok
+test a17c_unreachable_anchor_blocks_even_at_genesis ... ok
+test a17_rollback_detected_or_blocked_without_anchor ... FAILED
+test a15_receipt_and_journal_tampering_detected ... ok
+test a18_independent_reproduction_package_verifies_and_rejects_tampering ... ok
+
+failures:
+
+---- a17_rollback_detected_or_blocked_without_anchor stdout ----
+
+thread 'a17_rollback_detected_or_blocked_without_anchor' (26859) panicked at services/cathedral/tests/acceptance.rs:398:5:
+anchor must be monotonic
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: acceptance::a17_rollback_detected_or_blocked_without_anchor
+             at ./tests/acceptance.rs:398:5
+   3: acceptance::a17_rollback_detected_or_blocked_without_anchor::{closure#0}
+             at ./tests/acceptance.rs:381:53
+   4: <acceptance::a17_rollback_detected_or_blocked_without_anchor::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   5: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    a17_rollback_detected_or_blocked_without_anchor
+
+test result: FAILED. 22 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+
+
+running 2 tests
+test tests::checkpoints_verify_only_under_the_anchor_key ... ok
+test tests::monotonic_refuses_lower_unseen_seq ... FAILED
+
+failures:
+
+---- tests::monotonic_refuses_lower_unseen_seq stdout ----
+
+thread 'tests::monotonic_refuses_lower_unseen_seq' (26871) panicked at crates/cathedral-anchor/src/lib.rs:79:9:
+a different head at an anchored seq is a fork
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: cathedral_anchor::tests::monotonic_refuses_lower_unseen_seq
+             at ./src/lib.rs:79:9
+   3: cathedral_anchor::tests::monotonic_refuses_lower_unseen_seq::{closure#0}
+             at ./src/lib.rs:75:44
+   4: <cathedral_anchor::tests::monotonic_refuses_lower_unseen_seq::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   5: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    tests::monotonic_refuses_lower_unseen_seq
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::domain_separation_distinguishes_contexts ... ok
+test tests::state_root_binds_keys_values_and_length_prefixes ... ok
+test tests::sign_verify_roundtrip_and_reject ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test crates/cathedral-core/src/lib.rs - (line 10) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling cathedral-types v0.1.0-candidate (/tmp/crmut-bxuaruv_/ws/crates/cathedral-types)
+   Compiling cathedral-anchor v0.1.0-candidate (/tmp/crmut-bxuaruv_/ws/crates/cathedral-anchor)
+   Compiling cathedral-issuer v0.1.0-candidate (/tmp/crmut-bxuaruv_/ws/crates/cathedral-issuer)
+   Compiling cathedral-core v0.1.0-candidate (/tmp/crmut-bxuaruv_/ws/crates/cathedral-core)
+   Compiling cathedral v0.1.0-candidate (/tmp/crmut-bxuaruv_/ws/services/cathedral)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.36s
+     Running unittests src/main.rs (/tmp/cr-mut-target/debug/deps/cathedral-7a0538735fa9e301)
+     Running tests/acceptance.rs (/tmp/cr-mut-target/debug/deps/acceptance-1f2a1d611d0baaed)
+error: test failed, to rerun pass `-p cathedral --test acceptance`
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_anchor-5cd24da222375084)
+error: test failed, to rerun pass `-p cathedral-anchor --lib`
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_core-dada9ba309c3cd23)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_issuer-5b3d426606dcae11)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_types-948ac545b70f8ad2)
+   Doc-tests cathedral_anchor
+   Doc-tests cathedral_core
+   Doc-tests cathedral_issuer
+   Doc-tests cathedral_types
+error: 2 targets failed:
+    `-p cathedral --test acceptance`
+    `-p cathedral-anchor --lib`

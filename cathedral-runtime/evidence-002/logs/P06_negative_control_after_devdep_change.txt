@@ -1,0 +1,5 @@
+test g04_revocation_in_the_precommit_window_cannot_be_missed ... FAILED
+test g03_veto_in_the_precommit_window_cannot_be_missed ... FAILED
+test g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit ... FAILED
+test g06_stress_commits_racing_veto_toggles_never_commit_under_veto ... FAILED
+test result: FAILED. 8 passed; 4 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.27s

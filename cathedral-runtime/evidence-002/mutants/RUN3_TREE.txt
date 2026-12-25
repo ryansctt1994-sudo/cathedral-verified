@@ -1,0 +1,9 @@
+mutation run 3 tree: 9da9d31df159e04af36af61f76386e03ba23e229
+ tools/hand_mutants_002.py | 64 +++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 64 insertions(+)
+shards 2-3 tree: 633e7f2d272f5379faf5680a987f3e874335adbf (differs from shard 0-1 tree only as listed above; no mutated or test file differs)
+shard 3: attempts 1–2 INFRA_FAIL (baseline build step selects only the shard's packages; the package-qualified
+--features cathedral-core/interleave flag is then invalid). Attempt 3: cathedral-core self dev-dependency enables
+`interleave` for test builds only (law_gate's required-features gate removed), run without --features.
+Test population is equivalent to shards 0–2 (the seam is compiled into tests in both cases). The release binary has
+no interleave symbols (checked with nm).

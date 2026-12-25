@@ -1,0 +1,3 @@
+BASELINE  PASS         238s 
+H01       KILLED       166s g01_veto_ordered_before_commit_refuses_it,g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit,g05_crash_with_a_pending_veto,g06_stress_commits_racing_veto_toggles_never_commit_under_veto
+H02       KILLED       123s a05_revoked_authorization_rejected,a11_every_refusal_leaves_protected_state_unchanged,a16_restart_preserves_consumption_and_revocation

@@ -1,0 +1,182 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 23 tests
+test a02_unsigned_proposal_rejected ... ok
+test a01_valid_signed_set_commits ... ok
+test a03_forged_signatures_rejected ... ok
+test a06_consumed_grant_rejected ... ok
+test a04_expired_authorization_rejected ... FAILED
+test a04b_service_enforces_expiry_with_its_own_clock ... FAILED
+test a05_revoked_authorization_rejected ... ok
+test a09b_protected_db_file_is_owner_only ... ok
+test a10_no_bypass_path_exists ... ok
+test a07_wrong_prior_state_root_rejected ... ok
+test a08_incorrect_claimed_post_root_rejected ... ok
+test a09_direct_protected_resource_access_denied_by_kernel ... ok
+test a11_every_refusal_leaves_protected_state_unchanged ... FAILED
+test a13_crash_after_commit_preserves_consistent_evidence ... ok
+test a12_crash_before_commit_leaves_no_partial_transition ... ok
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+{"committed":{"anchored":true,"exec_commitment":"456f4a4741006283bee707d0c71c22099d2241f5d65fd219d2f888b5a2f34646","grant":{"grant":{"grant_id":"9217e7d3f2c03ceb707d1eaad4522302","issuer":"e0bb06ff406922c1b60ec801f270aef58d396f0e4f8832196fe100e9a7baf44b","key":"k","not_after":1795860942,"prior_root":"c30be88f3940fa56d16482c8e91da0501a5346c5fb5ccb9f5f330603c6da186e","value_hash":"4f8a1b643265d8d8b5b5bd1b57be23546ad562c564a5b68ace82eeed9d184614","version":1},"sig":"a5215d5bda718db17d68ca09eb167a2f53e0f8ba2334d1e228b62d63b0b90bf5abc682b582bbab7e765f69583ac21e2c4af16952046276601dd12a342adc8a09"},"obs_sig":"7f32157c84dbc858f113293f32d69131aac788fac37ad23abcd0915f31e2787b9628d6d0d8f16ccde0243c050bc7f75bb3ded34ecf5c3beaa71129b3fff54904","observed_at":1795860642,"post_root":"84f7aca57b1eb10c234bb3400c249d26a1adaad00fd669bc0c142515c03a6eec","prev":"d8b991784f70d021c9dd255abf100195670ad24e7a9a9fbd1eb60dae473dc0e6","prior_root":"c30be88f3940fa56d16482c8e91da0501a5346c5fb5ccb9f5f330603c6da186e","proposal":{"claimed_post_root":"84f7aca57b1eb10c234bb3400c249d26a1adaad00fd669bc0c142515c03a6eec","key":"k","value":"7031"},"runtime_pub":"7cf880c7fc0cbb8c120134191f1360c01189ada19a0f7027773a0c5bc3b2f4be","seq":3}}
+test a16_restart_preserves_consumption_and_revocation ... ok
+test a15b_replayed_grant_in_forged_journal_rejected_by_both_verifiers ... ok
+test a14_concurrent_requests_serialize ... ok
+test a17c_unreachable_anchor_blocks_even_at_genesis ... ok
+test a17_rollback_detected_or_blocked_without_anchor ... ok
+test a17b_fork_at_anchored_seq_detected ... ok
+test a15_receipt_and_journal_tampering_detected ... ok
+test a18_independent_reproduction_package_verifies_and_rejects_tampering ... ok
+
+failures:
+
+---- a04_expired_authorization_rejected stdout ----
+
+thread 'a04_expired_authorization_rejected' (16354) panicked at services/cathedral/tests/acceptance.rs:112:49:
+called `Result::unwrap_err()` on an `Ok` value: Receipt { seq: 2, prev: [91, 163, 151, 16, 38, 6, 143, 161, 153, 204, 180, 17, 188, 18, 195, 29, 206, 194, 179, 214, 26, 77, 32, 73, 180, 153, 225, 51, 234, 3, 194, 195], exec_commitment: [2, 46, 44, 5, 188, 209, 169, 63, 120, 105, 62, 41, 232, 184, 219, 16, 3, 16, 78, 230, 96, 3, 93, 47, 97, 118, 110, 72, 199, 125, 7, 102], prior_root: [207, 8, 61, 193, 105, 51, 59, 74, 149, 155, 9, 189, 252, 89, 89, 137, 201, 103, 228, 156, 19, 173, 249, 144, 135, 53, 207, 135, 156, 16, 125, 92], post_root: [139, 76, 122, 52, 145, 110, 185, 193, 166, 63, 34, 215, 27, 248, 209, 164, 7, 62, 57, 243, 182, 245, 247, 207, 99, 141, 179, 143, 91, 221, 129, 58], proposal: Proposal { key: "research", value: [114, 101, 97, 100, 121], claimed_post_root: [139, 76, 122, 52, 145, 110, 185, 193, 166, 63, 34, 215, 27, 248, 209, 164, 7, 62, 57, 243, 182, 245, 247, 207, 99, 141, 179, 143, 91, 221, 129, 58] }, grant: SignedGrant { grant: Grant { version: 1, grant_id: [148, 214, 80, 109, 156, 144, 114, 12, 78, 174, 203, 162, 63, 59, 210, 235], issuer: [198, 109, 164, 170, 167, 41, 87, 220, 138, 141, 247, 203, 160, 133, 212, 122, 131, 218, 120, 214, 3, 40, 5, 178, 29, 159, 198, 110, 137, 151, 95, 16], key: "research", value_hash: [53, 91, 163, 190, 43, 164, 78, 205, 214, 208, 126, 86, 71, 45, 220, 224, 250, 13, 0, 140, 94, 89, 224, 152, 136, 77, 149, 189, 64, 67, 9, 217], prior_root: [207, 8, 61, 193, 105, 51, 59, 74, 149, 155, 9, 189, 252, 89, 89, 137, 201, 103, 228, 156, 19, 173, 249, 144, 135, 53, 207, 135, 156, 16, 125, 92], not_after: 1795860642 }, sig: [57, 23, 11, 127, 61, 215, 241, 212, 43, 69, 37, 77, 9, 44, 117, 21, 239, 79, 210, 62, 69, 132, 172, 235, 26, 238, 75, 70, 159, 52, 94, 155, 200, 217, 44, 150, 150, 141, 62, 125, 68, 170, 199, 240, 147, 198, 103, 234, 133, 205, 122, 179, 176, 252, 2, 23, 59, 225, 16, 123, 6, 52, 75, 10] }, observed_at: 1795860643, runtime_pub: [129, 222, 226, 0, 138, 63, 200, 198, 51, 113, 180, 200, 1, 145, 153, 89, 223, 105, 83, 109, 124, 127, 150, 99, 221, 36, 109, 134, 146, 68, 198, 156], obs_sig: [193, 59, 243, 143, 44, 3, 212, 94, 253, 30, 243, 194, 182, 195, 132, 125, 54, 209, 254, 168, 79, 122, 213, 40, 132, 209, 234, 187, 94, 80, 189, 87, 247, 64, 29, 110, 53, 16, 23, 29, 72, 62, 25, 218, 241, 239, 214, 211, 169, 217, 63, 225, 213, 31, 51, 39, 232, 60, 103, 216, 38, 133, 232, 3], anchored: true }
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1867:5
+   3: <core::result::Result<cathedral_types::Receipt, cathedral_core::Refusal>>::unwrap_err
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1329:22
+   4: acceptance::a04_expired_authorization_rejected
+             at ./tests/acceptance.rs:112:49
+   5: acceptance::a04_expired_authorization_rejected::{closure#0}
+             at ./tests/acceptance.rs:106:40
+   6: <acceptance::a04_expired_authorization_rejected::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- a04b_service_enforces_expiry_with_its_own_clock stdout ----
+
+thread 'a04b_service_enforces_expiry_with_its_own_clock' (16355) panicked at services/cathedral/tests/acceptance.rs:435:5:
+assertion `left == right` failed: expired grant must be refused by the service: {"committed":{"anchored":true,"exec_commitment":"ed6d13b457fd58a1e94b9f0ed93df548f7afef9a2338c7929d390dbb1e685d3b","grant":{"grant":{"grant_id":"dca0a24533827fcf152d6aa975db8b4d","issuer":"f6b54341361b5b5f7fe4c63678050e818077479715f6783f0776c94d67446ee2","key":"research","not_after":1795860632,"prior_root":"a6704649ba7282d8ef51b6787ef6d55b420664b26bbfa8267d23a4c9ce4f31e4","value_hash":"355ba3be2ba44ecdd6d07e56472ddce0fa0d008c5e59e098884d95bd404309d9","version":1},"sig":"32783c6482c66046cbb498b0ba8f6c8b15fa37cae8b0b1350e9c1d61906992d7a6989ea69804dafbbf83c0b054842a49b01d91bc1d1fe944285085aa4a85690f"},"obs_sig":"dbc5964b8545d9fffe86cea006fcb981f0a9998474212ecbc81c01d4b84f7f5d7673426b47a71b5a01cd71e1a714b08b34ee81cf156c1cf93d91d0f30c54bc00","observed_at":1795860642,"post_root":"5628957815cd729c0062c82125c2d1c477f00c8363bf26d1fc0419f727221184","prev":"be63499ef9144294f4a6f50f2fa59eac05d626ce4ddbc0ed5c40126792677ea7","prior_root":"a6704649ba7282d8ef51b6787ef6d55b420664b26bbfa8267d23a4c9ce4f31e4","proposal":{"claimed_post_root":"5628957815cd729c0062c82125c2d1c477f00c8363bf26d1fc0419f727221184","key":"research","value":"7265616479"},"runtime_pub":"a68d10b96eb769c0e32bf7592d8dffc1d691f6af344e47635311093784cc4402","seq":1}}
+
+  left: Some(0)
+ right: Some(3)
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::panicking::assert_failed_inner
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:434:23
+   3: core::panicking::assert_failed::<core::option::Option<i32>, core::option::Option<i32>>
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:394:5
+   4: acceptance::a04b_service_enforces_expiry_with_its_own_clock
+             at ./tests/acceptance.rs:435:5
+   5: acceptance::a04b_service_enforces_expiry_with_its_own_clock::{closure#0}
+             at ./tests/acceptance.rs:426:53
+   6: <acceptance::a04b_service_enforces_expiry_with_its_own_clock::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- a11_every_refusal_leaves_protected_state_unchanged stdout ----
+
+thread 'a11_every_refusal_leaves_protected_state_unchanged' (16369) panicked at services/cathedral/tests/acceptance.rs:247:59:
+called `Result::unwrap_err()` on an `Ok` value: Receipt { seq: 2, prev: [123, 119, 64, 238, 77, 169, 119, 105, 42, 50, 40, 169, 167, 41, 80, 184, 200, 208, 28, 180, 94, 176, 90, 226, 232, 126, 100, 115, 64, 223, 204, 140], exec_commitment: [222, 177, 126, 42, 178, 140, 85, 157, 223, 246, 162, 254, 81, 108, 78, 74, 81, 179, 184, 211, 49, 35, 254, 80, 33, 119, 199, 156, 217, 24, 134, 236], prior_root: [207, 8, 61, 193, 105, 51, 59, 74, 149, 155, 9, 189, 252, 89, 89, 137, 201, 103, 228, 156, 19, 173, 249, 144, 135, 53, 207, 135, 156, 16, 125, 92], post_root: [81, 217, 243, 241, 109, 181, 65, 132, 156, 222, 112, 176, 217, 6, 149, 207, 21, 9, 52, 208, 210, 174, 43, 134, 17, 42, 144, 59, 145, 54, 119, 183], proposal: Proposal { key: "k", value: [118], claimed_post_root: [81, 217, 243, 241, 109, 181, 65, 132, 156, 222, 112, 176, 217, 6, 149, 207, 21, 9, 52, 208, 210, 174, 43, 134, 17, 42, 144, 59, 145, 54, 119, 183] }, grant: SignedGrant { grant: Grant { version: 1, grant_id: [252, 113, 109, 161, 140, 137, 41, 23, 65, 252, 27, 218, 245, 247, 197, 64], issuer: [66, 129, 94, 212, 73, 80, 116, 184, 8, 178, 7, 2, 141, 251, 76, 164, 57, 135, 242, 24, 200, 71, 113, 73, 71, 93, 153, 70, 181, 34, 42, 30], key: "k", value_hash: [184, 113, 37, 75, 65, 145, 37, 154, 66, 96, 160, 243, 71, 113, 124, 68, 28, 121, 52, 88, 67, 232, 104, 92, 116, 147, 164, 38, 44, 137, 206, 90], prior_root: [207, 8, 61, 193, 105, 51, 59, 74, 149, 155, 9, 189, 252, 89, 89, 137, 201, 103, 228, 156, 19, 173, 249, 144, 135, 53, 207, 135, 156, 16, 125, 92], not_after: 1 }, sig: [115, 37, 138, 21, 203, 158, 112, 104, 73, 180, 37, 186, 54, 2, 232, 131, 202, 130, 216, 183, 81, 98, 131, 220, 139, 75, 223, 32, 29, 243, 183, 113, 205, 101, 171, 178, 227, 243, 196, 77, 36, 136, 156, 87, 235, 11, 15, 164, 24, 182, 249, 227, 8, 230, 235, 202, 140, 253, 32, 73, 99, 21, 236, 13] }, observed_at: 1795860642, runtime_pub: [94, 107, 105, 72, 22, 243, 142, 103, 152, 240, 85, 6, 8, 244, 160, 21, 238, 77, 117, 153, 94, 11, 195, 58, 242, 239, 156, 172, 79, 108, 27, 227], obs_sig: [167, 233, 13, 208, 242, 36, 49, 89, 123, 42, 234, 234, 203, 61, 185, 28, 194, 89, 156, 222, 248, 28, 112, 91, 139, 48, 91, 221, 64, 80, 160, 128, 52, 112, 112, 78, 206, 31, 89, 182, 41, 163, 140, 238, 230, 231, 116, 185, 239, 2, 16, 155, 160, 128, 24, 24, 180, 239, 56, 111, 20, 217, 219, 6], anchored: true }
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1867:5
+   3: <core::result::Result<cathedral_types::Receipt, cathedral_core::Refusal>>::unwrap_err
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1329:22
+   4: acceptance::a11_every_refusal_leaves_protected_state_unchanged
+             at ./tests/acceptance.rs:247:59
+   5: acceptance::a11_every_refusal_leaves_protected_state_unchanged::{closure#0}
+             at ./tests/acceptance.rs:232:56
+   6: <acceptance::a11_every_refusal_leaves_protected_state_unchanged::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    a04_expired_authorization_rejected
+    a04b_service_enforces_expiry_with_its_own_clock
+    a11_every_refusal_leaves_protected_state_unchanged
+
+test result: FAILED. 20 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+
+running 2 tests
+test tests::monotonic_refuses_lower_unseen_seq ... ok
+test tests::checkpoints_verify_only_under_the_anchor_key ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::domain_separation_distinguishes_contexts ... ok
+test tests::state_root_binds_keys_values_and_length_prefixes ... ok
+test tests::sign_verify_roundtrip_and_reject ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test crates/cathedral-core/src/lib.rs - (line 10) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling cathedral-types v0.1.0-candidate (/tmp/crmut-m3q4rd0d/ws/crates/cathedral-types)
+   Compiling cathedral-anchor v0.1.0-candidate (/tmp/crmut-m3q4rd0d/ws/crates/cathedral-anchor)
+   Compiling cathedral-issuer v0.1.0-candidate (/tmp/crmut-m3q4rd0d/ws/crates/cathedral-issuer)
+   Compiling cathedral-core v0.1.0-candidate (/tmp/crmut-m3q4rd0d/ws/crates/cathedral-core)
+   Compiling cathedral v0.1.0-candidate (/tmp/crmut-m3q4rd0d/ws/services/cathedral)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.35s
+     Running unittests src/main.rs (/tmp/cr-mut-target/debug/deps/cathedral-7a0538735fa9e301)
+     Running tests/acceptance.rs (/tmp/cr-mut-target/debug/deps/acceptance-1f2a1d611d0baaed)
+error: test failed, to rerun pass `-p cathedral --test acceptance`
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_anchor-5cd24da222375084)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_core-dada9ba309c3cd23)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_issuer-5b3d426606dcae11)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_types-948ac545b70f8ad2)
+   Doc-tests cathedral_anchor
+   Doc-tests cathedral_core
+   Doc-tests cathedral_issuer
+   Doc-tests cathedral_types
+error: 1 target failed:
+    `-p cathedral --test acceptance`

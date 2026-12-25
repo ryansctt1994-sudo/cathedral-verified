@@ -1,0 +1,13 @@
+crates/cathedral-issuer/src/lib.rs:14:33: replace Issuer::generate -> Self with Default::default()
+crates/cathedral-issuer/src/lib.rs:15:52: replace Issuer::from_secret -> Self with Default::default()
+crates/cathedral-issuer/src/lib.rs:20:9: replace Issuer::issue_set -> SignedGrant with Default::default()
+crates/cathedral-issuer/src/lib.rs:27:65: replace Issuer::revoke -> SignedControl with Default::default()
+crates/cathedral-policy/src/lib.rs:64:49: replace Decision::deny -> Self with Default::default()
+crates/cathedral-policy/src/lib.rs:72:5: replace constitutional_check -> Option<ReasonCode> with Some(Default::default())
+crates/cathedral-policy/src/lib.rs:90:5: replace evaluate -> Decision with Default::default()
+crates/cathedral-policy/src/lib.rs:108:5: replace canonical -> Vec<u8> with vec![]
+crates/cathedral-policy/src/lib.rs:108:5: replace canonical -> Vec<u8> with vec![0]
+crates/cathedral-policy/src/lib.rs:108:5: replace canonical -> Vec<u8> with vec![1]
+crates/cathedral-types/src/lib.rs:63:9: replace Enc::put_bytes -> &mut Self with Box::leak(Box::new(Default::default()))
+crates/cathedral-types/src/lib.rs:66:54: replace Enc::put_u64 -> &mut Self with Box::leak(Box::new(Default::default()))
+crates/cathedral-types/src/lib.rs:93:89: replace hexser::ser -> Result<S::Ok, S::Error> with Ok(Default::default())

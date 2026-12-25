@@ -1,0 +1,30 @@
+[package]
+name = "cathedral-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+cathedral-types = { path = "../cathedral-types" }
+cathedral-anchor = { path = "../cathedral-anchor" }
+cathedral-witness = { path = "../cathedral-witness" }
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+# Test builds only (dev-dependencies never apply to normal builds): enable the interleaving seam for the law_gate
+# tests without a package-qualified --features flag, which cargo-mutants cannot pass for shards that do not select
+# cathedral-core (mutation run 3, shard 3 infrastructure failure).
+cathedral-core = { path = ".", features = ["interleave"] }
+libc.workspace = true
+cathedral-issuer = { path = "../cathedral-issuer" }
+hex.workspace = true
+
+[features]
+# Deterministic interleaving seam for the C-GATE-001 tests (no effect unless a test installs a hook).
+interleave = []
+# NEGATIVE CONTROL ONLY: reproduces the original veto/commit race (checks before the commit transaction).
+defect-gate001 = []
+

@@ -1,0 +1,5 @@
+crates/cathedral-core/src/lib.rs:169:125: replace > with < in Core::open_inner
+crates/cathedral-core/src/lib.rs:205:97: replace < with <= in Core::check_anchor
+crates/cathedral-core/src/lib.rs:471:9: replace Core::write_state_unchecked with ()
+crates/cathedral-witness/src/lib.rs:187:64: replace match guard m.contains("fault injection") with true in net::serve
+crates/cathedral-witness/src/lib.rs:187:64: replace match guard m.contains("fault injection") with false in net::serve

@@ -1,0 +1,29 @@
+# perf base=/tmp n=2000
+submit[anchor]: n=2000 mean=6.520ms p50=6.277ms p95=8.891ms p99=11.696ms max=96.586ms
+  throughput_sequential=149.1/s (incl. proposer+issuer work) 
+  anchor.advance: n=2000 mean=3.028ms p50=2.851ms p95=4.279ms p99=6.069ms max=83.057ms
+  journal_growth: core.db=4317184B (2159 B/entry) anchor.db=225280B witness.db=0B
+  open/replay@2000: n=5 mean=254.375ms p50=252.823ms p95=262.106ms p99=262.106ms max=262.106ms
+  rust_verify@2000=253.6ms
+  package_bytes=2953411
+  python_verify@2000=928.8ms ok=true
+submit[anchor+witness]: n=2000 mean=9.306ms p50=8.948ms p95=13.178ms p99=15.712ms max=46.334ms
+  throughput_sequential=105.3/s (incl. proposer+issuer work) 
+  anchor.advance: n=2000 mean=2.913ms p50=2.763ms p95=4.328ms p99=5.576ms max=24.122ms
+  journal_growth: core.db=4317184B (2159 B/entry) anchor.db=225280B witness.db=163840B
+  open/replay@2000: n=5 mean=268.968ms p50=266.575ms p95=284.132ms p99=284.132ms max=284.132ms
+  rust_verify@2000=270.9ms
+  package_bytes=2953711
+  python_verify@2000=762.6ms ok=true
+open/replay@100: n=3 mean=13.365ms p50=13.292ms p95=13.577ms p99=13.577ms max=13.577ms
+open/replay@1000: n=3 mean=127.766ms p50=127.181ms p95=130.090ms p99=130.090ms max=130.090ms
+open/replay@5000: n=3 mean=670.222ms p50=676.780ms p95=686.535ms p99=686.535ms max=686.535ms
+control[veto]: n=200 mean=6.062ms p50=5.729ms p95=9.024ms p99=12.649ms max=13.977ms
+concurrent[1 threads, 5s]: committed=799 (159.8/s) prior_root_lost=0 (0.0% of attempts)
+  committed-submit latency: n=799 mean=6.128ms p50=6.007ms p95=8.598ms p99=10.690ms max=13.506ms
+concurrent[2 threads, 5s]: committed=1176 (235.2/s) prior_root_lost=2 (0.2% of attempts)
+  committed-submit latency: n=1176 mean=6.494ms p50=5.955ms p95=9.028ms p99=23.096ms max=111.898ms
+concurrent[4 threads, 5s]: committed=1152 (230.4/s) prior_root_lost=5 (0.4% of attempts)
+  committed-submit latency: n=1152 mean=12.441ms p50=6.648ms p95=24.062ms p99=135.986ms max=940.800ms
+concurrent[8 threads, 5s]: committed=1203 (240.6/s) prior_root_lost=7 (0.6% of attempts)
+  committed-submit latency: n=1203 mean=20.962ms p50=6.821ms p95=61.783ms p99=338.065ms max=1538.425ms

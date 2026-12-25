@@ -1,0 +1,280 @@
+   Compiling version_check v0.9.5
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling find-msvc-tools v0.1.16
+   Compiling shlex v2.0.1
+   Compiling cc v1.12.0
+   Compiling typenum v1.20.1
+   Compiling generic-array v0.14.7
+   Compiling serde_core v1.0.229
+   Compiling rustversion v1.0.23
+   Compiling syn v3.0.10
+   Compiling semver v1.0.28
+   Compiling serde v1.0.229
+   Compiling rustc_version v0.4.1
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling curve25519-dalek v4.1.3
+   Compiling syn v2.0.119
+   Compiling constant_time_eq v0.6.2
+   Compiling cpufeatures v0.2.17
+   Compiling libc v0.2.191
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling subtle v2.6.1
+   Compiling zeroize v1.9.2
+   Compiling signature v2.2.0
+   Compiling ed25519 v2.2.3
+   Compiling blake3 v1.8.8
+   Compiling sha2 v0.10.9
+   Compiling itoa v1.0.19
+   Compiling arrayvec v0.7.8
+   Compiling memchr v2.8.3
+   Compiling cpufeatures v0.3.1
+   Compiling getrandom v0.2.17
+   Compiling zerocopy v0.8.66
+   Compiling hex v0.4.3
+   Compiling ahash v0.8.15
+   Compiling pkg-config v0.3.34
+   Compiling serde_derive v1.0.229
+   Compiling vcpkg v0.2.15
+   Compiling once_cell v1.21.4
+   Compiling hashbrown v0.14.5
+   Compiling hashlink v0.9.1
+   Compiling bitflags v2.13.2
+   Compiling smallvec v1.16.6
+   Compiling fallible-iterator v0.3.0
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling libsqlite3-sys v0.30.1
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling cathedral-policy v0.2.0-candidate (/tmp/cathedral-hm-H01-rpzavtys/src/crates/cathedral-policy)
+   Compiling ed25519-dalek v2.2.0
+   Compiling cathedral-types v0.2.0-candidate (/tmp/cathedral-hm-H01-rpzavtys/src/crates/cathedral-types)
+   Compiling cathedral-issuer v0.2.0-candidate (/tmp/cathedral-hm-H01-rpzavtys/src/crates/cathedral-issuer)
+   Compiling rusqlite v0.32.1
+   Compiling cathedral-witness v0.2.0-candidate (/tmp/cathedral-hm-H01-rpzavtys/src/crates/cathedral-witness)
+   Compiling cathedral-anchor v0.2.0-candidate (/tmp/cathedral-hm-H01-rpzavtys/src/crates/cathedral-anchor)
+   Compiling cathedral-core v0.2.0-candidate (/tmp/cathedral-hm-H01-rpzavtys/src/crates/cathedral-core)
+   Compiling cathedral v0.2.0-candidate (/tmp/cathedral-hm-H01-rpzavtys/src/services/cathedral)
+    Finished `mutants` profile [unoptimized + debuginfo] target(s) in 2m 41s
+     Running unittests src/main.rs (target/mutants/deps/cathedral-1807483486c2a8ac)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/acceptance.rs (target/mutants/deps/acceptance-46ba22a3733cfbf6)
+
+running 24 tests
+test a01_valid_signed_set_commits ... ok
+test a02_unsigned_proposal_rejected ... ok
+test a03_forged_signatures_rejected ... ok
+test a04_expired_authorization_rejected ... ok
+test a04b_service_enforces_expiry_with_its_own_clock ... ok
+test a06_consumed_grant_rejected ... ok
+test a07_wrong_prior_state_root_rejected ... ok
+test a05_revoked_authorization_rejected ... ok
+test a10_no_bypass_path_exists ... ok
+test a08_incorrect_claimed_post_root_rejected ... ok
+test a09b_protected_db_file_is_owner_only ... ok
+test a11_every_refusal_leaves_protected_state_unchanged ... ok
+test a12_crash_before_commit_leaves_no_partial_transition ... ok
+test a13_crash_after_commit_preserves_consistent_evidence ... ok
+{"committed":{"anchored":true,"authority_epoch":1,"exec_commitment":"b8d35ac7b3d284026e6cb3254589418ac90a3ec4622f307a711b7a88bffbe937","grant":{"grant":{"authority_epoch":1,"grant_id":"d9a382932905150e15eb90bfb678d3a7","issuer":"2ffcb6bf37a345e59a0feb8bd563539219968d732dcda645ed15d6881f851480","key":"k","not_after":1795879317,"policy_digest":"2d3cce95ab6653f105693396965546798c8c3d2f93688b8acd8ddb0ddbfe5c58","prior_root":"c30be88f3940fa56d16482c8e91da0501a5346c5fb5ccb9f5f330603c6da186e","value_hash":"4f8a1b643265d8d8b5b5bd1b57be23546ad562c564a5b68ace82eeed9d184614","version":2},"sig":"cc2665d0ec6a00258d42cbd32162c8a7b433b9254eaa3a03a90938764cbc3121dbf05c14f13af9e796ee71922c4bb5739d5c9234c505edfd307b2b53b2b9c109"},"obs_sig":"d8b2e1669b7a6b3b2e0d132544208a1f974c48479df4cab346b3617974e44f1ecc1732b7200a97ac3e4f8f38661429f0c17215fca49ec8706e49c7e18a766903","observed_at":1795879017,"policy_digest":"2d3cce95ab6653f105693396965546798c8c3d2f93688b8acd8ddb0ddbfe5c58","post_root":"84f7aca57b1eb10c234bb3400c249d26a1adaad00fd669bc0c142515c03a6eec","prev":"15da52bb1f996d5d55005eedada7da4ff848c49497cc28b188f9292e91fec8f5","prior_root":"c30be88f3940fa56d16482c8e91da0501a5346c5fb5ccb9f5f330603c6da186e","proposal":{"claimed_post_root":"84f7aca57b1eb10c234bb3400c249d26a1adaad00fd669bc0c142515c03a6eec","key":"k","value":"7031"},"runtime_pub":"fd996943fb5f485d3ebb2f2e9f32785e0f251c21d0d0022e8c414f65ba5745d6","seq":3,"veto_seq":0,"witnessed":false}}
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+test a14_concurrent_requests_serialize ... ok
+test a15_receipt_and_journal_tampering_detected ... ok
+test a15b_replayed_grant_in_forged_journal_rejected_by_both_verifiers ... ok
+test a09_direct_protected_resource_access_denied_by_kernel ... ok
+test a16_restart_preserves_consumption_and_revocation ... ok
+test a17_rollback_detected_or_blocked_without_anchor ... ok
+test a15c_stripped_anchor_checkpoint_with_truncation_rejected_by_both_verifiers ... ok
+test a17c_unreachable_anchor_blocks_even_at_genesis ... ok
+test a17b_fork_at_anchored_seq_detected ... ok
+test a18_independent_reproduction_package_verifies_and_rejects_tampering ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+     Running tests/custody.rs (target/mutants/deps/custody-6f74b4242ed81686)
+
+running 10 tests
+test w02_core_only_rollback_is_detected_by_anchor_and_witness ... ok
+test w03_anchor_only_rollback_then_core_rollback ... ok
+test w01_honest_operation_is_externally_witnessed ... ok
+test w04_combined_core_and_anchor_rollback ... ok
+test w08_unreachable_witness_blocks_open_and_degrades_commits_explicitly ... ok
+test w07_interrupted_acknowledgement_is_retried_idempotently ... ok
+test w05_history_replacement_by_the_key_holder ... ok
+test w06_conflicting_checkpoints_never_both_signed ... ok
+test w10_python_verifier_checks_the_witness_checkpoint ... ok
+test w09_witness_as_a_separate_process_and_uid ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running unittests src/lib.rs (target/mutants/deps/cathedral_anchor-b8db52278b11719f)
+
+running 2 tests
+test tests::checkpoints_verify_only_under_the_anchor_key ... ok
+test tests::monotonic_refuses_lower_unseen_seq ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/mutants/deps/cathedral_core-0ee6aef0edce7002)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/law_gate.rs (target/mutants/deps/law_gate-7d690f1f252e113a)
+
+running 13 tests
+test child_committer ... ignored, helper process for g05; runs only when LAW_CHILD_CFG is set
+test g01_veto_ordered_before_commit_refuses_it ... FAILED
+
+running 1 test
+test g05_crash_with_a_pending_veto ... FAILED
+test g04_revocation_in_the_precommit_window_cannot_be_missed ... ok
+test g03_veto_in_the_precommit_window_cannot_be_missed ... ok
+test g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit ... FAILED
+test l02_constitution_is_not_overridable ... ok
+test l01_default_denial ... ok
+test l05_admissibility_is_not_authority ... ok
+test l04_new_epoch_invalidates_outstanding_grants ... ok
+test l03_policy_changes_require_governor_and_order ... ok
+test l06_replay_recovers_historical_policy_semantics ... ok
+test g06_stress_commits_racing_veto_toggles_never_commit_under_veto ... FAILED
+
+failures:
+
+---- g01_veto_ordered_before_commit_refuses_it stdout ----
+
+thread 'g01_veto_ordered_before_commit_refuses_it' (14148) panicked at crates/cathedral-core/tests/law_gate.rs:189:49:
+called `Result::unwrap_err()` on an `Ok` value: Receipt { seq: 2, prev: [173, 8, 115, 230, 186, 253, 190, 155, 214, 189, 17, 115, 230, 220, 21, 227, 178, 159, 155, 167, 135, 81, 201, 225, 133, 235, 114, 219, 204, 105, 130, 178], exec_commitment: [65, 10, 24, 181, 197, 254, 76, 122, 131, 21, 199, 163, 131, 200, 68, 192, 94, 213, 196, 105, 185, 136, 44, 234, 53, 189, 185, 15, 164, 117, 19, 82], prior_root: [166, 112, 70, 73, 186, 114, 130, 216, 239, 81, 182, 120, 126, 246, 213, 91, 66, 6, 100, 178, 107, 191, 168, 38, 125, 35, 164, 201, 206, 79, 49, 228], post_root: [44, 190, 20, 73, 61, 9, 247, 32, 116, 203, 166, 246, 62, 76, 166, 58, 31, 94, 35, 102, 249, 128, 210, 91, 242, 117, 92, 96, 12, 122, 229, 241], proposal: Proposal { key: "k", value: [118], claimed_post_root: [44, 190, 20, 73, 61, 9, 247, 32, 116, 203, 166, 246, 62, 76, 166, 58, 31, 94, 35, 102, 249, 128, 210, 91, 242, 117, 92, 96, 12, 122, 229, 241] }, grant: SignedGrant { grant: Grant { version: 2, grant_id: [176, 209, 130, 117, 188, 33, 116, 87, 156, 121, 149, 51, 165, 25, 155, 129], issuer: [248, 108, 122, 3, 98, 158, 207, 205, 200, 6, 130, 20, 154, 73, 46, 128, 115, 177, 26, 153, 73, 128, 116, 32, 83, 245, 228, 43, 143, 13, 254, 186], key: "k", value_hash: [184, 113, 37, 75, 65, 145, 37, 154, 66, 96, 160, 243, 71, 113, 124, 68, 28, 121, 52, 88, 67, 232, 104, 92, 116, 147, 164, 38, 44, 137, 206, 90], prior_root: [166, 112, 70, 73, 186, 114, 130, 216, 239, 81, 182, 120, 126, 246, 213, 91, 66, 6, 100, 178, 107, 191, 168, 38, 125, 35, 164, 201, 206, 79, 49, 228], not_after: 1795879318, policy_digest: [45, 60, 206, 149, 171, 102, 83, 241, 5, 105, 51, 150, 150, 85, 70, 121, 140, 140, 61, 47, 147, 104, 139, 138, 205, 141, 219, 13, 219, 254, 92, 88], authority_epoch: 1 }, sig: [178, 163, 166, 62, 29, 49, 33, 93, 144, 123, 193, 64, 201, 239, 233, 212, 132, 24, 130, 92, 222, 50, 246, 137, 209, 112, 60, 238, 1, 254, 215, 200, 251, 78, 95, 102, 108, 169, 254, 37, 187, 0, 107, 110, 101, 157, 145, 168, 77, 104, 239, 143, 129, 213, 113, 242, 19, 177, 122, 0, 67, 81, 7, 14] }, observed_at: 1795879018, runtime_pub: [196, 158, 235, 110, 247, 36, 220, 147, 151, 179, 240, 177, 168, 221, 223, 25, 101, 49, 201, 146, 225, 140, 190, 141, 249, 88, 61, 184, 210, 238, 18, 133], obs_sig: [201, 99, 25, 34, 203, 208, 245, 81, 245, 192, 74, 53, 10, 33, 141, 194, 42, 61, 102, 254, 163, 39, 140, 161, 231, 46, 235, 207, 125, 43, 228, 179, 75, 10, 45, 130, 150, 212, 116, 164, 239, 135, 90, 197, 197, 27, 205, 15, 27, 85, 242, 254, 179, 53, 167, 214, 52, 253, 38, 106, 27, 22, 177, 11], policy_digest: [45, 60, 206, 149, 171, 102, 83, 241, 5, 105, 51, 150, 150, 85, 70, 121, 140, 140, 61, 47, 147, 104, 139, 138, 205, 141, 219, 13, 219, 254, 92, 88], authority_epoch: 1, veto_seq: 1, anchored: true, witnessed: false }
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1867:5
+   3: <core::result::Result<cathedral_types::Receipt, cathedral_core::Refusal>>::unwrap_err
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1329:22
+   4: law_gate::g01_veto_ordered_before_commit_refuses_it
+             at ./tests/law_gate.rs:189:49
+   5: law_gate::g01_veto_ordered_before_commit_refuses_it::{closure#0}
+             at ./tests/law_gate.rs:180:47
+   6: <law_gate::g01_veto_ordered_before_commit_refuses_it::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- g05_crash_with_a_pending_veto stdout ----
+
+thread 'g05_crash_with_a_pending_veto' (14162) panicked at crates/cathedral-core/tests/law_gate.rs:315:49:
+called `Result::unwrap_err()` on an `Ok` value: Receipt { seq: 2, prev: [222, 39, 95, 86, 130, 207, 169, 187, 98, 178, 85, 229, 246, 194, 17, 62, 61, 18, 219, 109, 93, 150, 22, 204, 88, 86, 217, 121, 109, 110, 47, 233], exec_commitment: [199, 203, 78, 189, 50, 201, 83, 159, 172, 146, 87, 233, 241, 49, 141, 143, 16, 164, 57, 131, 248, 118, 171, 66, 200, 12, 233, 147, 96, 152, 2, 233], prior_root: [166, 112, 70, 73, 186, 114, 130, 216, 239, 81, 182, 120, 126, 246, 213, 91, 66, 6, 100, 178, 107, 191, 168, 38, 125, 35, 164, 201, 206, 79, 49, 228], post_root: [44, 190, 20, 73, 61, 9, 247, 32, 116, 203, 166, 246, 62, 76, 166, 58, 31, 94, 35, 102, 249, 128, 210, 91, 242, 117, 92, 96, 12, 122, 229, 241], proposal: Proposal { key: "k", value: [118], claimed_post_root: [44, 190, 20, 73, 61, 9, 247, 32, 116, 203, 166, 246, 62, 76, 166, 58, 31, 94, 35, 102, 249, 128, 210, 91, 242, 117, 92, 96, 12, 122, 229, 241] }, grant: SignedGrant { grant: Grant { version: 2, grant_id: [38, 71, 186, 13, 157, 163, 14, 192, 237, 86, 195, 139, 42, 244, 23, 136], issuer: [166, 138, 47, 229, 210, 255, 7, 96, 158, 243, 192, 109, 178, 185, 22, 245, 79, 54, 5, 253, 204, 100, 14, 237, 89, 188, 197, 127, 134, 61, 144, 128], key: "k", value_hash: [184, 113, 37, 75, 65, 145, 37, 154, 66, 96, 160, 243, 71, 113, 124, 68, 28, 121, 52, 88, 67, 232, 104, 92, 116, 147, 164, 38, 44, 137, 206, 90], prior_root: [166, 112, 70, 73, 186, 114, 130, 216, 239, 81, 182, 120, 126, 246, 213, 91, 66, 6, 100, 178, 107, 191, 168, 38, 125, 35, 164, 201, 206, 79, 49, 228], not_after: 1795879318, policy_digest: [45, 60, 206, 149, 171, 102, 83, 241, 5, 105, 51, 150, 150, 85, 70, 121, 140, 140, 61, 47, 147, 104, 139, 138, 205, 141, 219, 13, 219, 254, 92, 88], authority_epoch: 1 }, sig: [243, 161, 172, 76, 84, 206, 88, 134, 121, 17, 230, 45, 169, 146, 188, 231, 221, 3, 247, 125, 237, 85, 83, 184, 205, 94, 98, 100, 183, 130, 203, 21, 227, 76, 203, 194, 32, 208, 57, 116, 91, 170, 181, 93, 93, 40, 81, 48, 191, 82, 209, 11, 134, 44, 148, 5, 132, 48, 238, 53, 100, 209, 129, 12] }, observed_at: 1795879018, runtime_pub: [108, 222, 161, 114, 177, 30, 239, 186, 141, 140, 164, 72, 164, 127, 198, 198, 0, 1, 138, 85, 108, 45, 140, 142, 148, 223, 170, 169, 166, 192, 199, 179], obs_sig: [210, 91, 251, 22, 18, 144, 164, 56, 180, 55, 115, 47, 85, 234, 119, 41, 146, 170, 207, 35, 175, 97, 125, 157, 79, 65, 170, 83, 227, 111, 118, 21, 60, 137, 148, 27, 119, 253, 33, 211, 115, 227, 62, 59, 81, 207, 9, 116, 96, 240, 224, 184, 192, 64, 83, 76, 100, 42, 137, 103, 130, 121, 87, 14], policy_digest: [45, 60, 206, 149, 171, 102, 83, 241, 5, 105, 51, 150, 150, 85, 70, 121, 140, 140, 61, 47, 147, 104, 139, 138, 205, 141, 219, 13, 219, 254, 92, 88], authority_epoch: 1, veto_seq: 1, anchored: true, witnessed: false }
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1867:5
+   3: <core::result::Result<cathedral_types::Receipt, cathedral_core::Refusal>>::unwrap_err
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1329:22
+   4: law_gate::g05_crash_with_a_pending_veto
+             at ./tests/law_gate.rs:315:49
+   5: law_gate::g05_crash_with_a_pending_veto::{closure#0}
+             at ./tests/law_gate.rs:296:35
+   6: <law_gate::g05_crash_with_a_pending_veto::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit stdout ----
+
+thread 'g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit' (14149) panicked at crates/cathedral-core/tests/law_gate.rs:251:49:
+called `Result::unwrap_err()` on an `Ok` value: Receipt { seq: 3, prev: [14, 65, 146, 163, 219, 54, 17, 83, 166, 211, 251, 231, 223, 181, 20, 238, 225, 219, 29, 62, 250, 253, 42, 49, 130, 22, 58, 152, 211, 235, 47, 18], exec_commitment: [162, 112, 226, 68, 36, 133, 125, 172, 9, 219, 173, 222, 118, 9, 94, 9, 240, 147, 18, 28, 203, 50, 120, 148, 185, 62, 102, 68, 191, 39, 187, 169], prior_root: [44, 190, 20, 73, 61, 9, 247, 32, 116, 203, 166, 246, 62, 76, 166, 58, 31, 94, 35, 102, 249, 128, 210, 91, 242, 117, 92, 96, 12, 122, 229, 241], post_root: [22, 108, 105, 218, 111, 254, 24, 163, 230, 195, 186, 203, 174, 101, 244, 28, 73, 221, 189, 90, 104, 50, 98, 81, 155, 83, 251, 33, 14, 27, 44, 161], proposal: Proposal { key: "k2", value: [118], claimed_post_root: [22, 108, 105, 218, 111, 254, 24, 163, 230, 195, 186, 203, 174, 101, 244, 28, 73, 221, 189, 90, 104, 50, 98, 81, 155, 83, 251, 33, 14, 27, 44, 161] }, grant: SignedGrant { grant: Grant { version: 2, grant_id: [254, 32, 143, 210, 123, 29, 100, 101, 110, 154, 188, 175, 28, 242, 223, 247], issuer: [217, 197, 155, 56, 180, 28, 113, 19, 236, 87, 110, 133, 20, 243, 21, 186, 108, 101, 150, 53, 122, 118, 52, 40, 86, 37, 50, 64, 9, 35, 217, 122], key: "k2", value_hash: [184, 113, 37, 75, 65, 145, 37, 154, 66, 96, 160, 243, 71, 113, 124, 68, 28, 121, 52, 88, 67, 232, 104, 92, 116, 147, 164, 38, 44, 137, 206, 90], prior_root: [44, 190, 20, 73, 61, 9, 247, 32, 116, 203, 166, 246, 62, 76, 166, 58, 31, 94, 35, 102, 249, 128, 210, 91, 242, 117, 92, 96, 12, 122, 229, 241], not_after: 1795879318, policy_digest: [45, 60, 206, 149, 171, 102, 83, 241, 5, 105, 51, 150, 150, 85, 70, 121, 140, 140, 61, 47, 147, 104, 139, 138, 205, 141, 219, 13, 219, 254, 92, 88], authority_epoch: 1 }, sig: [149, 218, 86, 197, 64, 87, 248, 195, 165, 28, 134, 169, 12, 249, 185, 175, 232, 182, 235, 65, 144, 220, 121, 240, 221, 213, 215, 86, 144, 76, 198, 58, 37, 169, 101, 107, 132, 43, 143, 251, 101, 130, 169, 240, 217, 159, 107, 36, 198, 27, 133, 9, 65, 119, 58, 41, 7, 115, 59, 254, 250, 228, 196, 14] }, observed_at: 1795879018, runtime_pub: [248, 126, 72, 36, 243, 161, 180, 201, 219, 114, 68, 67, 166, 46, 168, 213, 241, 178, 2, 116, 77, 250, 210, 236, 60, 201, 194, 23, 225, 166, 156, 101], obs_sig: [111, 147, 101, 137, 136, 78, 178, 231, 148, 97, 166, 37, 228, 35, 151, 46, 187, 170, 42, 94, 231, 144, 32, 221, 76, 79, 178, 217, 90, 88, 163, 132, 96, 241, 208, 140, 170, 93, 186, 87, 97, 120, 227, 206, 156, 74, 73, 138, 182, 193, 65, 117, 128, 45, 207, 84, 123, 6, 10, 208, 154, 112, 28, 11], policy_digest: [45, 60, 206, 149, 171, 102, 83, 241, 5, 105, 51, 150, 150, 85, 70, 121, 140, 140, 61, 47, 147, 104, 139, 138, 205, 141, 219, 13, 219, 254, 92, 88], authority_epoch: 1, veto_seq: 1, anchored: true, witnessed: false }
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1867:5
+   3: <core::result::Result<cathedral_types::Receipt, cathedral_core::Refusal>>::unwrap_err
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1329:22
+   4: law_gate::g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit
+             at ./tests/law_gate.rs:251:49
+   5: law_gate::g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit::{closure#0}
+             at ./tests/law_gate.rs:235:80
+   6: <law_gate::g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- g06_stress_commits_racing_veto_toggles_never_commit_under_veto stdout ----
+
+thread '<unnamed>' (14171) panicked at crates/cathedral-core/tests/law_gate.rs:33:42:
+open core: StoreInconsistent("seq 3: committed while the veto was engaged (veto_seq 1)")
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1867:5
+   3: <core::result::Result<cathedral_core::Core, cathedral_core::Refusal>>::expect
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1185:23
+   4: <law_gate::Env>::core
+             at ./tests/law_gate.rs:33:42
+   5: law_gate::g06_stress_commits_racing_veto_toggles_never_commit_under_veto::{closure#0}::{closure#0}
+             at ./tests/law_gate.rs:346:28
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+thread 'g06_stress_commits_racing_veto_toggles_never_commit_under_veto' (14165) panicked at crates/cathedral-core/tests/law_gate.rs:366:58:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1867:5
+   3: <core::result::Result<(u32, u32, u32), alloc::boxed::Box<dyn core::any::Any + core::marker::Send>>>::unwrap
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1233:23
+   4: law_gate::g06_stress_commits_racing_veto_toggles_never_commit_under_veto::{closure#2}
+             at ./tests/law_gate.rs:366:58
+   5: core::iter::adapters::map::map_fold::<std::thread::join_handle::JoinHandle<(u32, u32, u32)>, (u32, u32, u32), (u32, u32, u32), law_gate::g06_stress_commits_racing_veto_toggles_never_commit_under_veto::{closure#2}, law_gate::g06_stress_commits_racing_veto_toggles_never_commit_under_veto::{closure#3}>::{closure#0}
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/iter/adapters/map.rs:88:28
+   6: <alloc::vec::into_iter::IntoIter<std::thread::join_handle::JoinHandle<(u32, u32, u32)>> as core::iter::traits::iterator::Iterator>::fold::<(u32, u32, u32), core::iter::adapters::map::map_fold<std::thread::join_handle::JoinHandle<(u32, u32, u32)>, (u32, u32, u32), (u32, u32, u32), law_gate::g06_stress_commits_racing_veto_toggles_never_commit_under_veto::{closure#2}, law_gate::g06_stress_commits_racing_veto_toggles_never_commit_under_veto::{closure#3}>::{closure#0}>
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/alloc/src/vec/into_iter.rs:367:25
+   7: <core::iter::adapters::map::Map<alloc::vec::into_iter::IntoIter<std::thread::join_handle::JoinHandle<(u32, u32, u32)>>, law_gate::g06_stress_commits_racing_veto_toggles_never_commit_under_veto::{closure#2}> as core::iter::traits::iterator::Iterator>::fold::<(u32, u32, u32), law_gate::g06_stress_commits_racing_veto_toggles_never_commit_under_veto::{closure#3}>
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/iter/adapters/map.rs:128:19
+   8: law_gate::g06_stress_commits_racing_veto_toggles_never_commit_under_veto
+             at ./tests/law_gate.rs:366:68
+   9: law_gate::g06_stress_commits_racing_veto_toggles_never_commit_under_veto::{closure#0}
+             at ./tests/law_gate.rs:340:68
+  10: <law_gate::g06_stress_commits_racing_veto_toggles_never_commit_under_veto::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+  11: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    g01_veto_ordered_before_commit_refuses_it
+    g02_veto_landing_after_the_linearization_point_is_ordered_after_the_commit
+    g05_crash_with_a_pending_veto
+    g06_stress_commits_racing_veto_toggles_never_commit_under_veto
+
+test result: FAILED. 8 passed; 4 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.49s
+
+error: test failed, to rerun pass `-p cathedral-core --test law_gate`

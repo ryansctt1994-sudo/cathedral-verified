@@ -1,0 +1,4200 @@
+{
+  "outcomes": [
+    {
+      "scenario": "Baseline",
+      "summary": "Success",
+      "log_path": "log/baseline.log",
+      "diff_path": null,
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 116.481376372,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--package=cathedral@0.2.0-candidate",
+            "--package=cathedral-anchor@0.2.0-candidate",
+            "--package=cathedral-core@0.2.0-candidate",
+            "--package=cathedral-policy@0.2.0-candidate",
+            "--package=cathedral-types@0.2.0-candidate",
+            "--package=cathedral-witness@0.2.0-candidate"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 7.340012518,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--package=cathedral@0.2.0-candidate",
+            "--package=cathedral-anchor@0.2.0-candidate",
+            "--package=cathedral-core@0.2.0-candidate",
+            "--package=cathedral-policy@0.2.0-candidate",
+            "--package=cathedral-types@0.2.0-candidate",
+            "--package=cathedral-witness@0.2.0-candidate"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "services/cathedral/src/main.rs:49:9: delete match arm (Some(k), Some(sock)) in open_core",
+          "package": "cathedral",
+          "file": "services/cathedral/src/main.rs",
+          "function": {
+            "function_name": "open_core",
+            "return_type": "-> (Core, FileConfig)",
+            "span": {
+              "start": {
+                "line": 40,
+                "column": 1
+              },
+              "end": {
+                "line": 57,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 49,
+              "column": 9
+            },
+            "end": {
+              "line": 49,
+              "column": 176
+            }
+          },
+          "replacement": "",
+          "genre": "MatchArm"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/services__cathedral__src__main.rs_line_49_col_9.log",
+      "diff_path": "diff/services__cathedral__src__main.rs_line_49_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.814513696,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.364873454,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "services/cathedral/src/main.rs:65:28: replace match guard req.grant.is_none() with false in respond",
+          "package": "cathedral",
+          "file": "services/cathedral/src/main.rs",
+          "function": {
+            "function_name": "respond",
+            "return_type": "-> serde_json::Value",
+            "span": {
+              "start": {
+                "line": 59,
+                "column": 1
+              },
+              "end": {
+                "line": 71,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 65,
+              "column": 28
+            },
+            "end": {
+              "line": 65,
+              "column": 47
+            }
+          },
+          "replacement": "false",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/services__cathedral__src__main.rs_line_65_col_28_001.log",
+      "diff_path": "diff/services__cathedral__src__main.rs_line_65_col_28_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 3.480219,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.636770102,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "services/cathedral/src/main.rs:86:10: replace > with == in recv",
+          "package": "cathedral",
+          "file": "services/cathedral/src/main.rs",
+          "function": {
+            "function_name": "recv",
+            "return_type": "-> Option<Vec<u8>>",
+            "span": {
+              "start": {
+                "line": 84,
+                "column": 1
+              },
+              "end": {
+                "line": 88,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 86,
+              "column": 10
+            },
+            "end": {
+              "line": 86,
+              "column": 11
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/services__cathedral__src__main.rs_line_86_col_10.log",
+      "diff_path": "diff/services__cathedral__src__main.rs_line_86_col_10.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 3.021316481,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.970169262,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "services/cathedral/src/main.rs:86:10: replace > with >= in recv",
+          "package": "cathedral",
+          "file": "services/cathedral/src/main.rs",
+          "function": {
+            "function_name": "recv",
+            "return_type": "-> Option<Vec<u8>>",
+            "span": {
+              "start": {
+                "line": 84,
+                "column": 1
+              },
+              "end": {
+                "line": 88,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 86,
+              "column": 10
+            },
+            "end": {
+              "line": 86,
+              "column": 11
+            }
+          },
+          "replacement": ">=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/services__cathedral__src__main.rs_line_86_col_10_001.log",
+      "diff_path": "diff/services__cathedral__src__main.rs_line_86_col_10_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.374393286,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.968082597,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "services/cathedral/src/main.rs:114:39: replace >= with < in serve",
+          "package": "cathedral",
+          "file": "services/cathedral/src/main.rs",
+          "function": {
+            "function_name": "serve",
+            "return_type": "",
+            "span": {
+              "start": {
+                "line": 90,
+                "column": 1
+              },
+              "end": {
+                "line": 116,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 114,
+              "column": 39
+            },
+            "end": {
+              "line": 114,
+              "column": 41
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/services__cathedral__src__main.rs_line_114_col_39.log",
+      "diff_path": "diff/services__cathedral__src__main.rs_line_114_col_39.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.187040297,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.06272929,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "services/cathedral/src/main.rs:138:9: delete match arm Some(\"export\") in main",
+          "package": "cathedral",
+          "file": "services/cathedral/src/main.rs",
+          "function": {
+            "function_name": "main",
+            "return_type": "",
+            "span": {
+              "start": {
+                "line": 128,
+                "column": 1
+              },
+              "end": {
+                "line": 161,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 138,
+              "column": 9
+            },
+            "end": {
+              "line": 141,
+              "column": 10
+            }
+          },
+          "replacement": "",
+          "genre": "MatchArm"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/services__cathedral__src__main.rs_line_138_col_9.log",
+      "diff_path": "diff/services__cathedral__src__main.rs_line_138_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.86332565,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.9585228350000001,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "services/cathedral/src/main.rs:149:9: delete match arm Some(\"custody\") in main",
+          "package": "cathedral",
+          "file": "services/cathedral/src/main.rs",
+          "function": {
+            "function_name": "main",
+            "return_type": "",
+            "span": {
+              "start": {
+                "line": 128,
+                "column": 1
+              },
+              "end": {
+                "line": 161,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 149,
+              "column": 9
+            },
+            "end": {
+              "line": 153,
+              "column": 10
+            }
+          },
+          "replacement": "",
+          "genre": "MatchArm"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/services__cathedral__src__main.rs_line_149_col_9.log",
+      "diff_path": "diff/services__cathedral__src__main.rs_line_149_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 3.685892494,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.074638842,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "services/cathedral/src/main.rs:156:23: replace match guard e.kind() == std::io::ErrorKind::PermissionDenied with true in main",
+          "package": "cathedral",
+          "file": "services/cathedral/src/main.rs",
+          "function": {
+            "function_name": "main",
+            "return_type": "",
+            "span": {
+              "start": {
+                "line": 128,
+                "column": 1
+              },
+              "end": {
+                "line": 161,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 156,
+              "column": 23
+            },
+            "end": {
+              "line": 156,
+              "column": 71
+            }
+          },
+          "replacement": "true",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/services__cathedral__src__main.rs_line_156_col_23.log",
+      "diff_path": "diff/services__cathedral__src__main.rs_line_156_col_23.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.312788075,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.962319485,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-anchor/src/lib.rs:64:31: replace <impl Anchor for UnreachableAnchor>::public -> H32 with Default::default()",
+          "package": "cathedral-anchor",
+          "file": "crates/cathedral-anchor/src/lib.rs",
+          "function": {
+            "function_name": "<impl Anchor for UnreachableAnchor>::public",
+            "return_type": "-> H32",
+            "span": {
+              "start": {
+                "line": 64,
+                "column": 5
+              },
+              "end": {
+                "line": 64,
+                "column": 39
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 64,
+              "column": 31
+            },
+            "end": {
+              "line": 64,
+              "column": 37
+            }
+          },
+          "replacement": "Default::default()",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-anchor__src__lib.rs_line_64_col_31.log",
+      "diff_path": "diff/crates__cathedral-anchor__src__lib.rs_line_64_col_31.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 6.106689657,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.25758767,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:125:80: replace match guard *prev_policy_digest == [0u8; 32] with true in genesis_ok",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "genesis_ok",
+            "return_type": "-> Result<Policy, Refusal>",
+            "span": {
+              "start": {
+                "line": 122,
+                "column": 1
+              },
+              "end": {
+                "line": 132,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 125,
+              "column": 80
+            },
+            "end": {
+              "line": 125,
+              "column": 112
+            }
+          },
+          "replacement": "true",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_125_col_80.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_125_col_80.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 6.907369889,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 3.17829882,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:126:45: replace || with && in genesis_ok",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "genesis_ok",
+            "return_type": "-> Result<Policy, Refusal>",
+            "span": {
+              "start": {
+                "line": 122,
+                "column": 1
+              },
+              "end": {
+                "line": 132,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 126,
+              "column": 45
+            },
+            "end": {
+              "line": 126,
+              "column": 47
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_126_col_45.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_126_col_45.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.030223419,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.3648162,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:169:125: replace > with < in Core::open_inner",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "Core::open_inner",
+            "return_type": "-> Result<Core, Refusal>",
+            "span": {
+              "start": {
+                "line": 159,
+                "column": 5
+              },
+              "end": {
+                "line": 181,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 169,
+              "column": 125
+            },
+            "end": {
+              "line": 169,
+              "column": 126
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_169_col_125.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_169_col_125.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.878901879,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 8.093234643,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:205:51: replace match guard m.starts_with(\"anchor is monotonic\") && tries < 8 with false in Core::check_anchor",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "Core::check_anchor",
+            "return_type": "-> Result<(), Refusal>",
+            "span": {
+              "start": {
+                "line": 196,
+                "column": 5
+              },
+              "end": {
+                "line": 209,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 205,
+              "column": 51
+            },
+            "end": {
+              "line": 205,
+              "column": 100
+            }
+          },
+          "replacement": "false",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_205_col_51.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_205_col_51.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.031130456,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.218939052,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:205:88: replace && with || in Core::check_anchor",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "Core::check_anchor",
+            "return_type": "-> Result<(), Refusal>",
+            "span": {
+              "start": {
+                "line": 196,
+                "column": 5
+              },
+              "end": {
+                "line": 209,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 205,
+              "column": 88
+            },
+            "end": {
+              "line": 205,
+              "column": 90
+            }
+          },
+          "replacement": "||",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_205_col_88.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_205_col_88.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.825133307,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 16.949628545,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:205:97: replace < with == in Core::check_anchor",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "Core::check_anchor",
+            "return_type": "-> Result<(), Refusal>",
+            "span": {
+              "start": {
+                "line": 196,
+                "column": 5
+              },
+              "end": {
+                "line": 209,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 205,
+              "column": 97
+            },
+            "end": {
+              "line": 205,
+              "column": 98
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_205_col_97.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_205_col_97.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.86741684,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.567977462,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:205:97: replace < with > in Core::check_anchor",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "Core::check_anchor",
+            "return_type": "-> Result<(), Refusal>",
+            "span": {
+              "start": {
+                "line": 196,
+                "column": 5
+              },
+              "end": {
+                "line": 209,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 205,
+              "column": 97
+            },
+            "end": {
+              "line": 205,
+              "column": 98
+            }
+          },
+          "replacement": ">",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_205_col_97_001.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_205_col_97_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.222359043,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.562930767,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:205:97: replace < with <= in Core::check_anchor",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "Core::check_anchor",
+            "return_type": "-> Result<(), Refusal>",
+            "span": {
+              "start": {
+                "line": 196,
+                "column": 5
+              },
+              "end": {
+                "line": 209,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 205,
+              "column": 97
+            },
+            "end": {
+              "line": 205,
+              "column": 98
+            }
+          },
+          "replacement": "<=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_205_col_97_002.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_205_col_97_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.8725547759999999,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 7.01220578,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:205:112: replace += with -= in Core::check_anchor",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "Core::check_anchor",
+            "return_type": "-> Result<(), Refusal>",
+            "span": {
+              "start": {
+                "line": 196,
+                "column": 5
+              },
+              "end": {
+                "line": 209,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 205,
+              "column": 112
+            },
+            "end": {
+              "line": 205,
+              "column": 114
+            }
+          },
+          "replacement": "-=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_205_col_112.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_205_col_112.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.066564626,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 17.413349716,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "services/cathedral/src/main.rs:65:28: replace match guard req.grant.is_none() with true in respond",
+          "package": "cathedral",
+          "file": "services/cathedral/src/main.rs",
+          "function": {
+            "function_name": "respond",
+            "return_type": "-> serde_json::Value",
+            "span": {
+              "start": {
+                "line": 59,
+                "column": 1
+              },
+              "end": {
+                "line": 71,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 65,
+              "column": 28
+            },
+            "end": {
+              "line": 65,
+              "column": 47
+            }
+          },
+          "replacement": "true",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/services__cathedral__src__main.rs_line_65_col_28.log",
+      "diff_path": "diff/services__cathedral__src__main.rs_line_65_col_28.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 135.716369956,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.305764206,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:265:23: replace match guard cp.valid_for(&self.cfg.witness_pub?) with true in Core::sync_witness",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "Core::sync_witness",
+            "return_type": "-> Option<u64>",
+            "span": {
+              "start": {
+                "line": 256,
+                "column": 5
+              },
+              "end": {
+                "line": 269,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 265,
+              "column": 23
+            },
+            "end": {
+              "line": 265,
+              "column": 59
+            }
+          },
+          "replacement": "true",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_265_col_23.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_265_col_23.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.7813807750000001,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.176160553,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:290:123: replace || with && in Core::check_consistency",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "Core::check_consistency",
+            "return_type": "-> Result<(), Refusal>",
+            "span": {
+              "start": {
+                "line": 277,
+                "column": 5
+              },
+              "end": {
+                "line": 296,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 290,
+              "column": 123
+            },
+            "end": {
+              "line": 290,
+              "column": 125
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_290_col_123.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_290_col_123.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.918684361,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.261832699,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:457:68: replace || with && in Core::submit",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "Core::submit",
+            "return_type": "-> Result<Receipt, Refusal>",
+            "span": {
+              "start": {
+                "line": 394,
+                "column": 5
+              },
+              "end": {
+                "line": 460,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 457,
+              "column": 68
+            },
+            "end": {
+              "line": 457,
+              "column": 70
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_457_col_68.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_457_col_68.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.922021711,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.9690799110000001,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:205:112: replace += with *= in Core::check_anchor",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "Core::check_anchor",
+            "return_type": "-> Result<(), Refusal>",
+            "span": {
+              "start": {
+                "line": 196,
+                "column": 5
+              },
+              "end": {
+                "line": 209,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 205,
+              "column": 112
+            },
+            "end": {
+              "line": 205,
+              "column": 114
+            }
+          },
+          "replacement": "*=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_205_col_112_001.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_205_col_112_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.742723811,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 18.848849826,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:457:129: replace >= with < in Core::submit",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "Core::submit",
+            "return_type": "-> Result<Receipt, Refusal>",
+            "span": {
+              "start": {
+                "line": 394,
+                "column": 5
+              },
+              "end": {
+                "line": 460,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 457,
+              "column": 129
+            },
+            "end": {
+              "line": 457,
+              "column": 131
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_457_col_129.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_457_col_129.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.115261609,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.5663132810000002,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:487:47: replace match guard kind == \"transition\" with true in Core::export",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "Core::export",
+            "return_type": "-> Result<verifier::ReproPackage, Refusal>",
+            "span": {
+              "start": {
+                "line": 475,
+                "column": 5
+              },
+              "end": {
+                "line": 497,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 487,
+              "column": 47
+            },
+            "end": {
+              "line": 487,
+              "column": 67
+            }
+          },
+          "replacement": "true",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_487_col_47.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_487_col_47.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.294090113,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.116453663,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:471:9: replace Core::write_state_unchecked with ()",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "Core::write_state_unchecked",
+            "return_type": "",
+            "span": {
+              "start": {
+                "line": 469,
+                "column": 5
+              },
+              "end": {
+                "line": 473,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 471,
+              "column": 9
+            },
+            "end": {
+              "line": 472,
+              "column": 107
+            }
+          },
+          "replacement": "()",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_471_col_9.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_471_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.785583324,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 8.182494625,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/lib.rs:488:44: replace match guard kind == \"control\" with true in Core::export",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/lib.rs",
+          "function": {
+            "function_name": "Core::export",
+            "return_type": "-> Result<verifier::ReproPackage, Refusal>",
+            "span": {
+              "start": {
+                "line": 475,
+                "column": 5
+              },
+              "end": {
+                "line": 497,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 488,
+              "column": 44
+            },
+            "end": {
+              "line": 488,
+              "column": 61
+            }
+          },
+          "replacement": "true",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__lib.rs_line_488_col_44.log",
+      "diff_path": "diff/crates__cathedral-core__src__lib.rs_line_488_col_44.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.036697327,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.723661867,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/verifier.rs:69:42: replace || with && in verify",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/verifier.rs",
+          "function": {
+            "function_name": "verify",
+            "return_type": "-> Result<Verified, String>",
+            "span": {
+              "start": {
+                "line": 65,
+                "column": 1
+              },
+              "end": {
+                "line": 158,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 69,
+              "column": 42
+            },
+            "end": {
+              "line": 69,
+              "column": 44
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__verifier.rs_line_69_col_42.log",
+      "diff_path": "diff/crates__cathedral-core__src__verifier.rs_line_69_col_42.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.027937335,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.72532336,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/verifier.rs:73:80: replace match guard *prev_policy_digest == [0u8; 32] && g0.signer == keys.governor && g0.signature_valid() && cathedral_policy::well_formed(policy) with true in verify",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/verifier.rs",
+          "function": {
+            "function_name": "verify",
+            "return_type": "-> Result<Verified, String>",
+            "span": {
+              "start": {
+                "line": 65,
+                "column": 1
+              },
+              "end": {
+                "line": 158,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 73,
+              "column": 80
+            },
+            "end": {
+              "line": 74,
+              "column": 107
+            }
+          },
+          "replacement": "true",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__verifier.rs_line_73_col_80.log",
+      "diff_path": "diff/crates__cathedral-core__src__verifier.rs_line_73_col_80.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.222485087,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.482327991,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/verifier.rs:74:67: replace && with || in verify",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/verifier.rs",
+          "function": {
+            "function_name": "verify",
+            "return_type": "-> Result<Verified, String>",
+            "span": {
+              "start": {
+                "line": 65,
+                "column": 1
+              },
+              "end": {
+                "line": 158,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 74,
+              "column": 67
+            },
+            "end": {
+              "line": 74,
+              "column": 69
+            }
+          },
+          "replacement": "||",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__verifier.rs_line_74_col_67.log",
+      "diff_path": "diff/crates__cathedral-core__src__verifier.rs_line_74_col_67.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.868623221,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.69115745,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/verifier.rs:74:43: replace && with || in verify",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/verifier.rs",
+          "function": {
+            "function_name": "verify",
+            "return_type": "-> Result<Verified, String>",
+            "span": {
+              "start": {
+                "line": 65,
+                "column": 1
+              },
+              "end": {
+                "line": 158,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 74,
+              "column": 43
+            },
+            "end": {
+              "line": 74,
+              "column": 45
+            }
+          },
+          "replacement": "||",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__verifier.rs_line_74_col_43.log",
+      "diff_path": "diff/crates__cathedral-core__src__verifier.rs_line_74_col_43.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.070029081,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.621302341,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/verifier.rs:74:13: replace && with || in verify",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/verifier.rs",
+          "function": {
+            "function_name": "verify",
+            "return_type": "-> Result<Verified, String>",
+            "span": {
+              "start": {
+                "line": 65,
+                "column": 1
+              },
+              "end": {
+                "line": 158,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 74,
+              "column": 13
+            },
+            "end": {
+              "line": 74,
+              "column": 15
+            }
+          },
+          "replacement": "||",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__verifier.rs_line_74_col_13.log",
+      "diff_path": "diff/crates__cathedral-core__src__verifier.rs_line_74_col_13.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.139258719,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.681522968,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/verifier.rs:92:50: replace || with && in verify",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/verifier.rs",
+          "function": {
+            "function_name": "verify",
+            "return_type": "-> Result<Verified, String>",
+            "span": {
+              "start": {
+                "line": 65,
+                "column": 1
+              },
+              "end": {
+                "line": 158,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 92,
+              "column": 50
+            },
+            "end": {
+              "line": 92,
+              "column": 52
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__verifier.rs_line_92_col_50.log",
+      "diff_path": "diff/crates__cathedral-core__src__verifier.rs_line_92_col_50.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.034015816,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.631666019,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/verifier.rs:99:75: replace || with && in verify",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/verifier.rs",
+          "function": {
+            "function_name": "verify",
+            "return_type": "-> Result<Verified, String>",
+            "span": {
+              "start": {
+                "line": 65,
+                "column": 1
+              },
+              "end": {
+                "line": 158,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 99,
+              "column": 75
+            },
+            "end": {
+              "line": 99,
+              "column": 77
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__verifier.rs_line_99_col_75.log",
+      "diff_path": "diff/crates__cathedral-core__src__verifier.rs_line_99_col_75.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.868193576,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.784972273,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/verifier.rs:99:44: replace || with && in verify",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/verifier.rs",
+          "function": {
+            "function_name": "verify",
+            "return_type": "-> Result<Verified, String>",
+            "span": {
+              "start": {
+                "line": 65,
+                "column": 1
+              },
+              "end": {
+                "line": 158,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 99,
+              "column": 44
+            },
+            "end": {
+              "line": 99,
+              "column": 46
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__verifier.rs_line_99_col_44.log",
+      "diff_path": "diff/crates__cathedral-core__src__verifier.rs_line_99_col_44.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.028105418,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.619792958,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/verifier.rs:121:50: replace || with && in verify",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/verifier.rs",
+          "function": {
+            "function_name": "verify",
+            "return_type": "-> Result<Verified, String>",
+            "span": {
+              "start": {
+                "line": 65,
+                "column": 1
+              },
+              "end": {
+                "line": 158,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 121,
+              "column": 50
+            },
+            "end": {
+              "line": 121,
+              "column": 52
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__verifier.rs_line_121_col_50.log",
+      "diff_path": "diff/crates__cathedral-core__src__verifier.rs_line_121_col_50.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.7604156739999999,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.46965941,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/verifier.rs:123:50: replace || with && in verify",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/verifier.rs",
+          "function": {
+            "function_name": "verify",
+            "return_type": "-> Result<Verified, String>",
+            "span": {
+              "start": {
+                "line": 65,
+                "column": 1
+              },
+              "end": {
+                "line": 158,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 123,
+              "column": 50
+            },
+            "end": {
+              "line": 123,
+              "column": 52
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__verifier.rs_line_123_col_50.log",
+      "diff_path": "diff/crates__cathedral-core__src__verifier.rs_line_123_col_50.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.7767381819999999,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.421667162,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/verifier.rs:124:34: replace > with == in verify",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/verifier.rs",
+          "function": {
+            "function_name": "verify",
+            "return_type": "-> Result<Verified, String>",
+            "span": {
+              "start": {
+                "line": 65,
+                "column": 1
+              },
+              "end": {
+                "line": 158,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 124,
+              "column": 34
+            },
+            "end": {
+              "line": 124,
+              "column": 35
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__verifier.rs_line_124_col_34.log",
+      "diff_path": "diff/crates__cathedral-core__src__verifier.rs_line_124_col_34.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.8674012599999998,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.468863967,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/verifier.rs:124:34: replace > with >= in verify",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/verifier.rs",
+          "function": {
+            "function_name": "verify",
+            "return_type": "-> Result<Verified, String>",
+            "span": {
+              "start": {
+                "line": 65,
+                "column": 1
+              },
+              "end": {
+                "line": 158,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 124,
+              "column": 34
+            },
+            "end": {
+              "line": 124,
+              "column": 35
+            }
+          },
+          "replacement": ">=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__verifier.rs_line_124_col_34_001.log",
+      "diff_path": "diff/crates__cathedral-core__src__verifier.rs_line_124_col_34_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.968716228,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.325766479,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/verifier.rs:127:53: replace || with && in verify",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/verifier.rs",
+          "function": {
+            "function_name": "verify",
+            "return_type": "-> Result<Verified, String>",
+            "span": {
+              "start": {
+                "line": 65,
+                "column": 1
+              },
+              "end": {
+                "line": 158,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 127,
+              "column": 53
+            },
+            "end": {
+              "line": 127,
+              "column": 55
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__verifier.rs_line_127_col_53.log",
+      "diff_path": "diff/crates__cathedral-core__src__verifier.rs_line_127_col_53.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.866665008,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 3.131599799,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-core/src/verifier.rs:128:74: replace || with && in verify",
+          "package": "cathedral-core",
+          "file": "crates/cathedral-core/src/verifier.rs",
+          "function": {
+            "function_name": "verify",
+            "return_type": "-> Result<Verified, String>",
+            "span": {
+              "start": {
+                "line": 65,
+                "column": 1
+              },
+              "end": {
+                "line": 158,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 128,
+              "column": 74
+            },
+            "end": {
+              "line": 128,
+              "column": 76
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-core__src__verifier.rs_line_128_col_74.log",
+      "diff_path": "diff/crates__cathedral-core__src__verifier.rs_line_128_col_74.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.32616612,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.865497205,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-policy/src/lib.rs:74:16: replace > with >= in constitutional_check",
+          "package": "cathedral-policy",
+          "file": "crates/cathedral-policy/src/lib.rs",
+          "function": {
+            "function_name": "constitutional_check",
+            "return_type": "-> Option<ReasonCode>",
+            "span": {
+              "start": {
+                "line": 70,
+                "column": 1
+              },
+              "end": {
+                "line": 79,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 74,
+              "column": 16
+            },
+            "end": {
+              "line": 74,
+              "column": 17
+            }
+          },
+          "replacement": ">=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-policy__src__lib.rs_line_74_col_16.log",
+      "diff_path": "diff/crates__cathedral-policy__src__lib.rs_line_74_col_16.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.697526704,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 6.819772654,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-policy/src/lib.rs:77:18: replace > with >= in constitutional_check",
+          "package": "cathedral-policy",
+          "file": "crates/cathedral-policy/src/lib.rs",
+          "function": {
+            "function_name": "constitutional_check",
+            "return_type": "-> Option<ReasonCode>",
+            "span": {
+              "start": {
+                "line": 70,
+                "column": 1
+              },
+              "end": {
+                "line": 79,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 77,
+              "column": 18
+            },
+            "end": {
+              "line": 77,
+              "column": 19
+            }
+          },
+          "replacement": ">=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-policy__src__lib.rs_line_77_col_18.log",
+      "diff_path": "diff/crates__cathedral-policy__src__lib.rs_line_77_col_18.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.381326085,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 6.359630949,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-types/src/lib.rs:298:52: replace LedgerEntry::transition -> Option<&Receipt> with None",
+          "package": "cathedral-types",
+          "file": "crates/cathedral-types/src/lib.rs",
+          "function": {
+            "function_name": "LedgerEntry::transition",
+            "return_type": "-> Option<&Receipt>",
+            "span": {
+              "start": {
+                "line": 298,
+                "column": 5
+              },
+              "end": {
+                "line": 298,
+                "column": 110
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 298,
+              "column": 52
+            },
+            "end": {
+              "line": 298,
+              "column": 108
+            }
+          },
+          "replacement": "None",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-types__src__lib.rs_line_298_col_52.log",
+      "diff_path": "diff/crates__cathedral-types__src__lib.rs_line_298_col_52.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.887881244,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 3.350324275,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-types/src/lib.rs:298:65: delete match arm Self::Transition(r) in LedgerEntry::transition",
+          "package": "cathedral-types",
+          "file": "crates/cathedral-types/src/lib.rs",
+          "function": {
+            "function_name": "LedgerEntry::transition",
+            "return_type": "-> Option<&Receipt>",
+            "span": {
+              "start": {
+                "line": 298,
+                "column": 5
+              },
+              "end": {
+                "line": 298,
+                "column": 110
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 298,
+              "column": 65
+            },
+            "end": {
+              "line": 298,
+              "column": 96
+            }
+          },
+          "replacement": "",
+          "genre": "MatchArm"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-types__src__lib.rs_line_298_col_65.log",
+      "diff_path": "diff/crates__cathedral-types__src__lib.rs_line_298_col_65.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 3.447780307,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.325084982,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:53:73: replace + with - in decide_generic",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "decide_generic",
+            "return_type": "-> Result<Vec<usize>, WitnessRefusal>",
+            "span": {
+              "start": {
+                "line": 46,
+                "column": 1
+              },
+              "end": {
+                "line": 66,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 53,
+              "column": 73
+            },
+            "end": {
+              "line": 53,
+              "column": 74
+            }
+          },
+          "replacement": "-",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_53_col_73.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_53_col_73.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.843185806,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 7.475041489,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:53:73: replace + with * in decide_generic",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "decide_generic",
+            "return_type": "-> Result<Vec<usize>, WitnessRefusal>",
+            "span": {
+              "start": {
+                "line": 46,
+                "column": 1
+              },
+              "end": {
+                "line": 66,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 53,
+              "column": 73
+            },
+            "end": {
+              "line": 53,
+              "column": 74
+            }
+          },
+          "replacement": "*",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_53_col_73_001.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_53_col_73_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 3.688015547,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 7.812566174,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:72:19: delete ! in LocalWitness::open",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "LocalWitness::open",
+            "return_type": "-> Result<Self, String>",
+            "span": {
+              "start": {
+                "line": 71,
+                "column": 5
+              },
+              "end": {
+                "line": 81,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 72,
+              "column": 19
+            },
+            "end": {
+              "line": 72,
+              "column": 20
+            }
+          },
+          "replacement": "",
+          "genre": "UnaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_72_col_19.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_72_col_19.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.9773043609999998,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 8.324657467,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:128:38: delete match arm WitnessRefusal::Fork{seq} | WitnessRefusal::BrokenLink{seq} in <impl Witness for LocalWitness>::witness",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "<impl Witness for LocalWitness>::witness",
+            "return_type": "-> Result<WitnessCheckpoint, WitnessRefusal>",
+            "span": {
+              "start": {
+                "line": 104,
+                "column": 5
+              },
+              "end": {
+                "line": 135,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 128,
+              "column": 38
+            },
+            "end": {
+              "line": 128,
+              "column": 112
+            }
+          },
+          "replacement": "",
+          "genre": "MatchArm"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_128_col_38.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_128_col_38.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.114462614,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 7.004137346,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:141:31: replace <impl Witness for UnreachableWitness>::public -> H32 with Default::default()",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "<impl Witness for UnreachableWitness>::public",
+            "return_type": "-> H32",
+            "span": {
+              "start": {
+                "line": 141,
+                "column": 5
+              },
+              "end": {
+                "line": 141,
+                "column": 39
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 141,
+              "column": 31
+            },
+            "end": {
+              "line": 141,
+              "column": 37
+            }
+          },
+          "replacement": "Default::default()",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_141_col_31.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_141_col_31.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.183698595,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.3122163580000001,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:161:14: replace > with == in net::recv",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "net::recv",
+            "return_type": "-> Option<Vec<u8>>",
+            "span": {
+              "start": {
+                "line": 159,
+                "column": 5
+              },
+              "end": {
+                "line": 163,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 161,
+              "column": 14
+            },
+            "end": {
+              "line": 161,
+              "column": 15
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_161_col_14.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_161_col_14.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.2390535639999998,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.612144593,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:128:113: delete match arm WitnessRefusal::Gap{got, ..} in <impl Witness for LocalWitness>::witness",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "<impl Witness for LocalWitness>::witness",
+            "return_type": "-> Result<WitnessCheckpoint, WitnessRefusal>",
+            "span": {
+              "start": {
+                "line": 104,
+                "column": 5
+              },
+              "end": {
+                "line": 135,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 128,
+              "column": 113
+            },
+            "end": {
+              "line": 128,
+              "column": 153
+            }
+          },
+          "replacement": "",
+          "genre": "MatchArm"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_128_col_113.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_128_col_113.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.026823398,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 8.951283705,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:161:14: replace > with >= in net::recv",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "net::recv",
+            "return_type": "-> Option<Vec<u8>>",
+            "span": {
+              "start": {
+                "line": 159,
+                "column": 5
+              },
+              "end": {
+                "line": 163,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 161,
+              "column": 14
+            },
+            "end": {
+              "line": 161,
+              "column": 15
+            }
+          },
+          "replacement": ">=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_161_col_14_001.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_161_col_14_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.54945429,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.020511155,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:165:9: replace net::peer_uid -> Option<u32> with Some(0)",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "net::peer_uid",
+            "return_type": "-> Option<u32>",
+            "span": {
+              "start": {
+                "line": 164,
+                "column": 5
+              },
+              "end": {
+                "line": 170,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 165,
+              "column": 9
+            },
+            "end": {
+              "line": 169,
+              "column": 52
+            }
+          },
+          "replacement": "Some(0)",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_165_col_9.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_165_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.2806082979999998,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.176829629,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:183:28: replace match guard allow.contains(&u) with true in net::serve",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "net::serve",
+            "return_type": "",
+            "span": {
+              "start": {
+                "line": 172,
+                "column": 5
+              },
+              "end": {
+                "line": 198,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 183,
+              "column": 28
+            },
+            "end": {
+              "line": 183,
+              "column": 46
+            }
+          },
+          "replacement": "true",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_183_col_28.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_183_col_28.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.033438455,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.375059691,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:187:64: replace match guard m.contains(\"fault injection\") with true in net::serve",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "net::serve",
+            "return_type": "",
+            "span": {
+              "start": {
+                "line": 172,
+                "column": 5
+              },
+              "end": {
+                "line": 198,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 187,
+              "column": 64
+            },
+            "end": {
+              "line": 187,
+              "column": 93
+            }
+          },
+          "replacement": "true",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_187_col_64.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_187_col_64.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.425114562,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 8.186463700000001,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:187:64: replace match guard m.contains(\"fault injection\") with false in net::serve",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "net::serve",
+            "return_type": "",
+            "span": {
+              "start": {
+                "line": 172,
+                "column": 5
+              },
+              "end": {
+                "line": 198,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 187,
+              "column": 64
+            },
+            "end": {
+              "line": 187,
+              "column": 93
+            }
+          },
+          "replacement": "false",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_187_col_64_001.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_187_col_64_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.19700408,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 6.815392868,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:187:101: replace += with -= in net::serve",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "net::serve",
+            "return_type": "",
+            "span": {
+              "start": {
+                "line": 172,
+                "column": 5
+              },
+              "end": {
+                "line": 198,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 187,
+              "column": 101
+            },
+            "end": {
+              "line": 187,
+              "column": 103
+            }
+          },
+          "replacement": "-=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_187_col_101.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_187_col_101.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.137262867,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 2.223264855,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:187:132: replace >= with < in net::serve",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "net::serve",
+            "return_type": "",
+            "span": {
+              "start": {
+                "line": 172,
+                "column": 5
+              },
+              "end": {
+                "line": 198,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 187,
+              "column": 132
+            },
+            "end": {
+              "line": 187,
+              "column": 134
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_187_col_132.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_187_col_132.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.9845147459999999,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.5630871910000002,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:187:101: replace += with *= in net::serve",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "net::serve",
+            "return_type": "",
+            "span": {
+              "start": {
+                "line": 172,
+                "column": 5
+              },
+              "end": {
+                "line": 198,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 187,
+              "column": 101
+            },
+            "end": {
+              "line": 187,
+              "column": 103
+            }
+          },
+          "replacement": "*=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_187_col_101_001.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_187_col_101_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.884006977,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 11.683230802,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:222:106: delete ! in net::<impl Witness for SocketWitness>::witness",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "net::<impl Witness for SocketWitness>::witness",
+            "return_type": "-> Result<WitnessCheckpoint, WitnessRefusal>",
+            "span": {
+              "start": {
+                "line": 218,
+                "column": 9
+              },
+              "end": {
+                "line": 224,
+                "column": 10
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 222,
+              "column": 106
+            },
+            "end": {
+              "line": 222,
+              "column": 107
+            }
+          },
+          "replacement": "",
+          "genre": "UnaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_222_col_106.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_222_col_106.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.185044379,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.961152086,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cathedral-witness/src/lib.rs:195:15: replace += with *= in net::serve",
+          "package": "cathedral-witness",
+          "file": "crates/cathedral-witness/src/lib.rs",
+          "function": {
+            "function_name": "net::serve",
+            "return_type": "",
+            "span": {
+              "start": {
+                "line": 172,
+                "column": 5
+              },
+              "end": {
+                "line": 198,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 195,
+              "column": 15
+            },
+            "end": {
+              "line": 195,
+              "column": 17
+            }
+          },
+          "replacement": "*=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cathedral-witness__src__lib.rs_line_195_col_15.log",
+      "diff_path": "diff/crates__cathedral-witness__src__lib.rs_line_195_col_15.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.722222179,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 11.593023715,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--profile=mutants",
+            "--verbose",
+            "--workspace"
+          ]
+        }
+      ]
+    }
+  ],
+  "total_mutants": 62,
+  "missed": 5,
+  "caught": 57,
+  "timeout": 0,
+  "unviable": 0,
+  "success": 0,
+  "start_time": "2026-11-28T15:41:55.806176497Z",
+  "end_time": "2026-11-28T15:48:47.078812667Z",
+  "cargo_mutants_version": "27.1.0"
+}

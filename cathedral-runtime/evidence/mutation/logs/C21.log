@@ -1,0 +1,144 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 23 tests
+test a02_unsigned_proposal_rejected ... ok
+test a01_valid_signed_set_commits ... ok
+test a04_expired_authorization_rejected ... ok
+test a04b_service_enforces_expiry_with_its_own_clock ... ok
+test a03_forged_signatures_rejected ... ok
+test a06_consumed_grant_rejected ... ok
+test a07_wrong_prior_state_root_rejected ... ok
+test a05_revoked_authorization_rejected ... ok
+test a10_no_bypass_path_exists ... ok
+test a08_incorrect_claimed_post_root_rejected ... ok
+test a09b_protected_db_file_is_owner_only ... ok
+test a13_crash_after_commit_preserves_consistent_evidence ... ok
+test a12_crash_before_commit_leaves_no_partial_transition ... ok
+test a09_direct_protected_resource_access_denied_by_kernel ... FAILED
+test a11_every_refusal_leaves_protected_state_unchanged ... ok
+test a16_restart_preserves_consumption_and_revocation ... ok
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+{"committed":{"anchored":true,"exec_commitment":"f5cfda5f9405823a91211a82afaab96f6a72824b80f729558d71ed84e6448ad2","grant":{"grant":{"grant_id":"75700efd4b76f3040ff54016e9127ec1","issuer":"b9f491148fc7632d7985529fc938b74ed51ca7457065179add166bf8da1d9e8b","key":"k","not_after":1795861006,"prior_root":"21f448854365e2b49468659a183198b4a5b87884ef34986af8b31ab3f9a34978","value_hash":"4f8a1b643265d8d8b5b5bd1b57be23546ad562c564a5b68ace82eeed9d184614","version":1},"sig":"3cfb12bf2008ed4589778cc2a2b995a8665401e82770237f4a7ff269c5de9c369174fe039574cceb263eb46d265d73a46f49fd71bb8c4a22fe6c2c03214c9f0d"},"obs_sig":"1d8706388abf6f36e40ae1141ac49865536bcd0d13c1b17a0d210a83c2479f4a309c0a0fbad2cc2186457c39a82ef9eea572cc5f46bc5674d2220407a8fce102","observed_at":1795860706,"post_root":"84f7aca57b1eb10c234bb3400c249d26a1adaad00fd669bc0c142515c03a6eec","prev":"e89168680c405d6b44e339732ca471f4b81747b7e80f3dd0aa9c48e02352abc5","prior_root":"21f448854365e2b49468659a183198b4a5b87884ef34986af8b31ab3f9a34978","proposal":{"claimed_post_root":"84f7aca57b1eb10c234bb3400c249d26a1adaad00fd669bc0c142515c03a6eec","key":"k","value":"7031"},"runtime_pub":"9ec658f23d8be7468ca02719ea93ba1d544d32aad2895956b2c1f1f5dc3b026f","seq":3}}
+test a15b_replayed_grant_in_forged_journal_rejected_by_both_verifiers ... ok
+test a17_rollback_detected_or_blocked_without_anchor ... ok
+test a17c_unreachable_anchor_blocks_even_at_genesis ... ok
+test a14_concurrent_requests_serialize ... ok
+test a17b_fork_at_anchored_seq_detected ... ok
+test a18_independent_reproduction_package_verifies_and_rejects_tampering ... ok
+test a15_receipt_and_journal_tampering_detected ... ok
+
+failures:
+
+---- a09_direct_protected_resource_access_denied_by_kernel stdout ----
+
+thread 'a09_direct_protected_resource_access_denied_by_kernel' (29816) panicked at services/cathedral/tests/acceptance.rs:205:5:
+assertion `left == right` failed: peer uid not in allowlist is refused: {"refused":"Consumed"}
+
+  left: Some(3)
+ right: Some(4)
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::panicking::assert_failed_inner
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:434:23
+   3: core::panicking::assert_failed::<core::option::Option<i32>, core::option::Option<i32>>
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:394:5
+   4: acceptance::a09_direct_protected_resource_access_denied_by_kernel
+             at ./tests/acceptance.rs:205:5
+   5: acceptance::a09_direct_protected_resource_access_denied_by_kernel::{closure#0}
+             at ./tests/acceptance.rs:177:59
+   6: <acceptance::a09_direct_protected_resource_access_denied_by_kernel::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    a09_direct_protected_resource_access_denied_by_kernel
+
+test result: FAILED. 22 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+
+
+running 2 tests
+test tests::monotonic_refuses_lower_unseen_seq ... ok
+test tests::checkpoints_verify_only_under_the_anchor_key ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::domain_separation_distinguishes_contexts ... ok
+test tests::state_root_binds_keys_values_and_length_prefixes ... ok
+test tests::sign_verify_roundtrip_and_reject ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test crates/cathedral-core/src/lib.rs - (line 10) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling cathedral-types v0.1.0-candidate (/tmp/crmut-gbzerelh/ws/crates/cathedral-types)
+   Compiling cathedral-anchor v0.1.0-candidate (/tmp/crmut-gbzerelh/ws/crates/cathedral-anchor)
+   Compiling cathedral-issuer v0.1.0-candidate (/tmp/crmut-gbzerelh/ws/crates/cathedral-issuer)
+   Compiling cathedral-core v0.1.0-candidate (/tmp/crmut-gbzerelh/ws/crates/cathedral-core)
+   Compiling cathedral v0.1.0-candidate (/tmp/crmut-gbzerelh/ws/services/cathedral)
+warning: unused variable: `allow`
+  --> services/cathedral/src/main.rs:71:9
+   |
+71 |     let allow: Vec<u32> = fc.allow_uids.clone().unwrap_or_default();
+   |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_allow`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cathedral` (bin "cathedral" test) generated 1 warning (run `cargo fix --bin "cathedral" -p cathedral --tests` to apply 1 suggestion)
+warning: `cathedral` (bin "cathedral") generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.36s
+     Running unittests src/main.rs (/tmp/cr-mut-target/debug/deps/cathedral-7a0538735fa9e301)
+     Running tests/acceptance.rs (/tmp/cr-mut-target/debug/deps/acceptance-1f2a1d611d0baaed)
+error: test failed, to rerun pass `-p cathedral --test acceptance`
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_anchor-5cd24da222375084)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_core-dada9ba309c3cd23)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_issuer-5b3d426606dcae11)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_types-948ac545b70f8ad2)
+   Doc-tests cathedral_anchor
+   Doc-tests cathedral_core
+   Doc-tests cathedral_issuer
+   Doc-tests cathedral_types
+error: 1 target failed:
+    `-p cathedral --test acceptance`

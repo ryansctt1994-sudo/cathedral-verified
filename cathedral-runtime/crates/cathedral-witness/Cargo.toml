@@ -1,0 +1,16 @@
+[package]
+name = "cathedral-witness"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+cathedral-types = { path = "../cathedral-types" }
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+libc.workspace = true
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

@@ -1,0 +1,345 @@
+[
+ {
+  "id": "C01",
+  "invariant": "CAT-I02 authorization",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "submit ignores issuer identity",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a03_forged_signatures_rejected"
+  ]
+ },
+ {
+  "id": "C02",
+  "invariant": "CAT-I02 authorization",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "submit skips grant signature check",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a03_forged_signatures_rejected",
+   "a11_every_refusal_leaves_protected_state_unchanged"
+  ]
+ },
+ {
+  "id": "C03",
+  "invariant": "CAT-I03 expiry",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "submit ignores expiry",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a04_expired_authorization_rejected",
+   "a11_every_refusal_leaves_protected_state_unchanged"
+  ]
+ },
+ {
+  "id": "C04",
+  "invariant": "CAT-I03 expiry",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "expiry off by one second",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a04_expired_authorization_rejected"
+  ]
+ },
+ {
+  "id": "C05",
+  "invariant": "CAT-I02 scope",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "grant scope not enforced",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a03_forged_signatures_rejected",
+   "a11_every_refusal_leaves_protected_state_unchanged"
+  ]
+ },
+ {
+  "id": "C06",
+  "invariant": "CAT-I03 revocation",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "revocation ignored at commit",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a05_revoked_authorization_rejected",
+   "a11_every_refusal_leaves_protected_state_unchanged",
+   "a16_restart_preserves_consumption_and_revocation"
+  ]
+ },
+ {
+  "id": "C07",
+  "invariant": "CAT-I03 consumption",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "consumed grant accepted again",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a06_consumed_grant_rejected",
+   "a13_crash_after_commit_preserves_consistent_evidence",
+   "a14_concurrent_requests_serialize",
+   "a16_restart_preserves_consumption_and_revocation"
+  ]
+ },
+ {
+  "id": "C08",
+  "invariant": "CAT-I04 prior root",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "prior-state root not bound",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a07_wrong_prior_state_root_rejected",
+   "a11_every_refusal_leaves_protected_state_unchanged",
+   "a14_concurrent_requests_serialize"
+  ]
+ },
+ {
+  "id": "C09",
+  "invariant": "CAT-I05 post root",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "claimed post-state root not checked",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a08_incorrect_claimed_post_root_rejected",
+   "a11_every_refusal_leaves_protected_state_unchanged"
+  ]
+ },
+ {
+  "id": "C10",
+  "invariant": "CAT-I07 atomic consumption",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "consumption not recorded in the commit",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a01_valid_signed_set_commits",
+   "a06_consumed_grant_rejected",
+   "a13_crash_after_commit_preserves_consistent_evidence",
+   "a14_concurrent_requests_serialize",
+   "a16_restart_preserves_consumption_and_revocation"
+  ]
+ },
+ {
+  "id": "C11",
+  "invariant": "CAT-I06 predecessor",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "journal predecessor link not chained",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a14_concurrent_requests_serialize",
+   "a15_receipt_and_journal_tampering_detected",
+   "a18_independent_reproduction_package_verifies_and_rejects_tampering"
+  ]
+ },
+ {
+  "id": "C12",
+  "invariant": "evidence binding",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "observation signature not bound to execution",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a01_valid_signed_set_commits",
+   "a13_crash_after_commit_preserves_consistent_evidence",
+   "a14_concurrent_requests_serialize",
+   "a15_receipt_and_journal_tampering_detected",
+   "a18_independent_reproduction_package_verifies_and_rejects_tampering"
+  ]
+ },
+ {
+  "id": "C13",
+  "invariant": "CAT-I12 rollback",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "rollback (anchor ahead) not detected",
+  "occurrences": 1,
+  "outcome": "SURVIVED",
+  "killing_tests": []
+ },
+ {
+  "id": "C14",
+  "invariant": "CAT-I12 rollback",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "fork/rewrite at anchored seq not detected",
+  "occurrences": 1,
+  "outcome": "SURVIVED",
+  "killing_tests": []
+ },
+ {
+  "id": "C15",
+  "invariant": "CAT-I12 missing anchor",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "unreachable anchor treated as empty",
+  "occurrences": 1,
+  "outcome": "SURVIVED",
+  "killing_tests": []
+ },
+ {
+  "id": "C16",
+  "invariant": "CAT-I12 anchor identity",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "anchor key not checked",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a17_rollback_detected_or_blocked_without_anchor"
+  ]
+ },
+ {
+  "id": "C17",
+  "invariant": "CAT-I12 anchor fork",
+  "file": "crates/cathedral-anchor/src/lib.rs",
+  "description": "anchor accepts a different head at an anchored seq",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a17_rollback_detected_or_blocked_without_anchor"
+  ]
+ },
+ {
+  "id": "C18",
+  "invariant": "CAT-I12 anchor monotonic",
+  "file": "crates/cathedral-anchor/src/lib.rs",
+  "description": "anchor accepts lower unseen seq",
+  "occurrences": 1,
+  "outcome": "SURVIVED",
+  "killing_tests": []
+ },
+ {
+  "id": "C19",
+  "invariant": "CAT-I03 revocation authenticity",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "revocation signature not checked",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a05_revoked_authorization_rejected"
+  ]
+ },
+ {
+  "id": "C20",
+  "invariant": "CAT-I03 revocation authenticity",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "revocation issuer not checked",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a05_revoked_authorization_rejected"
+  ]
+ },
+ {
+  "id": "C21",
+  "invariant": "CAT-I08 mediated access",
+  "file": "services/cathedral/src/main.rs",
+  "description": "socket accepts any peer uid",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a09_direct_protected_resource_access_denied_by_kernel"
+  ]
+ },
+ {
+  "id": "C22",
+  "invariant": "CAT-I16 verifier",
+  "file": "crates/cathedral-core/src/verifier.rs",
+  "description": "verifier skips predecessor link",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a15_receipt_and_journal_tampering_detected"
+  ]
+ },
+ {
+  "id": "C23",
+  "invariant": "CAT-I16 verifier",
+  "file": "crates/cathedral-core/src/verifier.rs",
+  "description": "verifier skips execution commitment",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a15_receipt_and_journal_tampering_detected"
+  ]
+ },
+ {
+  "id": "C24",
+  "invariant": "CAT-I16 verifier",
+  "file": "crates/cathedral-core/src/verifier.rs",
+  "description": "verifier skips observation signature",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a15_receipt_and_journal_tampering_detected"
+  ]
+ },
+ {
+  "id": "C25",
+  "invariant": "CAT-I16 verifier",
+  "file": "crates/cathedral-core/src/verifier.rs",
+  "description": "verifier skips anchor checkpoint (truncation)",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a15_receipt_and_journal_tampering_detected"
+  ]
+ },
+ {
+  "id": "C26",
+  "invariant": "CAT-I16 verifier",
+  "file": "crates/cathedral-core/src/verifier.rs",
+  "description": "verifier accepts reused grant",
+  "occurrences": 1,
+  "outcome": "SURVIVED",
+  "killing_tests": []
+ },
+ {
+  "id": "C27",
+  "invariant": "crypto primitive",
+  "file": "crates/cathedral-types/src/lib.rs",
+  "description": "Ed25519 verify always true",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a03_forged_signatures_rejected",
+   "a05_revoked_authorization_rejected",
+   "a11_every_refusal_leaves_protected_state_unchanged",
+   "a15_receipt_and_journal_tampering_detected",
+   "tests::sign_verify_roundtrip_and_reject"
+  ]
+ },
+ {
+  "id": "C28",
+  "invariant": "CAT-I05 state root",
+  "file": "crates/cathedral-types/src/lib.rs",
+  "description": "state root ignores values",
+  "occurrences": 1,
+  "outcome": "KILLED",
+  "killing_tests": [
+   "a08_incorrect_claimed_post_root_rejected",
+   "a14_concurrent_requests_serialize",
+   "a18_independent_reproduction_package_verifies_and_rejects_tampering"
+  ]
+ },
+ {
+  "id": "C29",
+  "invariant": "CAT-I08 file isolation",
+  "file": "crates/cathedral-core/src/lib.rs",
+  "description": "DB file not chmod 0600",
+  "occurrences": 1,
+  "outcome": "SURVIVED",
+  "killing_tests": []
+ },
+ {
+  "id": "C30",
+  "invariant": "CAT-I01 / server clock",
+  "file": "services/cathedral/src/main.rs",
+  "description": "service uses a fixed (attacker-favourable) clock",
+  "occurrences": 1,
+  "outcome": "SURVIVED",
+  "killing_tests": []
+ }
+]

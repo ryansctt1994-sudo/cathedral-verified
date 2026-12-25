@@ -1,0 +1,22 @@
+Found 124 mutants to test
+ok       Unmutated baseline in 147s build + 0s test
+MISSED   crates/cathedral-types/src/lib.rs:298:52: replace LedgerEntry::transition -> Option<&Receipt> with None in 1s build + 7s test
+MISSED   crates/cathedral-types/src/lib.rs:298:65: delete match arm Self::Transition(r) in LedgerEntry::transition in 2s build + 5s test
+MISSED   crates/cathedral-witness/src/lib.rs:53:73: replace + with - in decide_generic in 1s build + 7s test
+MISSED   crates/cathedral-witness/src/lib.rs:53:73: replace + with * in decide_generic in 2s build + 9s test
+MISSED   crates/cathedral-witness/src/lib.rs:72:19: delete ! in LocalWitness::open in 2s build + 6s test
+MISSED   crates/cathedral-witness/src/lib.rs:128:38: delete match arm WitnessRefusal::Fork{seq} | WitnessRefusal::BrokenLink{seq} in <impl Witness for LocalWitness>::witness in 2s build + 8s test
+MISSED   crates/cathedral-witness/src/lib.rs:128:113: delete match arm WitnessRefusal::Gap{got, ..} in <impl Witness for LocalWitness>::witness in 2s build + 8s test
+MISSED   crates/cathedral-witness/src/lib.rs:141:31: replace <impl Witness for UnreachableWitness>::public -> H32 with Default::default() in 1s build + 6s test
+MISSED   crates/cathedral-witness/src/lib.rs:161:14: replace > with == in net::recv in 2s build + 6s test
+MISSED   crates/cathedral-witness/src/lib.rs:161:14: replace > with >= in net::recv in 1s build + 6s test
+MISSED   crates/cathedral-witness/src/lib.rs:165:9: replace net::peer_uid -> Option<u32> with Some(0) in 1s build + 7s test
+MISSED   crates/cathedral-witness/src/lib.rs:183:28: replace match guard allow.contains(&u) with true in net::serve in 1s build + 6s test
+MISSED   crates/cathedral-witness/src/lib.rs:187:64: replace match guard m.contains("fault injection") with true in net::serve in 1s build + 8s test
+MISSED   crates/cathedral-witness/src/lib.rs:187:64: replace match guard m.contains("fault injection") with false in net::serve in 1s build + 7s test
+MISSED   crates/cathedral-witness/src/lib.rs:187:101: replace += with -= in net::serve in 1s build + 5s test
+MISSED   crates/cathedral-witness/src/lib.rs:187:101: replace += with *= in net::serve in 1s build + 6s test
+MISSED   crates/cathedral-witness/src/lib.rs:187:132: replace >= with < in net::serve in 1s build + 6s test
+MISSED   crates/cathedral-witness/src/lib.rs:195:15: replace += with *= in net::serve in 1s build + 8s test
+MISSED   crates/cathedral-witness/src/lib.rs:222:106: delete ! in net::<impl Witness for SocketWitness>::witness in 2s build + 9s test
+124 mutants tested in 11m: 19 missed, 93 caught, 12 unviable

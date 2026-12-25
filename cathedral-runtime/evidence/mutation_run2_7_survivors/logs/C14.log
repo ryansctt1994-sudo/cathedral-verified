@@ -1,0 +1,108 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 18 tests
+test a02_unsigned_proposal_rejected ... ok
+test a01_valid_signed_set_commits ... ok
+test a04_expired_authorization_rejected ... ok
+test a03_forged_signatures_rejected ... ok
+test a06_consumed_grant_rejected ... ok
+test a05_revoked_authorization_rejected ... ok
+test a07_wrong_prior_state_root_rejected ... ok
+test a10_no_bypass_path_exists ... ok
+test a08_incorrect_claimed_post_root_rejected ... ok
+test a09_direct_protected_resource_access_denied_by_kernel ... ok
+test a11_every_refusal_leaves_protected_state_unchanged ... ok
+test a12_crash_before_commit_leaves_no_partial_transition ... ok
+test a13_crash_after_commit_preserves_consistent_evidence ... ok
+{"committed":{"anchored":true,"exec_commitment":"3f780a6005f8bf40d0c24ae30058c1a52bb00a7152dc3a23149f24f668b49ec5","grant":{"grant":{"grant_id":"77022fa21b0012ae6494fd2adda471fa","issuer":"f1e5364b50c782275f9432a4933a57866d02367440380764ddc92310471c69b3","key":"k","not_after":1795860815,"prior_root":"bfbe6f4c80741925c87ecdc2647d0c232812449d3d5395670258fc0282f1b235","value_hash":"4e6cc1cc1d551a8b80e3e1c3730485845451884b43ee795a86996df80ff49d19","version":1},"sig":"b64f180d18af30e33035f2c0650c8d762965fbfd8e6f878bd04cc9b5e19b6c119fde98efac0ea80036c87a53f91abc803d715ee044df8a683f7bfc3108b03805"},"obs_sig":"a0a85b943858e14d0919b4373599791b28ee93d1baea4227821bfbcd1d365e76a982d4420abaaed39da4de69bacf3fb7d5c722aca7aa4dd82afd8509fc416102","observed_at":1795860515,"post_root":"5ea08ef5533dc66108fdcbeb7f3742d338090ce20f6fc02069c9a98919b42629","prev":"401802bd72868d3c572ac2b5269e656906b3f229febff998ceb6470a7644593a","prior_root":"bfbe6f4c80741925c87ecdc2647d0c232812449d3d5395670258fc0282f1b235","proposal":{"claimed_post_root":"5ea08ef5533dc66108fdcbeb7f3742d338090ce20f6fc02069c9a98919b42629","key":"k","value":"7030"},"runtime_pub":"4b942e5eb5741d9b7d6bca1a2704a03fcb52a5cc560b8ec9fc0ada70719e32df","seq":3}}
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+test a16_restart_preserves_consumption_and_revocation ... ok
+test a17_rollback_detected_or_blocked_without_anchor ... ok
+test a14_concurrent_requests_serialize ... ok
+test a18_independent_reproduction_package_verifies_and_rejects_tampering ... ok
+test a15_receipt_and_journal_tampering_detected ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::domain_separation_distinguishes_contexts ... ok
+test tests::state_root_binds_keys_values_and_length_prefixes ... ok
+test tests::sign_verify_roundtrip_and_reject ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test crates/cathedral-core/src/lib.rs - (line 10) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling cathedral-types v0.1.0-candidate (/tmp/crmut-ucedp4hp/ws/crates/cathedral-types)
+   Compiling cathedral-anchor v0.1.0-candidate (/tmp/crmut-ucedp4hp/ws/crates/cathedral-anchor)
+   Compiling cathedral-issuer v0.1.0-candidate (/tmp/crmut-ucedp4hp/ws/crates/cathedral-issuer)
+   Compiling cathedral-core v0.1.0-candidate (/tmp/crmut-ucedp4hp/ws/crates/cathedral-core)
+warning: unused variable: `cp_head`
+   --> crates/cathedral-core/src/lib.rs:102:22
+    |
+102 |         let (cp_seq, cp_head) = match latest {
+    |                      ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_cp_head`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `at`
+   --> crates/cathedral-core/src/lib.rs:112:13
+    |
+112 |         let at = if cp_seq == 0 { Some(genesis()) } else { self.exec_at(cp_seq)? };
+    |             ^^ help: if this is intentional, prefix it with an underscore: `_at`
+
+warning: `cathedral-core` (lib test) generated 2 warnings (2 duplicates)
+warning: `cathedral-core` (lib) generated 2 warnings (run `cargo fix --lib -p cathedral-core` to apply 2 suggestions)
+   Compiling cathedral v0.1.0-candidate (/tmp/crmut-ucedp4hp/ws/services/cathedral)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.59s
+     Running unittests src/main.rs (/tmp/cr-mut-target/debug/deps/cathedral-7a0538735fa9e301)
+     Running tests/acceptance.rs (/tmp/cr-mut-target/debug/deps/acceptance-1f2a1d611d0baaed)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_anchor-5cd24da222375084)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_core-dada9ba309c3cd23)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_issuer-5b3d426606dcae11)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_types-948ac545b70f8ad2)
+   Doc-tests cathedral_anchor
+   Doc-tests cathedral_core
+   Doc-tests cathedral_issuer
+   Doc-tests cathedral_types
