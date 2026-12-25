@@ -81,12 +81,27 @@ class Chronicle:
         return e
 
     def _load(self):
-        with open(self.path) as f:
-            for line in f:
-                line = line.strip()
-                if line:
-                    d = json.loads(line)
-                    self.entries.append(Entry(**d))
+        with open(self.path, "rb") as f:
+            data = f.read()
+        if data and not data.endswith(b"\n"):
+            # A crash during append() can leave an unterminated final line. append()
+            # returns only after the whole line and its newline are written and fsynced,
+            # so that line was never acknowledged. Keep its bytes aside, unparsed, and
+            # load the complete lines; verify() still judges everything that is loaded.
+            cut = data.rfind(b"\n") + 1
+            n = 0
+            while os.path.exists(f"{self.path}.torn-{n}"):
+                n += 1
+            with open(f"{self.path}.torn-{n}", "wb") as t:
+                t.write(data[cut:]); t.flush(); os.fsync(t.fileno())
+            with open(self.path, "r+b") as f:
+                f.truncate(cut); f.flush(); os.fsync(f.fileno())
+            data = data[:cut]
+        for line in data.decode("utf-8").splitlines():
+            line = line.strip()
+            if line:
+                d = json.loads(line)
+                self.entries.append(Entry(**d))
 
     def verify(self) -> tuple[bool, str]:
         """Walk the chain. Returns (ok, message). Detects ANY tampering."""
