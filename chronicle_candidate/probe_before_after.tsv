@@ -1,0 +1,9 @@
+id	scenario	canonical	candidate	safe
+C1	truncated 10->6: verify() / verify(expected_count=10)	canonical=True/n.a.	candidate=True/False	safe=verify() alone cannot know; documented. Expectation rejects
+C2	truncated 10->6 vs anchor@10	canonical=False	candidate=False	safe=False
+C3	rollback 10->6 (canonical: vs anchor@6; candidate: vs witness, anchor per append)	canonical=True	candidate=False	safe=False (assumes an honest external witness)
+C4	honest growth 6->10 vs anchor@6	canonical=False	candidate=True	safe=True
+C5	equal-length fork signed after the first	canonical=both verify()=True; no witness	candidate=witness accepts fork2=False	safe=False
+C6	merkle root: 3 entries == 3 + duplicated last	canonical=True	candidate=False	safe=False
+C7	test-suite exit code with the content-hash check disabled (must-fail control)	canonical=exit 0 [PASSED: 13   FAILED: 2]	candidate=exit 1 [PASSED: 35  FAILED: 2  optimize=0]	safe=non-zero
+C7b	same must-fail control under python -O	canonical=exit 0 [PASSED: 13   FAILED: 2]	candidate=exit 1 [PASSED: 35  FAILED: 2  optimize=1]	safe=non-zero
