@@ -3,7 +3,7 @@
 **Module:** `chronicle.py`  
 **Date:** 2026-06-22  
 **Tool:** Python 3 + stdlib `hashlib`  
-**Status:** ✅ 26/26 adversarial checks pass (chronicle-v2 format)
+**Status:** ✅ 33/33 adversarial checks pass (chronicle-v2 format)
 
 Reproduce:
 
@@ -81,8 +81,8 @@ This repo implements the local detection primitive and anchor check. It does not
 ## Files
 
 - `chronicle.py` — SHA-256 chain, canonical serialization, `verify()`, `head()`, `merkle_root()`, `inclusion_proof()`, `verify_inclusion()`, anchor verification
-- `test_chronicle.py` — 26-check adversarial suite
-- `test_results.log` — captured run output showing 26/26 pass
+- `test_chronicle.py` — 33-check adversarial suite (T18: reload after a crash mid-append)
+- `test_results.log` — captured run output showing 33/33 pass
 
 ---
 
