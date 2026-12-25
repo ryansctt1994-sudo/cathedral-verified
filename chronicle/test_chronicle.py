@@ -158,7 +158,47 @@ check(merkle_root_of(_kat) ==
       "5dc9da79a70659a9ad559cb701ded9a2ab9d823aad2f4960cfe370eff4604328",
       "8-leaf root matches the certificate-transparency reference value")
 
+print("[T18] A crash mid-append (unterminated last line) does not stop a reload")
+_d = tempfile.mkdtemp(); _p = os.path.join(_d, "torn.jsonl")
+c = Chronicle(_p)
+for i in range(3):
+    c.append({"event": f"a{i}"}, timestamp=i + 1)
+_good = open(_p, "rb").read()
+with open(_p, "ab") as f:
+    f.write(b'{"index": 3, "timestamp": 4, "payload": {"ev')   # write cut short by a crash
+try:
+    c2 = Chronicle(_p); loaded = True
+except Exception as e:
+    c2 = None; loaded = False; print(f"    (reload raised {type(e).__name__}: {e})")
+check(loaded, "store with an unterminated last line reloads")
+check(loaded and len(c2.entries) == 3 and c2.verify()[0], "the 3 complete entries load and verify")
+check(open(_p, "rb").read() == _good, "store truncated back to its last complete line")
+check(os.path.exists(_p + ".torn-0") and open(_p + ".torn-0", "rb").read().startswith(b'{"index": 3'),
+      "torn bytes kept aside, unparsed, in <store>.torn-0")
+if loaded:
+    c2.append({"event": "a3"}, timestamp=4)
+    check(Chronicle(_p).verify()[0] and len(Chronicle(_p).entries) == 4, "appending after the reload keeps a valid chain")
+else:
+    check(False, "appending after the reload keeps a valid chain")
+# A complete line (newline-terminated) is never moved aside: a bad one is still refused.
+_p2 = os.path.join(_d, "bad.jsonl")
+c = Chronicle(_p2); c.append({"event": "x"}, timestamp=1)
+with open(_p2, "a") as f:
+    f.write("not json\n")
+try:
+    Chronicle(_p2); refused = False
+except ValueError:
+    refused = True
+check(refused and not os.path.exists(_p2 + ".torn-0"), "a complete but malformed line is still refused, not moved aside")
+_e = json.loads(open(_p2, "rb").read().splitlines()[0]); _e["payload"]["event"] = "y"
+with open(_p2, "w") as f:
+    f.write(json.dumps(_e) + "\n")
+ok, msg = Chronicle(_p2).verify()
+check(not ok and "tampered" in msg, f"a complete but edited line still fails verify ({msg})")
+
 print(f"\n================ RESULT ================")
 print(f"  PASSED: {P}   FAILED: {F}")
 print(f"=======================================")
 print("  VERDICT: TAMPER-EVIDENCE VERIFIED" if F == 0 else "  VERDICT: FAILURES — SEE ABOVE")
+import sys
+sys.exit(1 if F else 0)   # let CI see a failing check
