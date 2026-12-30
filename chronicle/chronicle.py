@@ -24,16 +24,30 @@ Format notes (chronicle-v2):
   SHA-256(0x00 || entry_hash), interior nodes SHA-256(0x01 || left || right),
   and the tree splits at the largest power of two below n instead of
   duplicating the last leaf. Inclusion proofs follow the same RFC.
+
+File access (POSIX): writers, and the repair of a torn last line, hold an
+exclusive flock on the ledger file. Several processes may append to one ledger.
+A writer still running an older chronicle.py takes no lock and must not share it.
+Where fcntl is missing there is no lock, so keep to one process.
 """
 from __future__ import annotations
 import hashlib, json, os, time
+from contextlib import contextmanager
 from dataclasses import dataclass, asdict
 from typing import Any
+try:
+    import fcntl
+except ImportError:  # not POSIX
+    fcntl = None
 
 GENESIS_PREV = "0" * 64  # prev_hash of the first block
 MERKLE_SCHEME = "rfc6962-sha256"
 _LEAF_PREFIX = b"\x00"
 _NODE_PREFIX = b"\x01"
+
+
+class LedgerCorrupt(ValueError):
+    """The stored file is not something append() could have written."""
 
 
 def _is_int(value: Any) -> bool:
@@ -49,6 +63,47 @@ def compute_hash(index: int, timestamp: int, payload: dict, prev_hash: str) -> s
                          "payload": payload, "prev_hash": prev_hash}))
     return h.hexdigest()
 
+def _require_string_keys(value: Any) -> None:
+    # json.dumps turns the keys 2 and 10 into "2" and "10" but sorts them as numbers,
+    # so the hash would change once the entry is read back.
+    if isinstance(value, dict):
+        for k, v in value.items():
+            if not isinstance(k, str):
+                raise TypeError(f"payload keys must be strings, got {k!r}")
+            _require_string_keys(v)
+    elif isinstance(value, (list, tuple)):
+        for v in value:
+            _require_string_keys(v)
+
+def _unique_pairs(pairs):
+    d = dict(pairs)
+    if len(d) != len(pairs):
+        raise ValueError("duplicate key")
+    return d
+
+def _parse_line(line: bytes, where: str) -> "Entry":
+    try:
+        # Python keeps the last of two equal keys, other parsers the first. Refuse both,
+        # or the hash would not cover what another reader sees.
+        d = json.loads(line.decode("utf-8"), object_pairs_hook=_unique_pairs)
+        return Entry(**d)
+    except (TypeError, ValueError, RecursionError) as e:
+        raise LedgerCorrupt(f"{where}: {e}") from e
+
+def _fsync_dir(path: str) -> None:
+    # A new file's name is durable only once its directory is synced.
+    if fcntl is None:
+        return
+    fd = os.open(os.path.dirname(os.path.abspath(path)), os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+def _write_all(fd: int, data: bytes) -> None:
+    while data:
+        data = data[os.write(fd, data):]
+
 @dataclass
 class Entry:
     index: int
@@ -62,46 +117,108 @@ class Chronicle:
     def __init__(self, path: str | None = None):
         self.path = path
         self.entries: list[Entry] = []
+        self._offset = 0        # bytes of the file already reflected in self.entries
+        self._broken = ""       # set when a failed append could not be undone
         if path and os.path.exists(path):
             self._load()
+
+    @contextmanager
+    def _locked(self):
+        fd = os.open(self.path, os.O_RDWR | os.O_CREAT | os.O_APPEND | getattr(os, "O_BINARY", 0), 0o666)
+        try:
+            if fcntl:
+                fcntl.flock(fd, fcntl.LOCK_EX)   # released when fd is closed
+            if os.fstat(fd).st_size == 0:        # no entry yet, whoever created the file
+                _fsync_dir(self.path)
+            yield fd
+        finally:
+            os.close(fd)
 
     def append(self, payload: dict, timestamp: int | None = None) -> Entry:
         ts = time.time_ns() if timestamp is None else timestamp
         if not _is_int(ts):
             raise TypeError("timestamp must be integer nanoseconds since the Unix epoch")
-        idx = len(self.entries)
-        prev = self.entries[-1].hash if self.entries else GENESIS_PREV
-        h = compute_hash(idx, ts, payload, prev)
-        e = Entry(idx, ts, payload, prev, h)
+        _require_string_keys(payload)
+        # Own copy, exactly as it will be read back. Two keys that become one are refused.
+        payload = json.loads(json.dumps(payload), object_pairs_hook=_unique_pairs)
+        if not self.path:
+            return self._commit(self._next(ts, payload))
+        with self._locked() as fd:
+            if self._broken:
+                raise RuntimeError(f"reopen the ledger: {self._broken}")
+            self._catch_up(fd)
+            e = self._next(ts, payload)
+            line = (json.dumps(e.to_dict()) + "\n").encode("utf-8")
+            try:
+                _write_all(fd, line)
+                os.fsync(fd)                        # durability: survive crash
+            except BaseException as err:
+                # Not acknowledged, so take it back; a fragment left here would be
+                # glued to the next entry and make both unreadable.
+                try:
+                    os.ftruncate(fd, self._offset); os.fsync(fd)
+                except OSError:
+                    self._broken = f"append failed and could not be undone ({err!r})"
+                raise
+            self._offset += len(line)
+            return self._commit(e)
+
+    def _next(self, ts: int, payload: dict) -> Entry:
+        idx, prev = len(self.entries), self.head()
+        return Entry(idx, ts, payload, prev, compute_hash(idx, ts, payload, prev))
+
+    def _commit(self, e: Entry) -> Entry:
         self.entries.append(e)
-        if self.path:
-            with open(self.path, "a") as f:
-                f.write(json.dumps(e.to_dict()) + "\n")
-                f.flush(); os.fsync(f.fileno())   # durability: survive crash
         return e
+
+    def _read(self, fd: int) -> int:
+        """Load complete lines after self._offset. Returns the size of a torn tail."""
+        size = os.fstat(fd).st_size
+        if size < self._offset:
+            raise LedgerCorrupt("file is shorter than what was already read from it")
+        os.lseek(fd, self._offset, os.SEEK_SET)
+        chunks = []
+        while chunk := os.read(fd, 1 << 20):
+            chunks.append(chunk)
+        data = b"".join(chunks)
+        cut = data.rfind(b"\n") + 1
+        new = [_parse_line(line, f"unreadable line {n} after byte {self._offset}")
+               for n, line in enumerate(data[:cut].split(b"\n"), 1) if line.strip()]
+        self.entries.extend(new)
+        self._offset += cut
+        return len(data) - cut
+
+    def _catch_up(self, fd: int) -> None:
+        """Lock held: take in entries from other writers, then set a torn tail aside.
+
+        append() returns only after the whole line is written and fsynced, and holds
+        the lock while it writes, so an unterminated tail seen here was never
+        acknowledged. Keep its bytes aside, unparsed. verify() still judges the rest.
+        """
+        if not self._read(fd):
+            return
+        os.lseek(fd, self._offset, os.SEEK_SET)
+        tail = b""
+        while chunk := os.read(fd, 1 << 20):
+            tail += chunk
+        n = 0
+        while os.path.exists(f"{self.path}.torn-{n}"):
+            n += 1
+        with open(f"{self.path}.torn-{n}", "wb") as t:
+            t.write(tail); t.flush(); os.fsync(t.fileno())
+        _fsync_dir(self.path)
+        os.ftruncate(fd, self._offset); os.fsync(fd)
 
     def _load(self):
         with open(self.path, "rb") as f:
-            data = f.read()
-        if data and not data.endswith(b"\n"):
-            # A crash during append() can leave an unterminated final line. append()
-            # returns only after the whole line and its newline are written and fsynced,
-            # so that line was never acknowledged. Keep its bytes aside, unparsed, and
-            # load the complete lines; verify() still judges everything that is loaded.
-            cut = data.rfind(b"\n") + 1
-            n = 0
-            while os.path.exists(f"{self.path}.torn-{n}"):
-                n += 1
-            with open(f"{self.path}.torn-{n}", "wb") as t:
-                t.write(data[cut:]); t.flush(); os.fsync(t.fileno())
-            with open(self.path, "r+b") as f:
-                f.truncate(cut); f.flush(); os.fsync(f.fileno())
-            data = data[:cut]
-        for line in data.decode("utf-8").splitlines():
-            line = line.strip()
-            if line:
-                d = json.loads(line)
-                self.entries.append(Entry(**d))
+            torn = self._read(f.fileno())
+        if torn:
+            # A crash, or a writer that is half-way through. Only the lock can tell.
+            try:
+                with self._locked() as fd:
+                    self._catch_up(fd)
+            except PermissionError:
+                pass    # read-only access: the complete lines are loaded, repair is for a writer
 
     def verify(self) -> tuple[bool, str]:
         """Walk the chain. Returns (ok, message). Detects ANY tampering."""
@@ -226,3 +343,20 @@ def verify_against_anchor(chron: "Chronicle", anchor: dict) -> tuple[bool, str]:
     if chron.merkle_root() != anchor["merkle_root"]:
         return False, "merkle root != anchored root (content rewrite detected)"
     return True, f"verified against anchor: {anchor['count']} entries, head matches"
+
+def verify_extends_anchor(chron: "Chronicle", anchor: dict) -> tuple[bool, str]:
+    """Check that the anchored entries are still there, unchanged, as a prefix.
+
+    verify_against_anchor() demands the exact anchored state, so it also refuses an
+    honest ledger that has grown since. Entries after the prefix are only as good as
+    verify(): anchor again to cover them.
+    """
+    n = anchor.get("count")
+    if not _is_int(n) or not 0 <= n <= len(chron.entries):
+        return False, f"entry count {len(chron.entries)} < anchored {n} (truncation detected)"
+    ok, msg = chron.verify()
+    if not ok:
+        return False, msg
+    prefix = Chronicle(); prefix.entries = chron.entries[:n]
+    ok, msg = verify_against_anchor(prefix, anchor)
+    return ok, f"{msg}; {len(chron.entries) - n} later entries not covered" if ok else msg

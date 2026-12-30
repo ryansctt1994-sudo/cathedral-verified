@@ -196,6 +196,109 @@ with open(_p2, "w") as f:
 ok, msg = Chronicle(_p2).verify()
 check(not ok and "tampered" in msg, f"a complete but edited line still fails verify ({msg})")
 
+print("[T19] A failed write leaves neither memory nor file changed, and the next append works")
+import errno, threading
+from chronicle import verify_extends_anchor
+_p = os.path.join(_d, "enospc.jsonl"); c = Chronicle(_p); c.append({"n": 0}); _head = c.head()
+_real = os.write
+def _short(fd, data):
+    os.write = _real
+    _real(fd, bytes(data)[:20])
+    raise OSError(errno.ENOSPC, "No space left on device")
+os.write = _short
+try:
+    c.append({"n": 1}); _raised = False
+except OSError:
+    _raised = True
+finally:
+    os.write = _real
+check(_raised and c.head() == _head, "the failed append raises and is not in memory")
+c.append({"n": 2})
+try:
+    r = Chronicle(_p); check(r.verify()[0] and [e.payload["n"] for e in r.entries] == [0, 2], "both acknowledged entries reload")
+except ValueError as e:
+    check(False, f"both acknowledged entries reload ({e})")
+
+_rf = os.fsync
+def _eio(fd):
+    os.fsync = _rf
+    raise OSError(errno.EIO, "Input/output error")
+os.fsync = _eio
+try:
+    c.append({"n": 3}); _raised = False
+except OSError:
+    _raised = True
+finally:
+    os.fsync = _rf
+r = Chronicle(_p); check(_raised and len(r.entries) == 2, "an entry whose fsync failed is taken back")
+
+print("[T20] Two open writers extend one chain")
+_p = os.path.join(_d, "two.jsonl"); a = Chronicle(_p); a.append({"w": "a0"}); b = Chronicle(_p)
+a.append({"w": "a1"}); b.append({"w": "b1"}); a.append({"w": "a2"})
+r = Chronicle(_p); check(r.verify()[0] and [e.payload["w"] for e in r.entries] == ["a0", "a1", "b1", "a2"], "no fork, nothing lost")
+
+print("[T21] Opening a ledger never disturbs an append in progress")
+import fcntl
+_p = os.path.join(_d, "busy.jsonl"); c = Chronicle(_p); c.append({"n": 0}); c.append({"n": 1})
+_all = open(_p, "rb").read(); _cut = _all.index(b"\n") + 30
+with open(_p, "r+b") as f: f.truncate(_cut)
+_got = []
+with open(_p, "ab") as w:                       # a writer half-way through its line
+    fcntl.flock(w, fcntl.LOCK_EX)
+    t = threading.Thread(target=lambda: _got.append(Chronicle(_p))); t.start(); t.join(0.3)
+    check(os.path.getsize(_p) == _cut, "file untouched while a writer holds the lock")
+    w.write(_all[_cut:]); w.flush()
+t.join(10)
+check(open(_p, "rb").read() == _all and _got and len(_got[0].entries) == 2, "the finished entry survives and is loaded")
+
+print("[T22] Payload keys must be strings, and the ledger keeps its own copy")
+c = Chronicle()
+try:
+    c.append({"scores": [{2: "a", 10: "b"}]}); refused = False
+except TypeError:
+    refused = True
+try:
+    c.append({"\ud83d\ude00": 1, "\U0001f600": 2}); refused_twins = False
+except ValueError:
+    refused_twins = True    # an emoji and its two halves are two keys in Python, one in JSON
+check(refused and refused_twins and not c.entries, "refused: integer keys (their order, so the hash, changes on reload) and keys that become one")
+_pl = {"n": 1}; c.append(_pl); _pl["n"] = 2
+check(c.verify()[0], "changing the caller's dict afterwards does not alter history")
+
+print("[T23] Duplicate keys and wrong-shaped lines are refused with ValueError")
+for name, old, new in (("duplicate key", b'"n": 1', b'"n": 999, "n": 1'), ("extra field", b'{"index"', b'{"x": 0, "index"'),
+                       ("not an object", None, b"[]\n")):
+    _p = os.path.join(_d, "shape.jsonl"); os.path.exists(_p) and os.remove(_p)
+    Chronicle(_p).append({"n": 1}); _b = open(_p, "rb").read()
+    with open(_p, "wb") as f: f.write(_b.replace(old, new) if old else _b + new)
+    try:
+        Chronicle(_p); r = "accepted"
+    except Exception as e:
+        r = e
+    check(isinstance(r, ValueError), f"{name}: {type(r).__name__}")
+
+print("[T24] A new ledger's directory entry is synced")
+_seen = []; _rf = os.fsync
+os.fsync = lambda fd: (_seen.append(os.fstat(fd).st_ino), _rf(fd))[1]
+try:
+    Chronicle(os.path.join(_d, "new.jsonl")).append({"n": 0}); _one = os.stat(_d).st_ino in _seen
+    _seen.clear(); open(os.path.join(_d, "empty.jsonl"), "w").close()    # created by someone else
+    Chronicle(os.path.join(_d, "empty.jsonl")).append({"n": 0}); _two = os.stat(_d).st_ino in _seen
+finally:
+    os.fsync = _rf
+check(_one and _two, "parent directory fsynced, also when another process created the file")
+
+print("[T25] An older anchor still vouches for its prefix after honest growth")
+c = fresh(3); anc = make_anchor(c); c.append({"event": "later"})
+check(verify_extends_anchor(c, anc)[0], "grown ledger accepted")
+d = fresh(3); d.append({"event": "later"}); d.entries[1].payload["value"] = 5
+prev = GENESIS_PREV
+for e in d.entries:
+    e.prev_hash = prev; e.hash = prev = compute_hash(e.index, e.timestamp, e.payload, e.prev_hash)
+check(d.verify()[0] and not verify_extends_anchor(d, anc)[0], "rewritten prefix refused")
+c.entries = c.entries[:2]
+check(not verify_extends_anchor(c, anc)[0], "truncated ledger refused")
+
 print(f"\n================ RESULT ================")
 print(f"  PASSED: {P}   FAILED: {F}")
 print(f"=======================================")
