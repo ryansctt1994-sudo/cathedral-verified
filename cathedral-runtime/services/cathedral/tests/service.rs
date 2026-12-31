@@ -133,3 +133,28 @@ fn s05_service_configured_with_a_witness_socket_uses_it() { // main.rs:49
     let c: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
     assert_eq!(c["witnessed_seq"].as_u64(), Some(1), "{c}");
 }
+
+#[test]
+fn s06_a_used_grant_always_answers_consumed() {
+    // A client whose reply was lost retries the same request. Its answer must not depend on what changed since.
+    let env = Env::new(); let cfg = env.config(None, None);
+    let control = |key: &[u8; 32], body| { let (code, out) = env.apply(&cfg, &serde_json::json!({"control": SignedControl::new(key, body)})); assert_eq!(code, 0, "{out}"); };
+    let refused = |req: &serde_json::Value| { let (code, out) = env.apply(&cfg, req); assert_eq!(code, 3, "{out}"); serde_json::from_str::<serde_json::Value>(&out).unwrap()["refused"].as_str().unwrap().to_string() };
+    let short = |key: &str, value: &[u8], ttl: u64| { let (state, root, ctx) = env.state_now(&cfg);
+        serde_json::json!({"proposal": Proposal { key: key.into(), value: value.to_vec(), claimed_post_root: root_after_set(&state, key, value) }, "grant": env.issuer.issue_set(root, key, value, now() + ttl, &ctx)}) };
+    let (used, unused) = (short("a", b"1", 2), short("a", b"2", 2));
+    assert_eq!(env.apply(&cfg, &used).0, 0);
+    std::thread::sleep(std::time::Duration::from_millis(3500));
+    assert_eq!((refused(&used).as_str(), refused(&unused).as_str()), ("Consumed", "Expired"));
+    let (used, unused) = (env.request(&cfg, "b", b"1"), env.request(&cfg, "b", b"2"));
+    assert_eq!(env.apply(&cfg, &used).0, 0);
+    control(&env.veto, ControlBody::Veto { veto_seq: 1, engaged: true });
+    assert_eq!((refused(&used).as_str(), refused(&unused).as_str()), ("Consumed", "Vetoed"));
+    control(&env.veto, ControlBody::Veto { veto_seq: 2, engaged: false });
+    let (_, _, ctx) = env.state_now(&cfg);
+    control(&env.governor, ControlBody::InstallPolicy { epoch: 2, prev_policy_digest: ctx.policy_digest, policy: Policy { version: 2, rules: vec![Rule { key_prefix: "a".into(), max_value_len: 9 }] } });
+    assert_eq!((refused(&used).as_str(), refused(&unused).as_str()), ("Consumed", "EpochMismatch"));
+    // the answer is only for the grant's own change: the same grant with another value learns nothing
+    let mut other = used.clone(); other["proposal"] = unused["proposal"].clone();
+    assert_eq!(refused(&other), "ScopeMismatch");
+}

@@ -397,6 +397,10 @@ impl Core {
         let g = grant.ok_or(Refusal::NoGrant)?;
         if g.grant.issuer != self.cfg.issuer_pub { return Err(Refusal::UnknownIssuer); }
         if !g.signature_valid() { return Err(Refusal::BadSignature); }
+        // A used grant always answers Consumed for its own key and value, even if it has since expired or been revoked, or a veto
+        // or new policy is in force: a client that lost its reply can retry and learn that its change is in the ledger.
+        // Consumption is never undone, so a `true` read here is final; `false` falls through to every check below.
+        if g.grant.key == proposal.key && g.grant.value_hash == value_hash(&proposal.value) && self.consumed(&g.grant.grant_id)? { return Err(Refusal::Consumed); }
         if now > g.grant.not_after { return Err(Refusal::Expired); }
         if g.grant.key != proposal.key || g.grant.value_hash != value_hash(&proposal.value) { return Err(Refusal::ScopeMismatch); }
 
@@ -457,6 +461,10 @@ impl Core {
         receipt.anchored = self.anchor.advance(seq, &exec).is_ok() || self.anchor.latest().ok().flatten().is_some_and(|c| c.seq >= seq);
         receipt.witnessed = self.sync_witness().is_some_and(|w| w >= seq);
         Ok(receipt)
+    }
+
+    fn consumed(&self, grant_id: &[u8; 16]) -> Result<bool, Refusal> {
+        Ok(self.conn.query_row("SELECT 1 FROM consumed WHERE grant_id = ?1", [&grant_id[..]], |_| Ok(())).optional().map_err(st)?.is_some())
     }
 
     /// Private: the single SQL statement that mutates protected state. Only `submit` calls it.
