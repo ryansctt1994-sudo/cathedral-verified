@@ -29,8 +29,8 @@ jobs:
         run: |
           set -euo pipefail
           make test-hw 2>&1 | tee sim_ci.log
-      # The testbench always reaches $finish with exit code 0, even when a check
-      # fails or the watchdog fires, so the verdict is read from the log.
+      # The testbench exits non-zero on a failed check or a watchdog timeout. The log is
+      # read as well, so a run that skips checks cannot pass either.
       - name: Assert 8/8 checks passed
         shell: bash
         run: |
@@ -39,6 +39,8 @@ jobs:
           ! grep -q 'WATCHDOG TIMEOUT' sim_ci.log
           ! grep -q '  FAIL: ' sim_ci.log
           echo "Lucifer Latch: 8/8 passed, no watchdog timeout"
+      - name: Check that the testbench rejects a design with the wrong threat threshold
+        run: python3 hardware/lucifer_latch/test_negative_control.py
       - name: Upload simulation log
         if: always()
         uses: actions/upload-artifact@v4
