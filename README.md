@@ -13,7 +13,7 @@ with Icarus Verilog; **8/8 checks pass.** The property that matters — once tri
 measured at 68001 cycles ≈ 680 µs @100 MHz, on spec.
 
 ### 2. Chronicle — tamper-evident ledger (`chronicle/`)
-A SHA-256 hash-chained append-only log (Python stdlib only). **48/48 checks
+A SHA-256 hash-chained append-only log (Python stdlib only). **52/52 checks
 pass.** Field edits, re-hashing, reordering, deletion, forged inserts, and on-disk
 tampering are all detected. A store whose last append was cut short by a crash reloads. Head-anchoring closes the truncation/rewrite gap. The Merkle
 tree follows RFC 6962 (checked against the certificate-transparency reference root) and
@@ -52,7 +52,7 @@ GitHub Actions success demonstrates that the configured workflow passed in GitHu
 | Artifact | Checks | Verified scope | Still needed |
 |----------|:------:|----------------|--------------|
 | Lucifer Latch | 8/8 | RTL behavior in sim | silicon: synth, debounce, metastability, UART TX |
-| Chronicle | 48/48 | tamper-evidence + anchoring logic; reload after a crash mid-append; failed writes; concurrent writers | external anchor store / witness quorum |
+| Chronicle | 52/52 | tamper-evidence + anchoring logic; reload after a crash mid-append; failed writes; concurrent writers | external anchor store / witness quorum |
 
 ## License
 MIT.

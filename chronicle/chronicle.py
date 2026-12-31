@@ -224,7 +224,7 @@ class Chronicle:
         """Walk the chain. Returns (ok, message). Detects ANY tampering."""
         prev = GENESIS_PREV
         for i, e in enumerate(self.entries):
-            if e.index != i:
+            if not _is_int(e.index) or e.index != i:   # True == 1 == 1.0, but they are not the same JSON
                 return False, f"index mismatch at position {i}: stored index={e.index}"
             if not _is_int(e.timestamp):
                 return False, f"non-integer timestamp at index {i} (chronicle-v2 uses nanoseconds)"
@@ -335,6 +335,8 @@ def verify_against_anchor(chron: "Chronicle", anchor: dict) -> tuple[bool, str]:
     if anchor.get("merkle_scheme") != MERKLE_SCHEME:
         return False, (f"anchor merkle_scheme {anchor.get('merkle_scheme')!r} != "
                        f"{MERKLE_SCHEME!r} (anchor from an older format)")
+    if not _is_int(anchor.get("count")):
+        return False, f"anchor count is not an integer: {anchor.get('count')!r}"
     if len(chron.entries) != anchor["count"]:
         return False, (f"entry count {len(chron.entries)} != anchored {anchor['count']} "
                        f"(truncation/insertion detected)")

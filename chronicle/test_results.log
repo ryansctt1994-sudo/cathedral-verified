@@ -1,5 +1,5 @@
 [T1] Honest chain verifies
-  PASS: clean 5-entry chain valid (chain valid: 5 entries, head=2db006252d44d424...)
+  PASS: clean 5-entry chain valid (chain valid: 5 entries, head=ea374c31d0fb809f...)
 [T2] Tamper a payload field -> detected
   PASS: middle-entry edit caught (content tampered at index 2: hash != recomputed hash)
 [T3] Tamper + recompute that ONE entry's hash -> still detected (chain break)
@@ -14,7 +14,7 @@
 [T7] Insert a forged entry in the middle -> detected
   PASS: inserted forged entry caught (content tampered at index 2: hash != recomputed hash)
 [T8] Persistence round-trip: write to disk, reload, verify
-  PASS: reloaded chain verifies & head matches (chain valid: 10 entries, head=03920701cb38a669...)
+  PASS: reloaded chain verifies & head matches (chain valid: 10 entries, head=df02fd0fc001a3dd...)
 [T9] On-disk tamper: edit the JSONL file, reload -> detected
   PASS: file-level tamper caught on reload (content tampered at index 2: hash != recomputed hash)
 [T10] Merkle root is deterministic and content-sensitive
@@ -71,8 +71,13 @@
   PASS: grown ledger accepted
   PASS: rewritten prefix refused
   PASS: truncated ledger refused
+[T26] True and 1.0 equal 1 in Python, but are no index and no entry count
+  PASS: stored index True refused (index mismatch at position 1: stored index=True)
+  PASS: anchor count True refused (anchor count is not an integer: True)
+  PASS: stored index 1.0 refused (index mismatch at position 1: stored index=1.0)
+  PASS: anchor count 1.0 refused (anchor count is not an integer: 1.0)
 
 ================ RESULT ================
-  PASSED: 48   FAILED: 0
+  PASSED: 52   FAILED: 0
 =======================================
   VERDICT: TAMPER-EVIDENCE VERIFIED
