@@ -307,6 +307,55 @@ for fake in (True, 1.0):
     c = fresh(1); anc = make_anchor(c); anc["count"] = fake
     ok, msg = verify_against_anchor(c, anc); check(not ok and "not an integer" in msg, f"anchor count {fake!r} refused ({msg})")
 
+from chronicle import LedgerCorrupt
+def stored(payload):
+    """A ledger file whose second entry holds `payload` under a matching hash."""
+    p = os.path.join(tempfile.mkdtemp(), "l.jsonl"); c = Chronicle(p); a = c.append({"n": 0})
+    h = compute_hash(1, 5, payload, a.hash)
+    with open(p, "a") as f:
+        f.write(json.dumps({"index": 1, "timestamp": 5, "payload": payload, "prev_hash": a.hash, "hash": h}) + "\n")
+    return p
+
+def refuses(exc, f):
+    try: f()
+    except exc: return True
+    return False
+
+print("[T27] NaN and Infinity are not JSON, so neither is written or read")
+nan, inf = float("nan"), float("inf")
+for bad in ({"x": nan}, {"x": -inf}, {"deep": [{"x": inf}]}):
+    c = fresh(1)
+    check(refuses(ValueError, lambda: c.append(bad)) and len(c.entries) == 1, f"append refuses {bad}")
+    check(refuses(LedgerCorrupt, lambda: Chronicle(stored(bad))), f"a file holding {bad} is refused")
+_p = stored({"x": 1.5}); _s = open(_p).read().replace("1.5", "1e999"); open(_p, "w").write(_s)
+check(refuses(LedgerCorrupt, lambda: Chronicle(_p)), "a file holding 1e999, which reads as Infinity, is refused")
+
+print("[T28] A payload is an object")
+for bad in ([1], "text", None):
+    c = fresh(1)
+    check(refuses(TypeError, lambda: c.append(bad)) and refuses(LedgerCorrupt, lambda: Chronicle(stored(bad))),
+          f"payload {bad!r} refused on append and in a file")
+
+print("[T29] A ledger that fails verify() can be read, but not extended or anchored")
+_p = os.path.join(tempfile.mkdtemp(), "l.jsonl"); c = Chronicle(_p); w = Chronicle(_p)
+for i in range(3): c.append({"amount": i})
+_s = open(_p).read().replace('"amount": 1', '"amount": 9'); open(_p, "w").write(_s)
+d = Chronicle(_p)
+check(len(d.entries) == 3 and not d.verify()[0], "an edited ledger still opens, and verify() reports it")
+check(refuses(LedgerCorrupt, lambda: d.append({"amount": 3})) and open(_p).read() == _s, "append refuses, file untouched")
+check(refuses(ValueError, lambda: make_anchor(d)), "make_anchor refuses")
+check(refuses(LedgerCorrupt, lambda: w.append({"amount": 3})) and open(_p).read() == _s,
+      "a writer that had it open refuses once it reads the edited entry")
+_p = os.path.join(tempfile.mkdtemp(), "l.jsonl"); Chronicle(_p).append({"n": 0}); Chronicle(_p).append({"n": 1})
+c = Chronicle(_p); c.append({"n": 2})
+check(len(c.entries) == 3 and Chronicle(_p).verify()[0], "an honest ledger still grows after each reopening")
+
+print("[T30] A malformed anchor is refused, not an exception")
+c = fresh(2); good = make_anchor(c)
+for bad in (None, [], {}, *({k: v for k, v in good.items() if k != gone} for gone in good)):
+    check(not verify_against_anchor(c, bad)[0] and not verify_extends_anchor(c, bad)[0],
+          f"refused: {'anchor without ' + str(set(good) - set(bad)) if bad else repr(bad)}")
+
 print(f"\n================ RESULT ================")
 print(f"  PASSED: {P}   FAILED: {F}")
 print(f"=======================================")

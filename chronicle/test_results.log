@@ -1,5 +1,5 @@
 [T1] Honest chain verifies
-  PASS: clean 5-entry chain valid (chain valid: 5 entries, head=ea374c31d0fb809f...)
+  PASS: clean 5-entry chain valid (chain valid: 5 entries, head=989869a0a365fec8...)
 [T2] Tamper a payload field -> detected
   PASS: middle-entry edit caught (content tampered at index 2: hash != recomputed hash)
 [T3] Tamper + recompute that ONE entry's hash -> still detected (chain break)
@@ -14,7 +14,7 @@
 [T7] Insert a forged entry in the middle -> detected
   PASS: inserted forged entry caught (content tampered at index 2: hash != recomputed hash)
 [T8] Persistence round-trip: write to disk, reload, verify
-  PASS: reloaded chain verifies & head matches (chain valid: 10 entries, head=df02fd0fc001a3dd...)
+  PASS: reloaded chain verifies & head matches (chain valid: 10 entries, head=4637f641140e82a0...)
 [T9] On-disk tamper: edit the JSONL file, reload -> detected
   PASS: file-level tamper caught on reload (content tampered at index 2: hash != recomputed hash)
 [T10] Merkle root is deterministic and content-sensitive
@@ -76,8 +76,34 @@
   PASS: anchor count True refused (anchor count is not an integer: True)
   PASS: stored index 1.0 refused (index mismatch at position 1: stored index=1.0)
   PASS: anchor count 1.0 refused (anchor count is not an integer: 1.0)
+[T27] NaN and Infinity are not JSON, so neither is written or read
+  PASS: append refuses {'x': nan}
+  PASS: a file holding {'x': nan} is refused
+  PASS: append refuses {'x': -inf}
+  PASS: a file holding {'x': -inf} is refused
+  PASS: append refuses {'deep': [{'x': inf}]}
+  PASS: a file holding {'deep': [{'x': inf}]} is refused
+  PASS: a file holding 1e999, which reads as Infinity, is refused
+[T28] A payload is an object
+  PASS: payload [1] refused on append and in a file
+  PASS: payload 'text' refused on append and in a file
+  PASS: payload None refused on append and in a file
+[T29] A ledger that fails verify() can be read, but not extended or anchored
+  PASS: an edited ledger still opens, and verify() reports it
+  PASS: append refuses, file untouched
+  PASS: make_anchor refuses
+  PASS: a writer that had it open refuses once it reads the edited entry
+  PASS: an honest ledger still grows after each reopening
+[T30] A malformed anchor is refused, not an exception
+  PASS: refused: None
+  PASS: refused: []
+  PASS: refused: {}
+  PASS: refused: anchor without {'count'}
+  PASS: refused: anchor without {'head'}
+  PASS: refused: anchor without {'merkle_root'}
+  PASS: refused: anchor without {'merkle_scheme'}
 
 ================ RESULT ================
-  PASSED: 52   FAILED: 0
+  PASSED: 74   FAILED: 0
 =======================================
   VERDICT: TAMPER-EVIDENCE VERIFIED

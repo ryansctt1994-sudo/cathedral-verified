@@ -31,7 +31,7 @@ A writer still running an older chronicle.py takes no lock and must not share it
 Where fcntl is missing there is no lock, so keep to one process.
 """
 from __future__ import annotations
-import hashlib, json, os, time
+import hashlib, json, math, os, time
 from contextlib import contextmanager
 from dataclasses import dataclass, asdict
 from typing import Any
@@ -81,12 +81,25 @@ def _unique_pairs(pairs):
         raise ValueError("duplicate key")
     return d
 
+def _finite(text: str) -> float:
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError(f"{text} is not a finite number")
+    return value
+
+def _loads(text: str) -> Any:
+    # Python keeps the last of two equal keys, other parsers the first. Refuse both,
+    # or the hash would not cover what another reader sees. NaN and Infinity are not
+    # JSON, and 1e999 turns into Infinity once read.
+    return json.loads(text, object_pairs_hook=_unique_pairs,
+                      parse_float=_finite, parse_constant=_finite)
+
 def _parse_line(line: bytes, where: str) -> "Entry":
     try:
-        # Python keeps the last of two equal keys, other parsers the first. Refuse both,
-        # or the hash would not cover what another reader sees.
-        d = json.loads(line.decode("utf-8"), object_pairs_hook=_unique_pairs)
-        return Entry(**d)
+        e = Entry(**_loads(line.decode("utf-8")))
+        if not isinstance(e.payload, dict):
+            raise ValueError("payload is not an object")
+        return e
     except (TypeError, ValueError, RecursionError) as e:
         raise LedgerCorrupt(f"{where}: {e}") from e
 
@@ -119,6 +132,7 @@ class Chronicle:
         self.entries: list[Entry] = []
         self._offset = 0        # bytes of the file already reflected in self.entries
         self._broken = ""       # set when a failed append could not be undone
+        self._invalid = ""      # why the stored entries fail verify(), if they do
         if path and os.path.exists(path):
             self._load()
 
@@ -138,15 +152,19 @@ class Chronicle:
         ts = time.time_ns() if timestamp is None else timestamp
         if not _is_int(ts):
             raise TypeError("timestamp must be integer nanoseconds since the Unix epoch")
+        if not isinstance(payload, dict):
+            raise TypeError("payload must be a dict")
         _require_string_keys(payload)
         # Own copy, exactly as it will be read back. Two keys that become one are refused.
-        payload = json.loads(json.dumps(payload), object_pairs_hook=_unique_pairs)
+        payload = _loads(json.dumps(payload))
         if not self.path:
             return self._commit(self._next(ts, payload))
         with self._locked() as fd:
             if self._broken:
                 raise RuntimeError(f"reopen the ledger: {self._broken}")
             self._catch_up(fd)
+            if self._invalid:
+                raise LedgerCorrupt(f"not extending a ledger that fails verify(): {self._invalid}")
             e = self._next(ts, payload)
             line = (json.dumps(e.to_dict()) + "\n").encode("utf-8")
             try:
@@ -186,6 +204,9 @@ class Chronicle:
                for n, line in enumerate(data[:cut].split(b"\n"), 1) if line.strip()]
         self.entries.extend(new)
         self._offset += cut
+        if not self._invalid:
+            ok, msg = self._walk(len(self.entries) - len(new))   # only what is new
+            self._invalid = "" if ok else msg
         return len(data) - cut
 
     def _catch_up(self, fd: int) -> None:
@@ -222,8 +243,11 @@ class Chronicle:
 
     def verify(self) -> tuple[bool, str]:
         """Walk the chain. Returns (ok, message). Detects ANY tampering."""
-        prev = GENESIS_PREV
-        for i, e in enumerate(self.entries):
+        return self._walk(0)
+
+    def _walk(self, start: int) -> tuple[bool, str]:
+        prev = self.entries[start - 1].hash if start else GENESIS_PREV
+        for i, e in enumerate(self.entries[start:], start):
             if not _is_int(e.index) or e.index != i:   # True == 1 == 1.0, but they are not the same JSON
                 return False, f"index mismatch at position {i}: stored index={e.index}"
             if not _is_int(e.timestamp):
@@ -325,6 +349,9 @@ def verify_inclusion(entry_hash: str, index: int, size: int,
 def make_anchor(chron: "Chronicle") -> dict:
     """Snapshot the chain head. Publish this to an EXTERNAL append-only store
     (or have witnesses co-sign it). Truncation/rewrite then becomes detectable."""
+    ok, msg = chron.verify()
+    if not ok:
+        raise ValueError(f"not anchoring a chain that fails verify(): {msg}")
     return {"count": len(chron.entries), "head": chron.head(),
             "merkle_root": chron.merkle_root(), "merkle_scheme": MERKLE_SCHEME}
 
@@ -332,6 +359,8 @@ def verify_against_anchor(chron: "Chronicle", anchor: dict) -> tuple[bool, str]:
     ok, msg = chron.verify()
     if not ok:
         return False, msg
+    if not isinstance(anchor, dict):
+        return False, "anchor is not an object"
     if anchor.get("merkle_scheme") != MERKLE_SCHEME:
         return False, (f"anchor merkle_scheme {anchor.get('merkle_scheme')!r} != "
                        f"{MERKLE_SCHEME!r} (anchor from an older format)")
@@ -340,9 +369,9 @@ def verify_against_anchor(chron: "Chronicle", anchor: dict) -> tuple[bool, str]:
     if len(chron.entries) != anchor["count"]:
         return False, (f"entry count {len(chron.entries)} != anchored {anchor['count']} "
                        f"(truncation/insertion detected)")
-    if chron.head() != anchor["head"]:
+    if chron.head() != anchor.get("head"):
         return False, "head hash != anchored head (rewrite detected)"
-    if chron.merkle_root() != anchor["merkle_root"]:
+    if chron.merkle_root() != anchor.get("merkle_root"):
         return False, "merkle root != anchored root (content rewrite detected)"
     return True, f"verified against anchor: {anchor['count']} entries, head matches"
 
@@ -353,7 +382,7 @@ def verify_extends_anchor(chron: "Chronicle", anchor: dict) -> tuple[bool, str]:
     honest ledger that has grown since. Entries after the prefix are only as good as
     verify(): anchor again to cover them.
     """
-    n = anchor.get("count")
+    n = anchor.get("count") if isinstance(anchor, dict) else None
     if not _is_int(n) or not 0 <= n <= len(chron.entries):
         return False, f"entry count {len(chron.entries)} < anchored {n} (truncation detected)"
     ok, msg = chron.verify()
