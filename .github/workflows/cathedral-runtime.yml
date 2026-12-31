@@ -1,0 +1,85 @@
+name: cathedral-runtime
+
+on:
+  push:
+    branches: [main]
+    paths: ['cathedral-runtime/**', '.github/workflows/cathedral-runtime.yml']
+  pull_request:
+    paths: ['cathedral-runtime/**', '.github/workflows/cathedral-runtime.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_INCREMENTAL: '0'
+  CARGO_PROFILE_DEV_DEBUG: '0'
+  CARGO_TERM_COLOR: never
+
+defaults:
+  run:
+    shell: bash
+    working-directory: cathedral-runtime
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain and the Python verifier's packages
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.97.0 --profile minimal
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q blake3==1.0.8 cryptography==50.0.0
+          cargo fetch --locked
+      # Root, because A09 and W09 start processes under other user accounts.
+      - name: Run every test and the doc test
+        run: |
+          set -euo pipefail
+          sudo env "PATH=$PATH" "HOME=$HOME" "CATHEDRAL_PY=$RUNNER_TEMP/venv/bin/python" \
+            CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 \
+            cargo test --workspace --locked --offline --no-fail-fast 2>&1 | tee "$RUNNER_TEMP/tests.log"
+      # A run that silently skips these would still be green.
+      - name: Check that the separate-account tests really ran
+        run: |
+          set -euo pipefail
+          for t in a09_direct_protected_resource_access_denied_by_kernel \
+                   w09_witness_as_a_separate_process_and_uid \
+                   wn01_witness_refuses_peers_outside_its_allowlist; do
+            grep -Fxq "test $t ... ok" "$RUNNER_TEMP/tests.log" || { echo "did not pass: $t"; exit 1; }
+          done
+
+  negative-control:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain and the Python verifier's packages
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.97.0 --profile minimal
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q blake3==1.0.8 cryptography==50.0.0
+          cargo fetch --locked
+      # defect-gate001 checks veto and revocation before the commit transaction, so one that lands
+      # in between is missed. G03 and G04 must fail. The same defect also makes G02, and sometimes G06, fail.
+      - name: Check that the tests catch a planted veto race
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/negative.log"; rc=0
+          CATHEDRAL_PY="$RUNNER_TEMP/venv/bin/python" cargo test -p cathedral-core --locked --offline \
+            --features interleave,defect-gate001 --test law_gate > "$log" 2>&1 || rc=$?
+          cat "$log"
+          [ "$rc" = 101 ] || { echo "expected exit 101, got $rc"; exit 1; }
+          for line in 'test g03_veto_in_the_precommit_window_cannot_be_missed ... FAILED' \
+                      'test g04_revocation_in_the_precommit_window_cannot_be_missed ... FAILED' \
+                      'test g01_veto_ordered_before_commit_refuses_it ... ok'; do
+            grep -Fxq "$line" "$log" || { echo "missing: $line"; exit 1; }
+          done
+          echo "planted race caught"
