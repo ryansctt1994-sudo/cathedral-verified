@@ -13,9 +13,12 @@ with Icarus Verilog; **8/8 checks pass.** The property that matters — once tri
 measured at 68001 cycles ≈ 680 µs @100 MHz, on spec.
 
 ### 2. Chronicle — tamper-evident ledger (`chronicle/`)
-A SHA-256 hash-chained append-only log (Python stdlib only). **15/15 adversarial checks
+A SHA-256 hash-chained append-only log (Python stdlib only). **48/48 checks
 pass.** Field edits, re-hashing, reordering, deletion, forged inserts, and on-disk
-tampering are all detected. Head-anchoring closes the truncation/rewrite gap.
+tampering are all detected. A store whose last append was cut short by a crash reloads. Head-anchoring closes the truncation/rewrite gap. The Merkle
+tree follows RFC 6962 (checked against the certificate-transparency reference root) and
+provides inclusion proofs; timestamps are integer nanoseconds so another language can
+recompute every hash.
 
 ## Reproduce
 ```bash
@@ -24,8 +27,10 @@ make test          # runs both suites
 make test-chronicle
 make test-hw        # requires: iverilog
 ```
-The GitHub Actions workflow currently runs the Chronicle verification suite on every push.
-Run `make test` locally for the full Chronicle + Lucifer Latch check until hardware-simulation CI is expanded.
+GitHub Actions runs both suites on every push and pull request: the Chronicle checks, and the
+Lucifer Latch RTL simulation under Icarus Verilog. The testbench exits 0 even when a check fails,
+so CI reads the verdict from the log and requires `PASSED: 8   FAILED: 0` with no watchdog
+timeout. The simulation log is uploaded as a workflow artifact named for the commit.
 
 ## What is NOT claimed (read this)
 Honesty is the point of this repo, so the limits are stated up front:
@@ -47,7 +52,7 @@ GitHub Actions success demonstrates that the configured workflow passed in GitHu
 | Artifact | Checks | Verified scope | Still needed |
 |----------|:------:|----------------|--------------|
 | Lucifer Latch | 8/8 | RTL behavior in sim | silicon: synth, debounce, metastability, UART TX |
-| Chronicle | 15/15 | tamper-evidence + anchoring logic | external anchor store / witness quorum |
+| Chronicle | 48/48 | tamper-evidence + anchoring logic; reload after a crash mid-append; failed writes; concurrent writers | external anchor store / witness quorum |
 
 ## License
 MIT.

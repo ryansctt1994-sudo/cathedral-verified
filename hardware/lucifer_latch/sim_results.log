@@ -11,12 +11,12 @@ VCD info: dumpfile lucifer_latch.vcd opened for output.
   PASS: ys TRIGGERED with all inputs low
   PASS: GGERED under max threat toggling
 [T5] Physical reset clears the latch
-  PASS: rst_n clears latch & veto
+  PASS: cleared by rst_n and stays clear
 [T6] threat_level>=191 path arms countdown
   PASS: threat=191 path triggers latch
 
 ================ RESULT ================
   PASSED: 8   FAILED: 0
 =======================================
-  VERDICT: SAFETY-CRITICAL BEHAVIOR VERIFIED
-tb_lucifer_latch.v:89: $finish called at 1366625000 (1ps)
+  VERDICT: RTL SIMULATION CHECKS PASSED
+tb_lucifer_latch.v:94: $finish called at 1367625000 (1ps)

@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   chronicle:
     runs-on: ubuntu-latest
@@ -12,15 +15,35 @@ jobs:
       - name: Run Chronicle verification suite
         run: cd chronicle && python3 test_chronicle.py
 
-  rtl-simulation:
-    runs-on: ubuntu-24.04
+  lucifer-latch:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Install Icarus Verilog
         run: |
           sudo apt-get update
           sudo apt-get install -y iverilog
-      - name: Run Lucifer Latch simulation assertions
-        run: make test-hw
-      - name: Prove simulator failure causes CI failure
+          iverilog -V 2>&1 | head -1
+      - name: Run Lucifer Latch RTL simulation
+        shell: bash
+        run: |
+          set -euo pipefail
+          make test-hw 2>&1 | tee sim_ci.log
+      # The testbench exits non-zero on a failed check or a watchdog timeout. The log is
+      # read as well, so a run that skips checks cannot pass either.
+      - name: Assert 8/8 checks passed
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Eq 'PASSED: 8[[:space:]]+FAILED: 0' sim_ci.log
+          ! grep -q 'WATCHDOG TIMEOUT' sim_ci.log
+          ! grep -q '  FAIL: ' sim_ci.log
+          echo "Lucifer Latch: 8/8 passed, no watchdog timeout"
+      - name: Check that the testbench rejects a design with the wrong threat threshold
         run: python3 hardware/lucifer_latch/test_negative_control.py
+      - name: Upload simulation log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lucifer-latch-sim-${{ github.sha }}
+          path: sim_ci.log

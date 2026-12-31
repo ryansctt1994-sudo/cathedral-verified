@@ -14,6 +14,7 @@ module tb_lucifer_latch;
 
     integer pass = 0, fail = 0;
     integer fire_cycle = -1, arm_cycle = -1, cyc = 0;
+    reg reset_ok;
 
     lucifer_latch dut(.clk(clk), .rst_n(rst_n), .trigger_in(trigger_in),
         .threat_level(threat_level), .latch_state(latch_state),
@@ -72,8 +73,10 @@ module tb_lucifer_latch;
         // Clear previous test's maximum-threat stimulus before releasing reset:
         // otherwise T6 may pass due to an unintended pre-trigger.
         rst_n=0; trigger_in=0; threat_level=0; repeat(4) @(posedge clk);
-        check(latch_state===0 && veto_signal===0, "rst_n clears latch & veto");
-        rst_n=1; @(posedge clk);
+        reset_ok = latch_state===0 && veto_signal===0;
+        // It must also stay clear: a reset that only hides the outputs would fire again here.
+        rst_n=1; repeat(100) @(posedge clk);
+        check(reset_ok && latch_state===0 && veto_signal===0, "cleared by rst_n and stays clear");
 
         // ---- T6: threat>=threshold path also fires ----
         $display("[T6] threat_level>=191 path arms countdown");
