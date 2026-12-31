@@ -299,6 +299,14 @@ check(d.verify()[0] and not verify_extends_anchor(d, anc)[0], "rewritten prefix 
 c.entries = c.entries[:2]
 check(not verify_extends_anchor(c, anc)[0], "truncated ledger refused")
 
+print("[T26] True and 1.0 equal 1 in Python, but are no index and no entry count")
+for fake in (True, 1.0):
+    c = fresh(2); e = c.entries[1]; e.index = fake
+    e.hash = compute_hash(e.index, e.timestamp, e.payload, e.prev_hash)
+    ok, msg = c.verify(); check(not ok and "index mismatch" in msg, f"stored index {fake!r} refused ({msg})")
+    c = fresh(1); anc = make_anchor(c); anc["count"] = fake
+    ok, msg = verify_against_anchor(c, anc); check(not ok and "not an integer" in msg, f"anchor count {fake!r} refused ({msg})")
+
 print(f"\n================ RESULT ================")
 print(f"  PASSED: {P}   FAILED: {F}")
 print(f"=======================================")

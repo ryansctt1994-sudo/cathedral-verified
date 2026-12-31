@@ -3,7 +3,7 @@
 **Module:** `chronicle.py`  
 **Date:** 2026-06-22  
 **Tool:** Python 3 + stdlib `hashlib`  
-**Status:** ✅ 48/48 checks pass (chronicle-v2 format)
+**Status:** ✅ 52/52 checks pass (chronicle-v2 format)
 
 Reproduce:
 
@@ -53,8 +53,9 @@ If tampering is detected, the verifier fails.
 | T23 | Duplicate JSON key; wrong-shaped line | refused with `ValueError` ✓ |
 | T24 | New ledger file | directory entry synced ✓ |
 | T25 | Older anchor, grown ledger (`verify_extends_anchor`) | prefix accepted; rewrite and truncation refused ✓ |
+| T26 | `True` or `1.0` as a stored index or anchored count | refused ✓ |
 
-Total checks: **48 passed, 0 failed**
+Total checks: **52 passed, 0 failed**
 
 ## chronicle-v2 format changes
 
@@ -98,8 +99,8 @@ This repo implements the local detection primitive and anchor check. It does not
 ## Files
 
 - `chronicle.py` — SHA-256 chain, canonical serialization, `verify()`, `head()`, `merkle_root()`, `inclusion_proof()`, `verify_inclusion()`, anchor verification
-- `test_chronicle.py` — 48-check suite (T18: reload after a crash mid-append)
-- `test_results.log` — captured run output showing 48/48 pass
+- `test_chronicle.py` — 52-check suite (T18: reload after a crash mid-append)
+- `test_results.log` — captured run output showing 52/52 pass
 
 ---
 
