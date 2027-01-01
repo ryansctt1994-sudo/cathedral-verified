@@ -17,7 +17,7 @@ impl Issuer {
 
     /// Authorize exactly `key = value`, valid only against `prior_root` under `ctx`, until `not_after` (unix seconds).
     pub fn issue_set(&self, prior_root: H32, key: &str, value: &[u8], not_after: u64, ctx: &AuthorityContext) -> SignedGrant {
-        let grant = Grant { version: 2, grant_id: new_id16(), issuer: self.public(), key: key.to_string(),
+        let grant = Grant { version: GRANT_VERSION, grant_id: new_id16(), issuer: self.public(), key: key.to_string(),
                             value_hash: value_hash(value), prior_root, not_after,
                             policy_digest: ctx.policy_digest, authority_epoch: ctx.authority_epoch };
         let sig = sign(&self.secret, &SignedGrant::signing_message(&grant));

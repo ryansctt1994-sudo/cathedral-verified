@@ -117,6 +117,8 @@ impl Proposal {
 }
 
 // ---------------------------------------------------------------- grant
+/// The only grant version the core commits and the verifiers accept.
+pub const GRANT_VERSION: u64 = 2;
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Grant {
     pub version: u64,

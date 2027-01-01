@@ -117,7 +117,7 @@ pub fn verify(pkg: &ReproPackage, keys: &Keys, anchor_pub: Option<&H32>) -> Resu
                 let prior = state_root(&state);
                 if e.prior_root != prior { return Err(format!("seq {n}: prior root does not match replayed state")); }
                 let g = &e.grant;
-                if g.grant.version != 2 { return Err(format!("seq {n}: grant version {} unsupported", g.grant.version)); }
+                if g.grant.version != GRANT_VERSION { return Err(format!("seq {n}: grant version {} unsupported", g.grant.version)); }
                 if g.grant.issuer != keys.issuer || !g.signature_valid() { return Err(format!("seq {n}: grant not validly signed by issuer")); }
                 if g.grant.prior_root != prior { return Err(format!("seq {n}: grant not bound to replayed prior root")); }
                 if g.grant.key != e.proposal.key || g.grant.value_hash != value_hash(&e.proposal.value) { return Err(format!("seq {n}: grant scope does not match proposal")); }

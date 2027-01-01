@@ -31,6 +31,7 @@ pub enum Refusal {
     NoGrant,
     UnknownIssuer,
     BadSignature,
+    UnsupportedGrantVersion(u64),
     Expired,
     ScopeMismatch,
     Revoked,
@@ -86,7 +87,7 @@ pub struct Custody { pub local_seq: u64, pub anchored_seq: u64, pub witnessed_se
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Authority { pub epoch: u64, pub policy: Policy, pub policy_digest: H32, pub veto_seq: u64, pub veto_active: bool }
 
-pub struct Core { conn: Connection, cfg: Config, runtime_pub: H32, anchor: Box<dyn Anchor>, witness: Option<Box<dyn Witness>>, witnessed: Cell<u64> }
+pub struct Core { conn: Connection, cfg: Config, runtime_pub: H32, anchor: Box<dyn Anchor>, witness: Option<Box<dyn Witness>>, witnessed: Cell<(u64, H32)> }
 
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS state     (key TEXT PRIMARY KEY, value BLOB NOT NULL);
@@ -172,7 +173,7 @@ impl Core {
         let stored: Vec<u8> = conn.query_row("SELECT genesis FROM authority WHERE id = 1", [], |r| r.get(0)).map_err(st)?;
         if stored != gh { return Err(Refusal::GenesisInvalid("store was created under a different genesis policy".into())); }
         let runtime_pub = public_key(&cfg.runtime_secret);
-        let core = Core { conn, cfg, runtime_pub, anchor, witness, witnessed: Cell::new(0) };
+        let core = Core { conn, cfg, runtime_pub, anchor, witness, witnessed: Cell::new((0, genesis())) };
         core.check_anchor()?;
         core.check_witness()?;
         core.check_consistency()?;
@@ -249,20 +250,20 @@ impl Core {
         if self.exec_at(cp.seq)? != Some(cp.head) {
             return Err(Refusal::RollbackDetected(format!("local history differs from the witnessed head at seq {}", cp.seq)));
         }
-        self.witnessed.set(cp.seq);
+        self.witnessed.set((cp.seq, cp.head));
         Ok(())
     }
 
     /// Offer the unwitnessed suffix to the witness. Returns the witnessed seq, or None if the witness did not answer.
     fn sync_witness(&self) -> Option<u64> {
         let w = self.witness.as_ref()?;
-        let from = self.witnessed.get();
+        let (from, _) = self.witnessed.get();
         let mut q = self.conn.prepare("SELECT seq, prev, exec FROM journal WHERE seq > ?1 ORDER BY seq").ok()?;
         let links: Vec<LinkRecord> = q.query_map([from as i64], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Vec<u8>>(1)?, r.get::<_, Vec<u8>>(2)?))).ok()?
             .filter_map(|r| r.ok()).filter_map(|(s, p, e)| Some(LinkRecord { seq: s as u64, prev: p.try_into().ok()?, head: e.try_into().ok()? })).collect();
         if links.is_empty() { return Some(from); }
         match w.witness(&links) {
-            Ok(cp) if cp.valid_for(&self.cfg.witness_pub?) => { self.witnessed.set(cp.seq); Some(cp.seq) }
+            Ok(cp) if cp.valid_for(&self.cfg.witness_pub?) => { self.witnessed.set((cp.seq, cp.head)); Some(cp.seq) }
             Ok(_) | Err(WitnessRefusal::Unavailable(_)) => None,
             Err(_) => None, // fork / gap / broken link: the witness refused; the entry stays LOCALLY_COMMITTED
         }
@@ -271,7 +272,7 @@ impl Core {
     pub fn custody(&self) -> Result<Custody, Refusal> {
         let (local_seq, _) = self.head()?;
         let anchored_seq = self.anchor.latest().ok().flatten().map(|c| c.seq).unwrap_or(0);
-        Ok(Custody { local_seq, anchored_seq, witnessed_seq: self.witness.as_ref().map(|_| self.witnessed.get()) })
+        Ok(Custody { local_seq, anchored_seq, witnessed_seq: self.witness.as_ref().map(|_| self.witnessed.get().0) })
     }
 
     /// F-A-02: replay the ledger and require state, consumption, revocation and authority tables to match it.
@@ -345,6 +346,24 @@ impl Core {
         Ok(match last { Some((s, e)) => (s as u64 + 1, arr32(e)?), None => (1, genesis()) })
     }
 
+    /// Run inside the commit transaction: the ledger about to be extended must still contain the head the anchor signed and the
+    /// head this core last saw witnessed. Otherwise the database was rolled back while the core was open.
+    /// The anchor is advanced only after a commit, so under the write lock it can never be honestly ahead. An unreachable anchor
+    /// does not refuse here: the receipt then says `anchored: false`.
+    fn check_not_rolled_back(tx: &rusqlite::Transaction<'_>, anchor: &dyn Anchor, anchor_pub: &H32, witnessed: (u64, H32)) -> Result<(), Refusal> {
+        let holds = |seq: u64, head: &H32| -> Result<bool, Refusal> {
+            if seq == 0 { return Ok(*head == genesis()); }
+            let e: Option<Vec<u8>> = tx.query_row("SELECT exec FROM journal WHERE seq = ?1", [seq as i64], |r| r.get(0)).optional().map_err(st)?;
+            Ok(e.as_deref() == Some(&head[..]))
+        };
+        if let Ok(Some(cp)) = anchor.latest() {
+            if !cp.valid_for(anchor_pub) { return Err(Refusal::AnchorMissing("anchor checkpoint signature invalid".into())); }
+            if !holds(cp.seq, &cp.head)? { return Err(Refusal::RollbackDetected(format!("the ledger no longer holds the anchored head at seq {}", cp.seq))); }
+        }
+        if !holds(witnessed.0, &witnessed.1)? { return Err(Refusal::RollbackDetected(format!("the ledger no longer holds the witnessed head at seq {}", witnessed.0))); }
+        Ok(())
+    }
+
     /// Apply a signed control (policy installation, veto, revocation). It takes the same write lock as `submit`,
     /// so it is ordered strictly before or strictly after every commit (C-GATE-001).
     pub fn control(&mut self, c: &SignedControl, now: u64) -> Result<ControlEntry, Refusal> {
@@ -358,6 +377,7 @@ impl Core {
         let runtime_pub = self.runtime_pub;
         let secret = self.cfg.runtime_secret;
         let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate).map_err(st)?;
+        Self::check_not_rolled_back(&tx, self.anchor.as_ref(), &self.cfg.anchor_pub, self.witnessed.get())?;
         let a = read_authority(&tx)?;
         let (seq, prev) = Self::next_seq(&tx)?;
         match &c.body {
@@ -397,6 +417,8 @@ impl Core {
         let g = grant.ok_or(Refusal::NoGrant)?;
         if g.grant.issuer != self.cfg.issuer_pub { return Err(Refusal::UnknownIssuer); }
         if !g.signature_valid() { return Err(Refusal::BadSignature); }
+        // The verifiers accept version 2 only. Committing any other version would leave a store that `open` refuses for good.
+        if g.grant.version != GRANT_VERSION { return Err(Refusal::UnsupportedGrantVersion(g.grant.version)); }
         // A used grant always answers Consumed for its own key and value, even if it has since expired or been revoked, or a veto
         // or new policy is in force: a client that lost its reply can retry and learn that its change is in the ledger.
         // Consumption is never undone, so a `true` read here is final; `false` falls through to every check below.
@@ -419,6 +441,7 @@ impl Core {
         let secret = self.cfg.runtime_secret;
         let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate).map_err(st)?;
         // ---- linearization point: from here until commit no other writer (commit or control) can interleave.
+        Self::check_not_rolled_back(&tx, self.anchor.as_ref(), &self.cfg.anchor_pub, self.witnessed.get())?;
         let a = read_authority(&tx)?;
         #[cfg(not(feature = "defect-gate001"))]
         {

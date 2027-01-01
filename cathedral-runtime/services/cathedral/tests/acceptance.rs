@@ -10,7 +10,7 @@ use std::process::Command;
 
 const BIN: &str = env!("CARGO_BIN_EXE_cathedral");
 
-struct Env { dir: PathBuf, issuer: Issuer, runtime_secret: [u8; 32], anchor_secret: [u8; 32], governor_secret: [u8; 32], veto_secret: [u8; 32],
+struct Env { dir: PathBuf, issuer: Issuer, issuer_secret: [u8; 32], runtime_secret: [u8; 32], anchor_secret: [u8; 32], governor_secret: [u8; 32], veto_secret: [u8; 32],
              genesis: SignedControl }
 /// Genesis policy for the MVP-001 targets: every constitutionally valid key, values up to the constitutional cap.
 fn open_policy() -> Policy { Policy { version: 1, rules: vec![Rule { key_prefix: String::new(), max_value_len: 65_536 }] } }
@@ -20,7 +20,8 @@ impl Env {
         std::fs::create_dir_all(&dir).unwrap();
         let governor_secret = new_secret();
         let genesis = SignedControl::new(&governor_secret, ControlBody::InstallPolicy { epoch: 1, prev_policy_digest: [0; 32], policy: open_policy() });
-        Env { dir, issuer: Issuer::generate(), runtime_secret: new_secret(), anchor_secret: new_secret(), governor_secret, veto_secret: new_secret(), genesis }
+        let issuer_secret = new_secret();
+        Env { dir, issuer: Issuer::from_secret(issuer_secret), issuer_secret, runtime_secret: new_secret(), anchor_secret: new_secret(), governor_secret, veto_secret: new_secret(), genesis }
     }
     fn keys(&self) -> verifier::Keys {
         verifier::Keys { issuer: self.issuer.public(), runtime: public_key(&self.runtime_secret), governor: public_key(&self.governor_secret),
@@ -563,4 +564,30 @@ fn exec_retry<T>(mut f: impl FnMut() -> std::io::Result<T>) -> std::io::Result<T
         match f() { Err(e) if e.raw_os_error() == Some(26) => std::thread::sleep(std::time::Duration::from_millis(20)), r => return r }
     }
     f()
+}
+
+#[test]
+fn a19_a_grant_version_the_verifiers_refuse_is_never_committed() {
+    let env = Env::new(); let mut core = env.core();
+    for version in [0, 1, 3] {
+        let p = proposal(&core, "a", b"1"); let mut g = env.issuer.issue_set(core.state_root().unwrap(), "a", b"1", now() + 300, &ctx(&core)).grant;
+        g.version = version;
+        let sig = sign(&env.issuer_secret, &SignedGrant::signing_message(&g));
+        assert_eq!(core.submit(&p, Some(&SignedGrant { grant: g, sig }), now()).unwrap_err(), Refusal::UnsupportedGrantVersion(version));
+    }
+    drop(core); assert_eq!(env.core().journal_len().unwrap(), 0);
+}
+
+#[test]
+fn a20_database_rollback_under_a_running_core_stops_commits_and_controls() {
+    let env = Env::new(); let mut core = env.core();
+    commit(&env, &mut core, "a", b"1"); let old = std::fs::read(env.db()).unwrap();
+    commit(&env, &mut core, "a", b"2"); let current = std::fs::read(env.db()).unwrap();
+    std::fs::write(env.db(), &old).unwrap();
+    let p = proposal(&core, "a", b"3"); let g = grant_for(&env, &core, "a", b"3");
+    assert!(matches!(core.submit(&p, Some(&g), now()), Err(Refusal::RollbackDetected(_))));
+    let veto = SignedControl::new(&env.veto_secret, ControlBody::Veto { veto_seq: 1, engaged: true });
+    assert!(matches!(core.control(&veto, now()), Err(Refusal::RollbackDetected(_))));
+    std::fs::write(env.db(), &current).unwrap();
+    assert!(commit(&env, &mut core, "a", b"3").anchored, "control: the true store still commits");
 }
