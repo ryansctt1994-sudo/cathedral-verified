@@ -258,6 +258,16 @@ fn journal_kind_column_disagreeing_with_body_is_refused() {
         match env.open() { Err(Refusal::StoreInconsistent(m)) => assert!(m.contains("kind"), "{case}: {m}"), o => panic!("{case}: opened: {:?}", o.map(|_| ())) }
     }
 }
+#[test]
+fn a_bad_last_entry_is_never_given_to_the_anchor() {
+    let env = Env::new(); { let mut c = env.core(); commit(&env, &mut c, "a", b"1"); }
+    let good = std::fs::read(env.dir.join("core.db")).unwrap();
+    sql(&env, "INSERT INTO journal SELECT seq + 1, exec, randomblob(32), kind, body FROM journal");
+    assert!(matches!(env.open(), Err(Refusal::StoreInconsistent(_))));
+    assert_eq!(env.local_anchor().latest().unwrap().unwrap().seq, 1, "the anchor still ends at the last good entry");
+    std::fs::write(env.dir.join("core.db"), &good).unwrap();
+    env.open().expect("the good copy still opens");
+}
 
 // ---------------------------------------------------------------- anchor behaviour (core lib.rs:205 D7 retry, 457 anchored)
 /// Wraps a real anchor. `fail_next` makes the next N advance calls fail with the monotonicity error; if `overtake` is set

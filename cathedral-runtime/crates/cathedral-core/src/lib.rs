@@ -175,9 +175,9 @@ impl Core {
         if stored != gh { return Err(Refusal::GenesisInvalid("store was created under a different genesis policy".into())); }
         let runtime_pub = public_key(&cfg.runtime_secret);
         let core = Core { conn, cfg, runtime_pub, anchor, witness, witnessed: Cell::new((0, genesis())) };
-        core.check_anchor()?;
         core.check_witness()?;
         core.check_consistency()?;
+        core.check_anchor()?; // last: it gives the anchor any entries it is missing, and they must have been verified first
         let _ = core.sync_witness();
         Ok(core)
     }
