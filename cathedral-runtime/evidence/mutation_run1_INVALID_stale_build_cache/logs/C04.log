@@ -1,0 +1,117 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 18 tests
+test a02_unsigned_proposal_rejected ... ok
+test a01_valid_signed_set_commits ... ok
+test a03_forged_signatures_rejected ... ok
+test a06_consumed_grant_rejected ... ok
+test a05_revoked_authorization_rejected ... ok
+test a04_expired_authorization_rejected ... FAILED
+test a10_no_bypass_path_exists ... ok
+test a07_wrong_prior_state_root_rejected ... ok
+test a08_incorrect_claimed_post_root_rejected ... ok
+test a09_direct_protected_resource_access_denied_by_kernel ... ok
+test a11_every_refusal_leaves_protected_state_unchanged ... ok
+test a13_crash_after_commit_preserves_consistent_evidence ... ok
+test a12_crash_before_commit_leaves_no_partial_transition ... ok
+{"refused":"PriorRootMismatch"}
+{"committed":{"anchored":true,"exec_commitment":"87dfe3cb58e5510a6c9252105789103dec2fe13663f4d7829d7fd4be59c916ea","grant":{"grant":{"grant_id":"00c8180192036b21397aa3e025779663","issuer":"011df684d35a166cc02fe043e559d2c237b283ac2218be4203425b1e387f9af6","key":"k","not_after":1795860642,"prior_root":"a9d3d109f38d7b68fc441bcedee964650c01fea34ec240c14acb583fd96d2401","value_hash":"e17a25c57248e6a0befdae06adcb65c7e5906ec90514199e9c719513eb8341c6","version":1},"sig":"1749cc7e10dad2632a9168e85736bdfb2fa325484102eeecc9b188469740fa00f55f40ef173f7286ab679a5513facab2f9d80f67d903b2d0d0381a72cc166303"},"obs_sig":"5641caa3d88456067a82280182fb4d6854b7e11a7465f0928bd11715d61bf4e62b4392bb8330a6c51ce1a07431ce31e8979ed58e1b3d8491a3e3473f6754dd0c","observed_at":1795860342,"post_root":"2b87bc4801b08e5a4aeb1f187add5258faed4de9b1a895f645f5222b18ba44ab","prev":"320927be9139c1674c3e437983f91d111ffa9b28a675d96252dc8faf10d283dc","prior_root":"a9d3d109f38d7b68fc441bcedee964650c01fea34ec240c14acb583fd96d2401","proposal":{"claimed_post_root":"2b87bc4801b08e5a4aeb1f187add5258faed4de9b1a895f645f5222b18ba44ab","key":"k","value":"7033"},"runtime_pub":"bda23126ebbd252613a10e41cf4a01bd3c781af9db4174db3b51590ef381c8ed","seq":3}}
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+test a17_rollback_detected_or_blocked_without_anchor ... ok
+test a16_restart_preserves_consumption_and_revocation ... ok
+test a14_concurrent_requests_serialize ... ok
+test a18_independent_reproduction_package_verifies_and_rejects_tampering ... ok
+test a15_receipt_and_journal_tampering_detected ... ok
+
+failures:
+
+---- a04_expired_authorization_rejected stdout ----
+
+thread 'a04_expired_authorization_rejected' (10852) panicked at services/cathedral/tests/acceptance.rs:114:5:
+boundary control: valid at exactly not_after
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: acceptance::a04_expired_authorization_rejected
+             at ./tests/acceptance.rs:114:5
+   3: acceptance::a04_expired_authorization_rejected::{closure#0}
+             at ./tests/acceptance.rs:106:40
+   4: <acceptance::a04_expired_authorization_rejected::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   5: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    a04_expired_authorization_rejected
+
+test result: FAILED. 17 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::domain_separation_distinguishes_contexts ... ok
+test tests::state_root_binds_keys_values_and_length_prefixes ... ok
+test tests::sign_verify_roundtrip_and_reject ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test crates/cathedral-core/src/lib.rs - (line 10) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling cathedral-core v0.1.0-candidate (/tmp/crmut-xsueo5z6/ws/crates/cathedral-core)
+   Compiling cathedral v0.1.0-candidate (/tmp/crmut-xsueo5z6/ws/services/cathedral)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.95s
+     Running unittests src/main.rs (/tmp/cr-mut-target/debug/deps/cathedral-7a0538735fa9e301)
+     Running tests/acceptance.rs (/tmp/cr-mut-target/debug/deps/acceptance-1f2a1d611d0baaed)
+error: test failed, to rerun pass `-p cathedral --test acceptance`
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_anchor-5cd24da222375084)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_core-dada9ba309c3cd23)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_issuer-5b3d426606dcae11)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_types-948ac545b70f8ad2)
+   Doc-tests cathedral_anchor
+   Doc-tests cathedral_core
+   Doc-tests cathedral_issuer
+   Doc-tests cathedral_types
+error: 1 target failed:
+    `-p cathedral --test acceptance`

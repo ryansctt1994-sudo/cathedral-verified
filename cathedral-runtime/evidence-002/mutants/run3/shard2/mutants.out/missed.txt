@@ -1,0 +1,11 @@
+crates/cathedral-core/src/verifier.rs:92:50: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:99:75: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:99:44: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:121:50: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:123:50: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:124:34: replace > with == in verify
+crates/cathedral-core/src/verifier.rs:124:34: replace > with >= in verify
+crates/cathedral-core/src/verifier.rs:127:53: replace || with && in verify
+crates/cathedral-core/src/verifier.rs:128:74: replace || with && in verify
+crates/cathedral-policy/src/lib.rs:74:16: replace > with >= in constitutional_check
+crates/cathedral-policy/src/lib.rs:77:18: replace > with >= in constitutional_check

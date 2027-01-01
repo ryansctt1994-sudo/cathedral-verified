@@ -1,0 +1,24 @@
+
+running 1 test
+test p04_an_entry_lost_between_commit_and_anchor_is_not_spendable_twice ... FAILED
+
+failures:
+
+---- p04_an_entry_lost_between_commit_and_anchor_is_not_spendable_twice stdout ----
+
+thread 'p04_an_entry_lost_between_commit_and_anchor_is_not_spendable_twice' (5510) panicked at services/cathedral/tests/p0_operational.rs:128:5:
+assertion `left != right` failed: the same grant must not commit a second time: {"committed":{"anchored":true,"authority_epoch":1,"exec_commitment":"713c56168a3cb79df6b958b17e88559f0e54e0dde5fac6635c1fb37334f28a9c","grant":{"grant":{"authority_epoch":1,"grant_id":"93725b8fa31458359520df7f34a017e4","issuer":"5ca11c5165f3206a5b5b4ff7be5c1a8aa2b8fe5646ba68255f1763e9ab727bcf","key":"b","not_after":1798834269,"policy_digest":"2d3cce95ab6653f105693396965546798c8c3d2f93688b8acd8ddb0ddbfe5c58","prior_root":"cf083dc169333b4a959b09bdfc595989c967e49c13adf9908735cf879c107d5c","value_hash":"ca8657d062bb2a8d8edc0f9268275274b51bf4262bfba335e3f968c69ea92fc1","version":2},"sig":"5282b3ba42c9506f1a052c75a61d4418a5318dfaf58fcc03c63f0a498808966e40bf1467230490461153b69d0679fda8801e05e4f59bc865d28cb94c9ad87001"},"obs_sig":"d432e4287b4476a2477102db62c46d6dab0fbe33981bfbb3eeb7a132b8d5f0a3d601e8ef4b7d4a81d26239e9861668f99f1fbe017d722d30bb2012a711e11209","observed_at":1798833969,"policy_digest":"2d3cce95ab6653f105693396965546798c8c3d2f93688b8acd8ddb0ddbfe5c58","post_root":"5df171f4ac0eaff6088e298064f27a19cb2e0a983a15caf20a4cf41b09b9a67e","prev":"9377717a38019763d78513692fe14d338f36e3924d7e9d9946fa9f5a03fa7bbd","prior_root":"cf083dc169333b4a959b09bdfc595989c967e49c13adf9908735cf879c107d5c","proposal":{"claimed_post_root":"5df171f4ac0eaff6088e298064f27a19cb2e0a983a15caf20a4cf41b09b9a67e","key":"b","value":"31"},"runtime_pub":"730f9e27697f177c809199ead0374b03a8e66a943c63d053cbd139cc29d369eb","seq":2,"veto_seq":0,"witnessed":false}}
+
+  left: 0
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    p04_an_entry_lost_between_commit_and_anchor_is_not_spendable_twice
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.28s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/p0_operational.rs (/home/claude/mut-target/debug/deps/p0_operational-9c784917bfa309a6)
+error: test failed, to rerun pass `-p cathedral --test p0_operational`

@@ -1,0 +1,10 @@
+cathedral-policy proofs::defective_rules_first_respects_the_constitution rc=1 VERIFICATION:- FAILED 185s
+cathedral-policy proofs::defective_unprefixed_encoding_is_injective rc=1 VERIFICATION:- FAILED 466s
+cathedral-policy proofs::empty_policy_denies_everything rc=0 VERIFICATION:- SUCCESSFUL 28s
+cathedral-policy proofs::no_policy_overrides_the_constitution rc=0 VERIFICATION:- SUCCESSFUL 249s
+cathedral-policy proofs::allow_implies_constitution_and_a_matching_rule rc=0 VERIFICATION:- SUCCESSFUL 405s
+cathedral-policy proofs::canonical_encoding_is_injective rc=1 VERIFICATION:- FAILED 283s
+cathedral-witness proofs::defective_witness_without_fork_check_refuses_rewrites rc=1 VERIFICATION:- FAILED 38s
+cathedral-witness proofs::recorded_positions_cannot_be_rewritten rc=0 VERIFICATION:- SUCCESSFUL 3s
+cathedral-witness proofs::accepted_submissions_are_append_only_extensions rc=1 VERIFICATION:- FAILED 70s
+DONE

@@ -1,0 +1,24 @@
+
+running 1 test
+test p02_a_grant_that_expires_while_its_commit_waits_for_the_lock_is_refused ... FAILED
+
+failures:
+
+---- p02_a_grant_that_expires_while_its_commit_waits_for_the_lock_is_refused stdout ----
+
+thread 'p02_a_grant_that_expires_while_its_commit_waits_for_the_lock_is_refused' (5907) panicked at services/cathedral/tests/p0_operational.rs:177:5:
+assertion `left == right` failed: a grant that expired before its commit's linearization point must not commit: {"committed":{"anchored":true,"authority_epoch":1,"exec_commitment":"8af72cd2c809a99c221363c0c4e6cba9f39b0b41fd71ffd30c6defc798648689","grant":{"grant":{"authority_epoch":1,"grant_id":"b79950e7ed178c674f55380669ac9659","issuer":"c4aeaa9ecd4b75315f8101f736956ffd6dee9adf3175af29b84d6752566dc7eb","key":"b","not_after":1798834007,"policy_digest":"2d3cce95ab6653f105693396965546798c8c3d2f93688b8acd8ddb0ddbfe5c58","prior_root":"cf083dc169333b4a959b09bdfc595989c967e49c13adf9908735cf879c107d5c","value_hash":"ca8657d062bb2a8d8edc0f9268275274b51bf4262bfba335e3f968c69ea92fc1","version":2},"sig":"3b8b453693e7d28dcc25925bbb724c1b3caa426615ba51ee201e226a545196ab0f17ea6c79598ae7b3cc1634e5c13ddbf85681d71945db2403f6433fafea1000"},"obs_sig":"cdd0f712dbf983f32c471d4ea756878b12ca933fe39eb881064107af6d0263617cacbb922c9c12d57756b974fc42eb7225474177ccec1847eff2a4594de61206","observed_at":1798834006,"policy_digest":"2d3cce95ab6653f105693396965546798c8c3d2f93688b8acd8ddb0ddbfe5c58","post_root":"5df171f4ac0eaff6088e298064f27a19cb2e0a983a15caf20a4cf41b09b9a67e","prev":"2d7c1ef382e5b1459f426ff93bb57ce32222ed741e8f21aa6101bdb06c277d25","prior_root":"cf083dc169333b4a959b09bdfc595989c967e49c13adf9908735cf879c107d5c","proposal":{"claimed_post_root":"5df171f4ac0eaff6088e298064f27a19cb2e0a983a15caf20a4cf41b09b9a67e","key":"b","value":"31"},"runtime_pub":"4f2712ecbbf26d9fc3b380357344693b1a14254ae8e9dc2c599d35521f4ad744","seq":2,"veto_seq":0,"witnessed":false}}
+
+  left: 0
+ right: 3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    p02_a_grant_that_expires_while_its_commit_waits_for_the_lock_is_refused
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 4.09s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/p0_operational.rs (/home/claude/mut-target/debug/deps/p0_operational-9c784917bfa309a6)
+error: test failed, to rerun pass `-p cathedral --test p0_operational`

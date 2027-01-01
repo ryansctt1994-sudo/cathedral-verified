@@ -1,0 +1,4 @@
+cathedral-witness proofs::v3_defective_generic_kernel_refuses_rewrites rc=1 VERIFICATION:- FAILED 5s maxrss_kb=245340  ** 1 of 475 failed (12 unreachable) Failed Checks: assertion failed: defective(1, &[l]).is_err() 
+cathedral-witness proofs::v3_generic_accepted_submissions_are_append_only_extensions rc=1 INCOMPLETE(CBMC OOM) 84s maxrss_kb=13466864  
+cathedral-policy proofs::v3_canonical_encoding_is_injective_ascii rc=1 INCOMPLETE(CBMC OOM) 151s maxrss_kb=13523052 
+DONE

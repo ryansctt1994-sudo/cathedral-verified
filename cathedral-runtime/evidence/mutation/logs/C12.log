@@ -1,0 +1,250 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 23 tests
+test a02_unsigned_proposal_rejected ... ok
+test a04_expired_authorization_rejected ... ok
+test a04b_service_enforces_expiry_with_its_own_clock ... ok
+test a03_forged_signatures_rejected ... ok
+test a06_consumed_grant_rejected ... ok
+test a01_valid_signed_set_commits ... FAILED
+test a05_revoked_authorization_rejected ... ok
+test a09b_protected_db_file_is_owner_only ... ok
+test a07_wrong_prior_state_root_rejected ... ok
+test a10_no_bypass_path_exists ... ok
+test a08_incorrect_claimed_post_root_rejected ... ok
+test a09_direct_protected_resource_access_denied_by_kernel ... ok
+test a13_crash_after_commit_preserves_consistent_evidence ... FAILED
+test a11_every_refusal_leaves_protected_state_unchanged ... ok
+test a12_crash_before_commit_leaves_no_partial_transition ... ok
+test a15_receipt_and_journal_tampering_detected ... FAILED
+test a15b_replayed_grant_in_forged_journal_rejected_by_both_verifiers ... FAILED
+test a16_restart_preserves_consumption_and_revocation ... ok
+{"refused":"PriorRootMismatch"}
+{"refused":"PriorRootMismatch"}
+{"committed":{"anchored":true,"exec_commitment":"18a970733e603b5a46bf6a1e61169b7a16e6363c6a811d2513a653114f39751c","grant":{"grant":{"grant_id":"cdf8b8488ad251990932698db371f344","issuer":"491705f17dc0b3b3bf5047eecd5b7d6016ac568f7e922574f6a58d2778a1ec3d","key":"k","not_after":1795860974,"prior_root":"681f8b6535673d1995752094a3c77a1a2cda76fd33db7000e3cf5295c5ead728","value_hash":"e17a25c57248e6a0befdae06adcb65c7e5906ec90514199e9c719513eb8341c6","version":1},"sig":"f4370ca1c9c299297f21d86fb5af92de3914c4155bfb6460ebad2345aba612041c2f4b8954c1147396ce40667191b8344d1d3df368d133fd15393c217909530b"},"obs_sig":"60d8dc4c4923863490f8632d5bc17f65525e04c73357117d7ee4d97bb101b215643feaa7520ef4a356f68995307b22fc19c328896149f9582f2fe193a974bb07","observed_at":1795860674,"post_root":"2b87bc4801b08e5a4aeb1f187add5258faed4de9b1a895f645f5222b18ba44ab","prev":"2c0e67c258f839104c92cde898fad20f32563f2b3c9a6c46a54913e51bcc6fce","prior_root":"681f8b6535673d1995752094a3c77a1a2cda76fd33db7000e3cf5295c5ead728","proposal":{"claimed_post_root":"2b87bc4801b08e5a4aeb1f187add5258faed4de9b1a895f645f5222b18ba44ab","key":"k","value":"7033"},"runtime_pub":"60f3873e68e7f8860eaafd756d88adfe47f546e0bcf4029889c846173cab711e","seq":3}}
+{"refused":"PriorRootMismatch"}
+test a17c_unreachable_anchor_blocks_even_at_genesis ... ok
+test a14_concurrent_requests_serialize ... FAILED
+test a17_rollback_detected_or_blocked_without_anchor ... ok
+test a17b_fork_at_anchored_seq_detected ... ok
+test a18_independent_reproduction_package_verifies_and_rejects_tampering ... FAILED
+
+failures:
+
+---- a01_valid_signed_set_commits stdout ----
+
+thread 'a01_valid_signed_set_commits' (23067) panicked at services/cathedral/tests/acceptance.rs:62:126:
+called `Result::unwrap()` on an `Err` value: "seq 1: observation signature invalid"
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1867:5
+   3: <core::result::Result<cathedral_core::verifier::Verified, alloc::string::String>>::unwrap
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1233:23
+   4: acceptance::a01_valid_signed_set_commits
+             at ./tests/acceptance.rs:62:126
+   5: acceptance::a01_valid_signed_set_commits::{closure#0}
+             at ./tests/acceptance.rs:56:34
+   6: <acceptance::a01_valid_signed_set_commits::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- a13_crash_after_commit_preserves_consistent_evidence stdout ----
+
+thread 'a13_crash_after_commit_preserves_consistent_evidence' (23085) panicked at services/cathedral/tests/acceptance.rs:285:96:
+called `Result::unwrap()` on an `Err` value: "seq 1: observation signature invalid"
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1867:5
+   3: <core::result::Result<cathedral_core::verifier::Verified, alloc::string::String>>::unwrap
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1233:23
+   4: acceptance::a13_crash_after_commit_preserves_consistent_evidence
+             at ./tests/acceptance.rs:285:96
+   5: acceptance::a13_crash_after_commit_preserves_consistent_evidence::{closure#0}
+             at ./tests/acceptance.rs:273:58
+   6: <acceptance::a13_crash_after_commit_preserves_consistent_evidence::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- a15_receipt_and_journal_tampering_detected stdout ----
+
+thread 'a15_receipt_and_journal_tampering_detected' (23100) panicked at services/cathedral/tests/acceptance.rs:331:49:
+untampered package verifies: "seq 1: observation signature invalid"
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1867:5
+   3: <core::result::Result<cathedral_core::verifier::Verified, alloc::string::String>>::expect
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1185:23
+   4: acceptance::a15_receipt_and_journal_tampering_detected
+             at ./tests/acceptance.rs:331:49
+   5: acceptance::a15_receipt_and_journal_tampering_detected::{closure#0}
+             at ./tests/acceptance.rs:327:48
+   6: <acceptance::a15_receipt_and_journal_tampering_detected::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- a15b_replayed_grant_in_forged_journal_rejected_by_both_verifiers stdout ----
+
+thread 'a15b_replayed_grant_in_forged_journal_rejected_by_both_verifiers' (23101) panicked at services/cathedral/tests/acceptance.rs:490:5:
+Rust verifier must reject grant reuse: seq 1: observation signature invalid
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: acceptance::a15b_replayed_grant_in_forged_journal_rejected_by_both_verifiers
+             at ./tests/acceptance.rs:490:5
+   3: acceptance::a15b_replayed_grant_in_forged_journal_rejected_by_both_verifiers::{closure#0}
+             at ./tests/acceptance.rs:476:70
+   4: <acceptance::a15b_replayed_grant_in_forged_journal_rejected_by_both_verifiers::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   5: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- a14_concurrent_requests_serialize stdout ----
+
+thread 'a14_concurrent_requests_serialize' (23091) panicked at services/cathedral/tests/acceptance.rs:321:104:
+called `Result::unwrap()` on an `Err` value: "seq 1: observation signature invalid"
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1867:5
+   3: <core::result::Result<cathedral_core::verifier::Verified, alloc::string::String>>::unwrap
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/result.rs:1233:23
+   4: acceptance::a14_concurrent_requests_serialize
+             at ./tests/acceptance.rs:321:104
+   5: acceptance::a14_concurrent_requests_serialize::{closure#0}
+             at ./tests/acceptance.rs:291:39
+   6: <acceptance::a14_concurrent_requests_serialize::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- a18_independent_reproduction_package_verifies_and_rejects_tampering stdout ----
+
+thread 'a18_independent_reproduction_package_verifies_and_rejects_tampering' (23118) panicked at services/cathedral/tests/acceptance.rs:415:5:
+assertion `left == right` failed: independent verifier must accept: FAILED: seq 1: observation signature invalid
+
+  left: Some(1)
+ right: Some(0)
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: core::panicking::assert_failed_inner
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:434:23
+   3: core::panicking::assert_failed::<core::option::Option<i32>, core::option::Option<i32>>
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:394:5
+   4: acceptance::a18_independent_reproduction_package_verifies_and_rejects_tampering
+             at ./tests/acceptance.rs:415:5
+   5: acceptance::a18_independent_reproduction_package_verifies_and_rejects_tampering::{closure#0}
+             at ./tests/acceptance.rs:403:73
+   6: <acceptance::a18_independent_reproduction_package_verifies_and_rejects_tampering::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    a01_valid_signed_set_commits
+    a13_crash_after_commit_preserves_consistent_evidence
+    a14_concurrent_requests_serialize
+    a15_receipt_and_journal_tampering_detected
+    a15b_replayed_grant_in_forged_journal_rejected_by_both_verifiers
+    a18_independent_reproduction_package_verifies_and_rejects_tampering
+
+test result: FAILED. 17 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+
+running 2 tests
+test tests::monotonic_refuses_lower_unseen_seq ... ok
+test tests::checkpoints_verify_only_under_the_anchor_key ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::state_root_binds_keys_values_and_length_prefixes ... ok
+test tests::domain_separation_distinguishes_contexts ... ok
+test tests::sign_verify_roundtrip_and_reject ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test crates/cathedral-core/src/lib.rs - (line 10) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling cathedral-types v0.1.0-candidate (/tmp/crmut-51bjayym/ws/crates/cathedral-types)
+   Compiling cathedral-anchor v0.1.0-candidate (/tmp/crmut-51bjayym/ws/crates/cathedral-anchor)
+   Compiling cathedral-issuer v0.1.0-candidate (/tmp/crmut-51bjayym/ws/crates/cathedral-issuer)
+   Compiling cathedral-core v0.1.0-candidate (/tmp/crmut-51bjayym/ws/crates/cathedral-core)
+   Compiling cathedral v0.1.0-candidate (/tmp/crmut-51bjayym/ws/services/cathedral)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.41s
+     Running unittests src/main.rs (/tmp/cr-mut-target/debug/deps/cathedral-7a0538735fa9e301)
+     Running tests/acceptance.rs (/tmp/cr-mut-target/debug/deps/acceptance-1f2a1d611d0baaed)
+error: test failed, to rerun pass `-p cathedral --test acceptance`
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_anchor-5cd24da222375084)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_core-dada9ba309c3cd23)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_issuer-5b3d426606dcae11)
+     Running unittests src/lib.rs (/tmp/cr-mut-target/debug/deps/cathedral_types-948ac545b70f8ad2)
+   Doc-tests cathedral_anchor
+   Doc-tests cathedral_core
+   Doc-tests cathedral_issuer
+   Doc-tests cathedral_types
+error: 1 target failed:
+    `-p cathedral --test acceptance`

@@ -1,0 +1,30 @@
+
+running 1 test
+test t03_an_intent_that_does_not_extend_the_ledger_is_refused ... FAILED
+
+failures:
+
+---- t03_an_intent_that_does_not_extend_the_ledger_is_refused stdout ----
+
+thread 't03_an_intent_that_does_not_extend_the_ledger_is_refused' (5667) panicked at crates/cathedral-core/tests/p0_two_phase.rs:89:5:
+assertion failed: matches!(env.open(), Err(Refusal::RollbackDetected(_)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    t03_an_intent_that_does_not_extend_the_ledger_is_refused
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.10s
+
+warning: unused variable: `local_head`
+   --> crates/cathedral-core/src/lib.rs:657:21
+    |
+657 |     let (local_seq, local_head) = match last { Some((s, e)) => (s as u64, arr32(e)?), None => (0, genesis()) };
+    |                     ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_local_head`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cathedral-core` (lib) generated 1 warning (run `cargo fix --lib -p cathedral-core` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/p0_two_phase.rs (/home/claude/mut-target/debug/deps/p0_two_phase-ed311576fa4c651f)
+error: test failed, to rerun pass `-p cathedral-core --test p0_two_phase`

@@ -1,0 +1,51 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45953 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 118 and seed 8606777296592609882 with 4 workers on 4 cores with 3040MB heap and 64MB offheap memory [pid: 20946] (Linux 6.18.44-fc-v880 amd64, Ubuntu 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /home/user/t81audit/cathedral-runtime/formal/tla/CathedralCustody.tla
+Parsing file /tmp/Naturals.tla
+Parsing file /tmp/Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module CathedralCustody
+Starting... (2026-11-28 10:50:21)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-11-28 10:50:21.
+Error: Invariant HonestHistoryPreserved is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ honest = <<>>
+/\ wit = <<>>
+/\ opened = TRUE
+/\ snaps = {<<<<>>, <<0, "genesis">>>>}
+/\ hist = <<>>
+/\ anchor = <<0, "genesis">>
+
+State 2: <Commit line 27, col 11 to line 33, col 29 of module CathedralCustody>
+/\ honest = <<"h">>
+/\ wit = <<>>
+/\ opened = TRUE
+/\ snaps = {<<<<>>, <<0, "genesis">>>>, <<<<"h">>, <<0, "genesis">>>>}
+/\ hist = <<"h">>
+/\ anchor = <<0, "genesis">>
+
+State 3: <Restore line 36, col 12 to line 38, col 65 of module CathedralCustody>
+/\ honest = <<"h">>
+/\ wit = <<>>
+/\ opened = FALSE
+/\ snaps = {<<<<>>, <<0, "genesis">>>>, <<<<"h">>, <<0, "genesis">>>>}
+/\ hist = <<>>
+/\ anchor = <<0, "genesis">>
+
+State 4: <Open line 46, col 9 to line 52, col 41 of module CathedralCustody>
+/\ honest = <<"h">>
+/\ wit = <<>>
+/\ opened = TRUE
+/\ snaps = {<<<<>>, <<0, "genesis">>>>, <<<<"h">>, <<0, "genesis">>>>}
+/\ hist = <<>>
+/\ anchor = <<0, "genesis">>
+
+236 states generated, 72 distinct states found, 53 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 5 (minimum is 0, the maximum 14 and the 95th percentile is 14).
+Finished in 00s at (2026-11-28 10:50:21)

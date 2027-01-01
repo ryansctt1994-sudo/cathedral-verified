@@ -1,0 +1,36 @@
+[workspace]
+resolver = "2"
+exclude = ["fuzz"]
+members = [
+  "crates/cathedral-policy",
+  "crates/cathedral-types",
+  "crates/cathedral-issuer",
+  "crates/cathedral-anchor",
+  "crates/cathedral-witness",
+  "crates/cathedral-core",
+  "services/cathedral",
+]
+
+[workspace.package]
+version = "0.2.0-candidate"
+edition = "2021"
+license = "UNLICENSED"
+publish = false
+
+[workspace.dependencies]
+blake3 = "1"
+ed25519-dalek = "2"
+getrandom = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hex = "0.4"
+rusqlite = { version = "0.32", features = ["bundled"] }
+libc = "0.2"
+
+# Mutation campaign profile: workspace crates stay unoptimized (fast incremental rebuild per mutant), dependencies
+# (BLAKE3, Ed25519, SQLite) are optimized so the crypto-heavy test suites run in seconds rather than minutes.
+[profile.mutants]
+inherits = "dev"
+
+[profile.mutants.package."*"]
+opt-level = 3

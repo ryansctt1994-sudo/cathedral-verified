@@ -1,0 +1,43 @@
+[package]
+name = "cathedral-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+cathedral-core = { path = "../crates/cathedral-core" }
+cathedral-types = { path = "../crates/cathedral-types" }
+cathedral-issuer = { path = "../crates/cathedral-issuer" }
+cathedral-anchor = { path = "../crates/cathedral-anchor" }
+cathedral-witness = { path = "../crates/cathedral-witness" }
+serde_json = "1"
+hex = "0.4"
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "stateful_ops"
+path = "fuzz_targets/stateful_ops.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "untrusted_inputs"
+path = "fuzz_targets/untrusted_inputs.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "package_tamper"
+path = "fuzz_targets/package_tamper.rs"
+test = false
+doc = false
+bench = false

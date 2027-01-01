@@ -1,0 +1,40 @@
+# P05 performance run
+Sat Nov 28 16:14:07 UTC 2026
+ 16:14:07 up 12 min,  0 user,  load average: 0.69, 0.24, 0.08
+CPU(s):                                  4
+Model name:                              Intel(R) Xeon(R) Processor @ 2.10GHz
+Thread(s) per core:                      1
+               total        used        free      shared  buff/cache   available
+Mem:           16087         517       15276          12         514       15569
+/dev/vda        252G   65G  4.4G  94% /
+# perf base=--version n=2000
+submit[anchor]: n=2000 mean=7.091ms p50=6.557ms p95=10.377ms p99=15.602ms max=91.900ms
+  throughput_sequential=137.3/s (incl. proposer+issuer work) 
+  anchor.advance: n=2000 mean=3.265ms p50=2.989ms p95=5.091ms p99=7.295ms max=88.515ms
+  journal_growth: core.db=4317184B (2159 B/entry) anchor.db=225280B witness.db=0B
+  open/replay@2000: n=5 mean=269.222ms p50=262.706ms p95=294.668ms p99=294.668ms max=294.668ms
+  rust_verify@2000=244.4ms
+  package_bytes=2953411
+submit[anchor+witness]: n=2000 mean=9.495ms p50=9.191ms p95=12.646ms p99=16.462ms max=202.004ms
+  throughput_sequential=103.3/s (incl. proposer+issuer work) 
+  anchor.advance: n=2000 mean=2.999ms p50=2.830ms p95=4.181ms p99=5.751ms max=168.347ms
+  journal_growth: core.db=4317184B (2159 B/entry) anchor.db=225280B witness.db=163840B
+  open/replay@2000: n=5 mean=277.222ms p50=279.322ms p95=291.488ms p99=291.488ms max=291.488ms
+  rust_verify@2000=242.0ms
+  package_bytes=2953711
+open/replay@100: n=3 mean=13.889ms p50=13.901ms p95=13.959ms p99=13.959ms max=13.959ms
+open/replay@1000: n=3 mean=127.797ms p50=127.831ms p95=127.860ms p99=127.860ms max=127.860ms
+open/replay@5000: n=3 mean=685.678ms p50=687.207ms p95=693.081ms p99=693.081ms max=693.081ms
+control[veto]: n=200 mean=5.319ms p50=5.096ms p95=7.388ms p99=9.814ms max=11.358ms
+concurrent[1 threads, 5s]: committed=788 (157.6/s) prior_root_lost=0 (0.0% of attempts)
+  committed-submit latency: n=788 mean=6.201ms p50=5.943ms p95=8.446ms p99=11.482ms max=82.204ms
+concurrent[2 threads, 5s]: committed=1121 (224.2/s) prior_root_lost=1 (0.1% of attempts)
+  committed-submit latency: n=1121 mean=6.857ms p50=6.060ms p95=9.711ms p99=25.064ms max=136.364ms
+concurrent[4 threads, 5s]: committed=1165 (233.0/s) prior_root_lost=4 (0.3% of attempts)
+  committed-submit latency: n=1165 mean=11.619ms p50=6.428ms p95=14.702ms p99=135.780ms max=735.057ms
+concurrent[8 threads, 5s]: committed=1309 (261.8/s) prior_root_lost=15 (1.1% of attempts)
+  committed-submit latency: n=1309 mean=19.670ms p50=6.168ms p95=83.712ms p99=335.410ms max=937.018ms
+binary sha256: 1ab796924e663a42b739b7d602407a68a7cefb8642726e7985b71785492e9907
+source tree: 722f9b88415a977d6780070f403053ac804c3605 (git tree of the uncommitted candidate via a temporary index; the earlier line on this file was computed from the wrong index and is superseded)
+CATHEDRAL_PY=/tmp/crpy/bin/python
+cmd: python3 -I evidence-002/formal/kani/maxrss.py /tmp/cr-perf/release/examples/perf /tmp 2000
