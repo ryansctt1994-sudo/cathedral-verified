@@ -196,7 +196,11 @@ fn w07_interrupted_acknowledgement_is_retried_idempotently() {
     let mut veto = |veto_seq, engaged| core.control(&SignedControl::new(&env.veto, ControlBody::Veto { veto_seq, engaged }), now()).unwrap();
     flag.store(true, std::sync::atomic::Ordering::SeqCst);
     let (v1, v2) = (veto(1, true), veto(2, false));
-    assert_eq!([(v1.anchored, v1.witnessed), (v2.anchored, v2.witnessed)], [(true, false), (true, true)]);
+    // P0.1: a stop order's reply does not wait on the witness, so the veto does not consume the dropped acknowledgement; the release
+    // (not a stop order) does, and the next commit carries both to the witness
+    assert_eq!([(v1.anchored, v1.witnessed), (v2.anchored, v2.witnessed)], [(true, false), (true, false)]);
+    assert!(commit(&env, &mut core, "c", b"3").witnessed);
+    assert_eq!(core.custody().unwrap().witnessed_seq, Some(5));
 }
 
 #[test]

@@ -92,7 +92,7 @@ pub struct Custody { pub local_seq: u64, pub anchored_seq: u64, pub witnessed_se
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Authority { pub epoch: u64, pub policy: Policy, pub policy_digest: H32, pub veto_seq: u64, pub veto_active: bool }
 
-pub struct Core { conn: Connection, cfg: Config, runtime_pub: H32, anchor: Box<dyn Anchor>, witness: Option<Box<dyn Witness>>, witnessed: Cell<(u64, H32)> }
+pub struct Core { conn: Connection, cfg: Config, runtime_pub: H32, anchor: Box<dyn Anchor>, witness: Option<Box<dyn Witness>>, witnessed: Cell<(u64, H32)>, witness_batch: u64 }
 
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS state     (key TEXT PRIMARY KEY, value BLOB NOT NULL);
@@ -104,6 +104,11 @@ CREATE TABLE IF NOT EXISTS outbox    (seq INTEGER PRIMARY KEY, effect TEXT NOT N
 CREATE TABLE IF NOT EXISTS authority (id INTEGER PRIMARY KEY CHECK (id = 1), epoch INTEGER NOT NULL, policy TEXT NOT NULL,
     policy_digest BLOB NOT NULL, veto_seq INTEGER NOT NULL, veto_active INTEGER NOT NULL, genesis BLOB NOT NULL);
 ";
+
+/// Links per witness request (P0.3): about 0.7 MB, far under the witness's 16 MiB request limit.
+const WITNESS_BATCH: u64 = 4096;
+/// Time a commit may spend catching the witness up after its first batch.
+const WITNESS_BUDGET: std::time::Duration = std::time::Duration::from_millis(200);
 
 fn crash_point(name: &str) {
     if std::env::var("CATHEDRAL_CRASH_AT").as_deref() == Ok(name) { std::process::abort(); }
@@ -178,12 +183,14 @@ impl Core {
         let stored: Vec<u8> = conn.query_row("SELECT genesis FROM authority WHERE id = 1", [], |r| r.get(0)).map_err(st)?;
         if stored != gh { return Err(Refusal::GenesisInvalid("store was created under a different genesis policy".into())); }
         let runtime_pub = public_key(&cfg.runtime_secret);
-        let core = Core { conn, cfg, runtime_pub, anchor, witness, witnessed: Cell::new((0, genesis())) };
+        // CATHEDRAL_WITNESS_BATCH: test seam only (smaller batches, so a test needs no 4096-entry ledger); never above WITNESS_BATCH
+        let witness_batch = std::env::var("CATHEDRAL_WITNESS_BATCH").ok().and_then(|v| v.parse().ok()).map_or(WITNESS_BATCH, |b: u64| b.clamp(1, WITNESS_BATCH));
+        let core = Core { conn, cfg, runtime_pub, anchor, witness, witnessed: Cell::new((0, genesis())), witness_batch };
         core.check_witness()?;
         core.recover()?; // before the consistency check, which then covers any entry rolled forward
         core.check_consistency()?;
         core.check_anchor()?; // last: it gives the anchor any entries it is missing, and they must have been verified first
-        let _ = core.sync_witness();
+        let _ = core.sync_witness_for(None); // at open, before any work is taken: catch up fully
         Ok(core)
     }
 
@@ -260,20 +267,34 @@ impl Core {
         Ok(())
     }
 
-    /// Offer the unwitnessed suffix to the witness. Returns the witnessed seq, or None if the witness did not answer.
-    fn sync_witness(&self) -> Option<u64> {
+    /// Offer the unwitnessed suffix to the witness, in batches of at most WITNESS_BATCH links, resuming from the witnessed position
+    /// (P0.3). Before the fix the whole suffix went in one request: past about 97,000 links it exceeded the witness's 16 MiB request
+    /// limit, was refused every time, and the witness could never catch up; and every commit during an outage re-read the whole
+    /// suffix. `budget` bounds the time spent after the first batch (None: until caught up). Returns the witnessed seq, or None if
+    /// the witness did not answer.
+    fn sync_witness_for(&self, budget: Option<std::time::Duration>) -> Option<u64> {
         let w = self.witness.as_ref()?;
-        let (from, _) = self.witnessed.get();
-        let mut q = self.conn.prepare("SELECT seq, prev, exec FROM journal WHERE seq > ?1 ORDER BY seq").ok()?;
-        let links: Vec<LinkRecord> = q.query_map([from as i64], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Vec<u8>>(1)?, r.get::<_, Vec<u8>>(2)?))).ok()?
-            .filter_map(|r| r.ok()).filter_map(|(s, p, e)| Some(LinkRecord { seq: s as u64, prev: p.try_into().ok()?, head: e.try_into().ok()? })).collect();
-        if links.is_empty() { return Some(from); }
-        match w.witness(&links) {
-            Ok(cp) if cp.valid_for(&self.cfg.witness_pub?) => { self.witnessed.set((cp.seq, cp.head)); Some(cp.seq) }
-            Ok(_) | Err(WitnessRefusal::Unavailable(_)) => None,
-            Err(_) => None, // fork / gap / broken link: the witness refused; the entry stays LOCALLY_COMMITTED
+        let started = std::time::Instant::now();
+        loop {
+            let (from, _) = self.witnessed.get();
+            let mut q = self.conn.prepare_cached("SELECT seq, prev, exec FROM journal WHERE seq > ?1 ORDER BY seq LIMIT ?2").ok()?;
+            let links: Vec<LinkRecord> = q.query_map([from as i64, self.witness_batch as i64], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Vec<u8>>(1)?, r.get::<_, Vec<u8>>(2)?))).ok()?
+                .filter_map(|r| r.ok()).filter_map(|(s, p, e)| Some(LinkRecord { seq: s as u64, prev: p.try_into().ok()?, head: e.try_into().ok()? })).collect();
+            drop(q);
+            if links.is_empty() { return Some(from); }
+            match w.witness(&links) {
+                Ok(cp) if cp.valid_for(&self.cfg.witness_pub?) => {
+                    self.witnessed.set((cp.seq, cp.head));
+                    if cp.seq <= from { return Some(cp.seq); } // no progress: do not spin
+                }
+                Ok(_) | Err(WitnessRefusal::Unavailable(_)) => return None,
+                Err(_) => return None, // fork / gap / broken link: the witness refused; the entry stays LOCALLY_COMMITTED
+            }
+            if (links.len() as u64) < self.witness_batch || budget.is_some_and(|b| started.elapsed() >= b) { return Some(self.witnessed.get().0); }
         }
     }
+    /// After a commit: catch the witness up for at most WITNESS_BUDGET, so a long backlog never holds a stop order up for long.
+    fn sync_witness(&self) -> Option<u64> { self.sync_witness_for(Some(WITNESS_BUDGET)) }
 
     pub fn custody(&self) -> Result<Custody, Refusal> {
         let (local_seq, _) = self.head()?;
@@ -474,7 +495,9 @@ impl Core {
         crash_point("control_after_prepare");
         tx.commit().map_err(|e| Refusal::Storage(if prepared { format!("{e}; the entry is prepared at the anchor and will be completed on recovery") } else { e.to_string() }))?;
         entry.anchored = answered && self.offer_to_anchor(seq, &exec);
-        entry.witnessed = self.sync_witness().is_some_and(|w| w >= seq);
+        // A stop order's reply does not wait on the witness (a witness that accepts and never answers costs each call up to its read
+        // timeout); the next operation, or the next open, carries the stop order to the witness. Other controls sync as commits do.
+        entry.witnessed = !stop && self.sync_witness().is_some_and(|w| w >= seq);
         Ok(entry)
     }
 
