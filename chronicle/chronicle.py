@@ -27,6 +27,7 @@ Format notes (chronicle-v2):
 
 File access (POSIX): writers, and the repair of a torn last line, hold an
 exclusive flock on the ledger file. Several processes may append to one ledger.
+Opening a ledger takes a shared lock, so it never shows an entry still being written.
 A writer still running an older chronicle.py takes no lock and must not share it.
 Where fcntl is missing there is no lock, so keep to one process.
 """
@@ -232,6 +233,9 @@ class Chronicle:
 
     def _load(self):
         with open(self.path, "rb") as f:
+            if fcntl:
+                # Wait for a writer: until its fsync succeeds it may still take its entry back.
+                fcntl.flock(f.fileno(), fcntl.LOCK_SH)   # released when f is closed
             torn = self._read(f.fileno())
         if torn:
             # A crash, or a writer that is half-way through. Only the lock can tell.

@@ -356,6 +356,25 @@ for bad in (None, [], {}, *({k: v for k, v in good.items() if k != gone} for gon
     check(not verify_against_anchor(c, bad)[0] and not verify_extends_anchor(c, bad)[0],
           f"refused: {'anchor without ' + str(set(good) - set(bad)) if bad else repr(bad)}")
 
+print("\n[T30] Opening a ledger never shows an entry its writer takes back")
+_p = os.path.join(tempfile.mkdtemp(), "ledger.jsonl"); Chronicle(_p).append({"n": 0})
+_w = Chronicle(_p); _in = threading.Event(); _go = threading.Event(); _seen = []; _rf = os.fsync
+def _stall(fd):                     # the line is written, its fsync is about to fail
+    if threading.current_thread().name == "writer" and not _in.is_set():
+        _in.set(); _go.wait(10); raise OSError(5, "I/O error")
+    return _rf(fd)
+def _write():
+    try: _w.append({"n": 1})
+    except OSError: pass
+os.fsync = _stall
+try:
+    _a = threading.Thread(target=_write, name="writer"); _a.start(); _reached = _in.wait(10)
+    _b = threading.Thread(target=lambda: _seen.append(len(Chronicle(_p).entries))); _b.start()
+    _b.join(0.5); _go.set(); _a.join(); _b.join()
+finally:
+    os.fsync = _rf
+check(_reached and _seen == [1] and len(Chronicle(_p).entries) == 1, "a reader waits for the writer, so it never sees a withdrawn entry")
+
 print(f"\n================ RESULT ================")
 print(f"  PASSED: {P}   FAILED: {F}")
 print(f"=======================================")
