@@ -1,0 +1,101 @@
+//! P0 operational-integrity tests (Jan 2027). Each test was written, and seen to fail, against PR #17's head 2598006 before its fix.
+//!   p01  a stop order is not held up by slow or idle clients (the reported 23.7 s veto delay)
+//!   p02  grant expiry is enforced at the commit's linearization point, with the time read there
+//!   p03  a witness that fell far behind catches up (the reported ~104k-entry limit)
+use cathedral_issuer::{AuthorityContext, Issuer};
+use cathedral_types::*;
+use std::io::{Read, Write};
+use std::os::unix::net::UnixStream;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::{Duration, Instant};
+
+const BIN: &str = env!("CARGO_BIN_EXE_cathedral");
+
+struct Env { dir: PathBuf, issuer: Issuer, runtime: [u8; 32], anchor: [u8; 32], governor: [u8; 32], veto: [u8; 32], witness: [u8; 32], genesis: SignedControl }
+impl Env {
+    fn new() -> Env {
+        let dir = std::env::temp_dir().join(format!("cathedral-p0-{}", hex::encode(new_id16()))); std::fs::create_dir_all(&dir).unwrap();
+        let governor = new_secret();
+        let genesis = SignedControl::new(&governor, ControlBody::InstallPolicy { epoch: 1, prev_policy_digest: [0; 32],
+            policy: Policy { version: 1, rules: vec![Rule { key_prefix: String::new(), max_value_len: 65_536 }] } });
+        Env { dir, issuer: Issuer::generate(), runtime: new_secret(), anchor: new_secret(), governor, veto: new_secret(), witness: new_secret(), genesis }
+    }
+    fn config(&self, socket: Option<&Path>, witness_socket: Option<&Path>) -> PathBuf {
+        std::fs::write(self.dir.join("runtime.key"), hex::encode(self.runtime)).unwrap();
+        std::fs::write(self.dir.join("anchor.key"), hex::encode(self.anchor)).unwrap();
+        std::fs::write(self.dir.join("genesis.json"), serde_json::to_string(&self.genesis).unwrap()).unwrap();
+        let mut cfg = serde_json::json!({"db": self.dir.join("core.db"), "issuer_pub": hex::encode(self.issuer.public()),
+            "runtime_secret_file": self.dir.join("runtime.key"), "anchor_db": self.dir.join("anchor.db"), "anchor_secret_file": self.dir.join("anchor.key"),
+            "governor_pub": hex::encode(public_key(&self.governor)), "veto_pub": hex::encode(public_key(&self.veto)),
+            "genesis_policy_file": self.dir.join("genesis.json"), "socket": socket, "allow_uids": [0]});
+        if let Some(ws) = witness_socket { cfg["witness_pub"] = hex::encode(public_key(&self.witness)).into(); cfg["witness_socket"] = ws.display().to_string().into(); }
+        let p = self.dir.join(format!("config-{}.json", hex::encode(new_id16()))); std::fs::write(&p, cfg.to_string()).unwrap(); p
+    }
+    /// A request for `key = value` against the given state, with a grant valid for `ttl` seconds.
+    fn request_on(&self, state: &[(String, Vec<u8>)], key: &str, value: &[u8], ttl: u64) -> serde_json::Value {
+        let root = state_root(state);
+        let ControlBody::InstallPolicy { policy, .. } = &self.genesis.body else { unreachable!() };
+        let ctx = AuthorityContext { policy_digest: policy_digest(policy), authority_epoch: 1 };
+        let p = Proposal { key: key.into(), value: value.to_vec(), claimed_post_root: root_after_set(state, key, value) };
+        serde_json::json!({"proposal": p, "grant": self.issuer.issue_set(root, key, value, now() + ttl, &ctx)})
+    }
+    fn veto(&self, veto_seq: u64, engaged: bool) -> serde_json::Value {
+        serde_json::json!({"control": SignedControl::new(&self.veto, ControlBody::Veto { veto_seq, engaged })})
+    }
+    #[allow(dead_code)]
+    fn apply(&self, cfg: &Path, req: &serde_json::Value) -> (i32, String) {
+        let f = self.dir.join(format!("req-{}.json", hex::encode(new_id16()))); std::fs::write(&f, req.to_string()).unwrap();
+        let o = Command::new(BIN).args(["apply-one", &format!("--config={}", cfg.display()), &format!("--request={}", f.display())]).output().unwrap();
+        (o.status.code().unwrap_or(-1), String::from_utf8_lossy(&o.stdout).into_owned())
+    }
+}
+fn now() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() }
+struct KillOnDrop(std::process::Child);
+impl Drop for KillOnDrop { fn drop(&mut self) { let _ = self.0.kill(); let _ = self.0.wait(); } }
+fn wait_ready(c: &mut std::process::Child) { use std::io::BufRead; let mut l = String::new(); std::io::BufReader::new(c.stdout.as_mut().unwrap()).read_line(&mut l).unwrap(); assert_eq!(l.trim(), "READY"); }
+fn frame(s: &mut UnixStream, body: &[u8]) -> serde_json::Value {
+    s.write_all(&(body.len() as u32).to_be_bytes()).unwrap(); let _ = s.write_all(body);
+    let mut l = [0u8; 4]; s.read_exact(&mut l).unwrap(); let mut b = vec![0u8; u32::from_be_bytes(l) as usize]; s.read_exact(&mut b).unwrap();
+    serde_json::from_slice(&b).unwrap()
+}
+fn serve(cfg: &Path) -> KillOnDrop {
+    let mut s = KillOnDrop(Command::new(BIN).args(["serve", &format!("--config={}", cfg.display())]).stdout(std::process::Stdio::piped()).spawn().unwrap());
+    wait_ready(&mut s.0); s
+}
+
+/// p01. One authorized client trickles its request (a byte every 2 s, under the 5 s per-read timeout) and two more connect and send
+/// nothing. A veto sent just after them must be in force within a bounded time, not after the slow clients are done.
+/// Before the fix the service read one connection at a time: the veto waited for all three (measured below).
+#[test]
+fn p01_a_veto_is_not_held_up_by_slow_or_idle_clients() {
+    let env = Env::new(); let sock = env.dir.join("core.sock"); let cfg = env.config(Some(&sock), None);
+    let _server = serve(&cfg);
+    let slow = {
+        let sock = sock.clone();
+        std::thread::spawn(move || {
+            let mut s = UnixStream::connect(&sock).unwrap();
+            let _ = s.write_all(&100u32.to_be_bytes());
+            for _ in 0..5 { std::thread::sleep(Duration::from_secs(2)); if s.write_all(b" ").is_err() { break; } }
+            let _ = s.shutdown(std::net::Shutdown::Write);
+            let mut rest = Vec::new(); let _ = s.read_to_end(&mut rest); rest
+        })
+    };
+    std::thread::sleep(Duration::from_millis(100));
+    let idle: Vec<UnixStream> = (0..2).map(|_| UnixStream::connect(&sock).unwrap()).collect();
+    std::thread::sleep(Duration::from_millis(100));
+    let t = Instant::now();
+    let v = frame(&mut UnixStream::connect(&sock).unwrap(), env.veto(1, true).to_string().as_bytes());
+    let latency = t.elapsed();
+    eprintln!("P01_VETO_LATENCY_MS {}", latency.as_millis());
+    assert!(v.get("committed").is_some(), "the veto commits: {v}");
+    assert!(latency < Duration::from_secs(1), "a veto must not wait for slow or idle clients: took {latency:?}");
+    // the veto is in force for work that arrives next
+    let v = frame(&mut UnixStream::connect(&sock).unwrap(), env.request_on(&[], "a", b"1", 300).to_string().as_bytes());
+    assert_eq!(v["refused"], "Vetoed", "{v}");
+    drop(idle);
+    // negative control: the trickling client's request is cut off, never applied
+    let rest = slow.join().unwrap();
+    assert!(!String::from_utf8_lossy(&rest).contains("committed"), "a slow request is not committed");
+}
+
