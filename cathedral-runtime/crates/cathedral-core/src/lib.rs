@@ -501,8 +501,17 @@ impl Core {
         Ok(entry)
     }
 
-    /// The mandatory protected-action path. `now` is unix seconds supplied by the host clock.
+    /// The mandatory protected-action path, at a fixed time `now` (unix seconds). Tests use this; the service uses
+    /// [`Core::submit_with_clock`], so the time is read at the linearization point.
     pub fn submit(&mut self, proposal: &Proposal, grant: Option<&SignedGrant>, now: u64) -> Result<Receipt, Refusal> {
+        self.submit_with_clock(proposal, grant, &|| now)
+    }
+
+    /// The mandatory protected-action path. `clock` gives unix seconds from the host clock. It is read again inside the commit's
+    /// transaction, after the write lock is held, and that reading decides expiry and is the observation time recorded in the
+    /// ledger (P0.4): a grant that expires while its commit waits for the lock is refused, not committed with the arrival time.
+    pub fn submit_with_clock(&mut self, proposal: &Proposal, grant: Option<&SignedGrant>, clock: &dyn Fn() -> u64) -> Result<Receipt, Refusal> {
+        let now = clock();
         // Stateless checks (depend only on the request and the configured keys): safe before the transaction.
         let g = grant.ok_or(Refusal::NoGrant)?;
         if g.grant.issuer != self.cfg.issuer_pub { return Err(Refusal::UnknownIssuer); }
@@ -550,6 +559,11 @@ impl Core {
         if tx.query_row("SELECT 1 FROM consumed WHERE grant_id = ?1", [&g.grant.grant_id[..]], |_| Ok(())).optional().map_err(st)?.is_some() {
             return Err(Refusal::Consumed);
         }
+        // P0.4: expiry at the linearization point, with the time read now that the write lock is held (after the consumption check,
+        // so a used grant still answers Consumed). The check before the transaction was only an early refusal; this one decides,
+        // and its reading is the observation time recorded below.
+        let now = clock().max(now);
+        if now > g.grant.not_after { return Err(Refusal::Expired); }
         let state = Self::sorted_state(&tx)?;
         let prior = state_root(&state);
         if prior != g.grant.prior_root { return Err(Refusal::PriorRootMismatch); }

@@ -58,7 +58,7 @@ fn open_core(cfg_path: &str) -> (Core, FileConfig) {
 
 fn respond(core: &mut Core, req: &Request) -> serde_json::Value {
     match (&req.proposal, &req.control) {
-        (Some(p), None) => match core.submit(p, req.grant.as_ref(), now()) {
+        (Some(p), None) => match core.submit_with_clock(p, req.grant.as_ref(), &now) {
             Ok(r) => serde_json::json!({"committed": r}),
             Err(e) => serde_json::json!({"refused": e.to_string()}),
         },

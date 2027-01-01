@@ -154,3 +154,36 @@ fn p05_a_crash_between_prepare_and_commit_is_rolled_forward_whole() {
     assert!(o.status.success(), "python verifier: {} {}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
 }
 fn libc_sigabrt() -> i32 { 6 }
+
+/// p02. Grant expiry at the protected boundary. Another writer holds the store's write lock past the grant's expiry; the request
+/// arrived while the grant was valid. Before the fix expiry was checked against the time the request arrived, before the wait for
+/// the lock, so the grant committed after it expired, and the ledger recorded the arrival time as the commit's observation time.
+/// Now the time is read at the linearization point, inside the commit's transaction.
+#[test]
+fn p02_a_grant_that_expires_while_its_commit_waits_for_the_lock_is_refused() {
+    let env = Env::new(); let cfg = env.config(None, None);
+    assert_eq!(env.apply(&cfg, &env.request_on(&[], "a", b"1", 300)).0, 0);
+    let state = vec![("a".to_string(), b"1".to_vec())];
+    let py = std::env::var("CATHEDRAL_PY").unwrap_or_else(|_| "python3".into());
+    let hold = "import sqlite3,sys,time\nc=sqlite3.connect(sys.argv[1],isolation_level=None)\nc.execute('BEGIN IMMEDIATE')\nprint('LOCKED',flush=True)\ntime.sleep(float(sys.argv[2]))\nc.execute('ROLLBACK')\nprint('RELEASED',flush=True)\n";
+    let mut locker = KillOnDrop(Command::new(py).arg("-I").arg("-c").arg(hold).arg(env.dir.join("core.db")).arg("4")
+        .stdout(std::process::Stdio::piped()).spawn().unwrap());
+    { use std::io::BufRead; let mut l = String::new(); std::io::BufReader::new(locker.0.stdout.as_mut().unwrap()).read_line(&mut l).unwrap(); assert_eq!(l.trim(), "LOCKED"); }
+    let req = env.request_on(&state, "b", b"1", 1); // valid now, expired by the time the lock is free
+    let not_after = req["grant"]["grant"]["not_after"].as_u64().unwrap();
+    let (code, out) = env.apply(&cfg, &req);
+    let _ = locker.0.wait();
+    assert!(now() > not_after + 1, "the lock was held past expiry");
+    assert_eq!(code, 3, "a grant that expired before its commit's linearization point must not commit: {out}");
+    assert!(out.contains("Expired"), "{out}");
+    // negative control: the same wait with a grant that outlives it commits, observed after the lock was released
+    let mut locker = KillOnDrop(Command::new(std::env::var("CATHEDRAL_PY").unwrap_or_else(|_| "python3".into())).arg("-I").arg("-c").arg(hold)
+        .arg(env.dir.join("core.db")).arg("2").stdout(std::process::Stdio::piped()).spawn().unwrap());
+    { use std::io::BufRead; let mut l = String::new(); std::io::BufReader::new(locker.0.stdout.as_mut().unwrap()).read_line(&mut l).unwrap(); }
+    let asked = now();
+    let (code, out) = env.apply(&cfg, &env.request_on(&state, "b", b"2", 300));
+    let _ = locker.0.wait();
+    assert_eq!(code, 0, "{out}");
+    let v: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert!(v["committed"]["observed_at"].as_u64().unwrap() >= asked + 1, "the observation time is the commit's, not the request's: {out}");
+}
