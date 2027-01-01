@@ -202,7 +202,9 @@ pub mod net {
     impl SocketWitness {
         fn call(&self, req: &Req) -> Result<serde_json::Value, String> {
             let mut s = UnixStream::connect(&self.sock).map_err(|e| format!("connect: {e}"))?;
-            let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(10)));
+            // P0.3/P0.1: a witness that accepts but never answers costs each caller at most this, once per attempt
+            let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(3)));
+            let _ = s.set_write_timeout(Some(std::time::Duration::from_secs(3)));
             send(&mut s, &serde_json::to_value(req).unwrap()).map_err(|e| e.to_string())?;
             let b = recv(&mut s, 1 << 20).ok_or("no response (connection closed)")?;
             serde_json::from_slice(&b).map_err(|e| e.to_string())

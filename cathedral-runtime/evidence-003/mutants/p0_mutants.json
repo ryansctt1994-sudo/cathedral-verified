@@ -1,0 +1,79 @@
+[
+ {
+  "id": "P1a",
+  "area": "veto delay",
+  "mutation": "per-read timeout only (no request deadline)",
+  "tests": "-p cathedral --test p0_operational p01",
+  "verdict": "SURVIVED"
+ },
+ {
+  "id": "P1b",
+  "area": "veto delay",
+  "mutation": "connections read one at a time again",
+  "tests": "-p cathedral --test p0_operational p01",
+  "verdict": "KILLED"
+ },
+ {
+  "id": "P2a",
+  "area": "two-phase commit",
+  "mutation": "no phase 1 for work",
+  "tests": "-p cathedral --test p0_operational p04",
+  "verdict": "KILLED"
+ },
+ {
+  "id": "P2b",
+  "area": "two-phase commit",
+  "mutation": "no recovery at open",
+  "tests": "-p cathedral-core --test p0_two_phase",
+  "verdict": "KILLED"
+ },
+ {
+  "id": "P2c",
+  "area": "two-phase commit",
+  "mutation": "rolled-forward entry not re-verified",
+  "tests": "-p cathedral-core --test p0_two_phase t02",
+  "verdict": "KILLED"
+ },
+ {
+  "id": "P2d",
+  "area": "two-phase commit",
+  "mutation": "intent's predecessor not checked",
+  "tests": "-p cathedral-core --test p0_two_phase t03",
+  "verdict": "KILLED"
+ },
+ {
+  "id": "P3a",
+  "area": "witness batching",
+  "mutation": "whole backlog in one request",
+  "tests": "-p cathedral-core --test p0_witness",
+  "verdict": "KILLED"
+ },
+ {
+  "id": "P3b",
+  "area": "witness batching",
+  "mutation": "only one batch per sync",
+  "tests": "-p cathedral-core --test p0_witness",
+  "verdict": "KILLED"
+ },
+ {
+  "id": "P4a",
+  "area": "expiry at the boundary",
+  "mutation": "no in-transaction expiry check",
+  "tests": "-p cathedral-core --test p0_expiry",
+  "verdict": "KILLED"
+ },
+ {
+  "id": "P4b",
+  "area": "expiry at the boundary",
+  "mutation": "in-transaction check uses the arrival time",
+  "tests": "-p cathedral-core --test p0_expiry",
+  "verdict": "KILLED"
+ },
+ {
+  "id": "P4c",
+  "area": "expiry at the boundary",
+  "mutation": "service decides expiry at arrival",
+  "tests": "-p cathedral --test p0_operational p02",
+  "verdict": "KILLED"
+ }
+]

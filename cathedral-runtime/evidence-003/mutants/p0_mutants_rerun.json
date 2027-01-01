@@ -1,0 +1,9 @@
+[
+ {
+  "id": "P1a",
+  "area": "veto delay",
+  "mutation": "per-read timeout only (no request deadline)",
+  "tests": "-p cathedral --test p0_operational p01",
+  "verdict": "KILLED"
+ }
+]

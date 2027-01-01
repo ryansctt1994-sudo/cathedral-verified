@@ -8,6 +8,10 @@
 //! point: veto, revocation, authority epoch, policy digest, policy admissibility (Cathedral Law), consumption,
 //! prior-state root and claimed post-state root. It then commits state (S), consumption (A), journal (J) and
 //! outbox (Q) atomically (CAT-I07). Every refusal returns before any write (CAT-I09).
+//! Every entry is committed in two phases (P0.2): inside the transaction, after every check, the entry is *prepared* at the
+//! independent anchor (a durable intent), then committed locally, then checkpointed at the anchor. If the local copy is lost after
+//! phase 1, because the process died before committing or the database was put back to an earlier copy, the next `open` rolls the
+//! prepared entry forward, so an entry cannot be committed, acted on and then silently forgotten.
 //! After the local commit the head is offered to the independent anchor (CAT-I12). Work is refused while the anchor cannot
 //! record it, and until the anchor holds every earlier entry; only stop orders are accepted then (see [`Core::control`]).
 //! `open` replays the whole ledger and refuses a store whose tables disagree with it (finding F-A-02).
@@ -17,7 +21,7 @@
 //! fn bypass(c: &cathedral_core::Core) { c.write_state_unchecked("k", b"v"); }
 //! ```
 
-use cathedral_anchor::Anchor;
+use cathedral_anchor::{Anchor, Intent};
 use cathedral_witness::{Witness, WitnessRefusal};
 use std::cell::Cell;
 use cathedral_types::*;
@@ -88,7 +92,7 @@ pub struct Custody { pub local_seq: u64, pub anchored_seq: u64, pub witnessed_se
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Authority { pub epoch: u64, pub policy: Policy, pub policy_digest: H32, pub veto_seq: u64, pub veto_active: bool }
 
-pub struct Core { conn: Connection, cfg: Config, runtime_pub: H32, anchor: Box<dyn Anchor>, witness: Option<Box<dyn Witness>>, witnessed: Cell<(u64, H32)> }
+pub struct Core { conn: Connection, cfg: Config, runtime_pub: H32, anchor: Box<dyn Anchor>, witness: Option<Box<dyn Witness>>, witnessed: Cell<(u64, H32)>, witness_batch: u64 }
 
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS state     (key TEXT PRIMARY KEY, value BLOB NOT NULL);
@@ -100,6 +104,11 @@ CREATE TABLE IF NOT EXISTS outbox    (seq INTEGER PRIMARY KEY, effect TEXT NOT N
 CREATE TABLE IF NOT EXISTS authority (id INTEGER PRIMARY KEY CHECK (id = 1), epoch INTEGER NOT NULL, policy TEXT NOT NULL,
     policy_digest BLOB NOT NULL, veto_seq INTEGER NOT NULL, veto_active INTEGER NOT NULL, genesis BLOB NOT NULL);
 ";
+
+/// Links per witness request (P0.3): about 0.7 MB, far under the witness's 16 MiB request limit.
+const WITNESS_BATCH: u64 = 4096;
+/// Time a commit may spend catching the witness up after its first batch.
+const WITNESS_BUDGET: std::time::Duration = std::time::Duration::from_millis(200);
 
 fn crash_point(name: &str) {
     if std::env::var("CATHEDRAL_CRASH_AT").as_deref() == Ok(name) { std::process::abort(); }
@@ -174,11 +183,14 @@ impl Core {
         let stored: Vec<u8> = conn.query_row("SELECT genesis FROM authority WHERE id = 1", [], |r| r.get(0)).map_err(st)?;
         if stored != gh { return Err(Refusal::GenesisInvalid("store was created under a different genesis policy".into())); }
         let runtime_pub = public_key(&cfg.runtime_secret);
-        let core = Core { conn, cfg, runtime_pub, anchor, witness, witnessed: Cell::new((0, genesis())) };
+        // CATHEDRAL_WITNESS_BATCH: test seam only (smaller batches, so a test needs no 4096-entry ledger); never above WITNESS_BATCH
+        let witness_batch = std::env::var("CATHEDRAL_WITNESS_BATCH").ok().and_then(|v| v.parse().ok()).map_or(WITNESS_BATCH, |b: u64| b.clamp(1, WITNESS_BATCH));
+        let core = Core { conn, cfg, runtime_pub, anchor, witness, witnessed: Cell::new((0, genesis())), witness_batch };
         core.check_witness()?;
+        core.recover()?; // before the consistency check, which then covers any entry rolled forward
         core.check_consistency()?;
         core.check_anchor()?; // last: it gives the anchor any entries it is missing, and they must have been verified first
-        let _ = core.sync_witness();
+        let _ = core.sync_witness_for(None); // at open, before any work is taken: catch up fully
         Ok(core)
     }
 
@@ -255,25 +267,55 @@ impl Core {
         Ok(())
     }
 
-    /// Offer the unwitnessed suffix to the witness. Returns the witnessed seq, or None if the witness did not answer.
-    fn sync_witness(&self) -> Option<u64> {
+    /// Offer the unwitnessed suffix to the witness, in batches of at most WITNESS_BATCH links, resuming from the witnessed position
+    /// (P0.3). Before the fix the whole suffix went in one request: past about 97,000 links it exceeded the witness's 16 MiB request
+    /// limit, was refused every time, and the witness could never catch up; and every commit during an outage re-read the whole
+    /// suffix. `budget` bounds the time spent after the first batch (None: until caught up). Returns the witnessed seq, or None if
+    /// the witness did not answer.
+    fn sync_witness_for(&self, budget: Option<std::time::Duration>) -> Option<u64> {
         let w = self.witness.as_ref()?;
-        let (from, _) = self.witnessed.get();
-        let mut q = self.conn.prepare("SELECT seq, prev, exec FROM journal WHERE seq > ?1 ORDER BY seq").ok()?;
-        let links: Vec<LinkRecord> = q.query_map([from as i64], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Vec<u8>>(1)?, r.get::<_, Vec<u8>>(2)?))).ok()?
-            .filter_map(|r| r.ok()).filter_map(|(s, p, e)| Some(LinkRecord { seq: s as u64, prev: p.try_into().ok()?, head: e.try_into().ok()? })).collect();
-        if links.is_empty() { return Some(from); }
-        match w.witness(&links) {
-            Ok(cp) if cp.valid_for(&self.cfg.witness_pub?) => { self.witnessed.set((cp.seq, cp.head)); Some(cp.seq) }
-            Ok(_) | Err(WitnessRefusal::Unavailable(_)) => None,
-            Err(_) => None, // fork / gap / broken link: the witness refused; the entry stays LOCALLY_COMMITTED
+        let started = std::time::Instant::now();
+        loop {
+            let (from, _) = self.witnessed.get();
+            let mut q = self.conn.prepare_cached("SELECT seq, prev, exec FROM journal WHERE seq > ?1 ORDER BY seq LIMIT ?2").ok()?;
+            let links: Vec<LinkRecord> = q.query_map([from as i64, self.witness_batch as i64], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Vec<u8>>(1)?, r.get::<_, Vec<u8>>(2)?))).ok()?
+                .filter_map(|r| r.ok()).filter_map(|(s, p, e)| Some(LinkRecord { seq: s as u64, prev: p.try_into().ok()?, head: e.try_into().ok()? })).collect();
+            drop(q);
+            if links.is_empty() { return Some(from); }
+            match w.witness(&links) {
+                Ok(cp) if cp.valid_for(&self.cfg.witness_pub?) => {
+                    self.witnessed.set((cp.seq, cp.head));
+                    if cp.seq <= from { return Some(cp.seq); } // no progress: do not spin
+                }
+                Ok(_) | Err(WitnessRefusal::Unavailable(_)) => return None,
+                Err(_) => return None, // fork / gap / broken link: the witness refused; the entry stays LOCALLY_COMMITTED
+            }
+            if (links.len() as u64) < self.witness_batch || budget.is_some_and(|b| started.elapsed() >= b) { return Some(self.witnessed.get().0); }
         }
     }
+    /// After a commit: catch the witness up for at most WITNESS_BUDGET, so a long backlog never holds a stop order up for long.
+    fn sync_witness(&self) -> Option<u64> { self.sync_witness_for(Some(WITNESS_BUDGET)) }
 
     pub fn custody(&self) -> Result<Custody, Refusal> {
         let (local_seq, _) = self.head()?;
         let anchored_seq = self.anchor.latest().ok().flatten().map(|c| c.seq).unwrap_or(0);
         Ok(Custody { local_seq, anchored_seq, witnessed_seq: self.witness.as_ref().map(|_| self.witnessed.get().0) })
+    }
+
+    /// P0.2 recovery: finish an entry the anchor holds as prepared. If the ledger holds it, it only needs its checkpoint. If the ledger
+    /// ends just before it, it is verified against the ledger and applied (rolled forward), under the write lock. Otherwise the
+    /// ledger was rolled back past it, or holds another entry in its place: refuse.
+    fn recover(&self) -> Result<(), Refusal> {
+        if self.anchor.intent().map_err(Refusal::AnchorMissing)?.is_none() { return Ok(()); }
+        let tx = rusqlite::Transaction::new_unchecked(&self.conn, TransactionBehavior::Immediate).map_err(st)?;
+        let Some(i) = self.anchor.intent().map_err(Refusal::AnchorMissing)? else { return Ok(()) }; // re-read under the lock
+        if resolve_intent(&tx, &i, Some((&self.keys(), &self.cfg, self.runtime_pub)))? { crash_point("recover_before_commit"); }
+        tx.commit().map_err(st)?;
+        crash_point("recover_before_checkpoint");
+        // If this fails (a concurrent committer got there first, or a transient refusal), the ledger now holds the entry, so the
+        // anchor checks that follow (check_anchor at open, check_custody before work) checkpoint it or refuse.
+        let _ = self.anchor.advance(i.seq, &i.head);
+        Ok(())
     }
 
     /// F-A-02: replay the ledger and require state, consumption, revocation and authority tables to match it.
@@ -360,6 +402,18 @@ impl Core {
             Ok(e.as_deref() == Some(&head[..]))
         };
         if !holds(witnessed.0, &witnessed.1)? { return Err(Refusal::RollbackDetected(format!("the ledger no longer holds the witnessed head at seq {}", witnessed.0))); }
+        // P0.2: an intent left by a commit whose checkpoint was not recorded. If the ledger holds it, checkpoint it now; if the ledger
+        // lacks it (the database was put back while this core was open), work is refused. A stop order still goes through.
+        match anchor.intent() {
+            Ok(Some(i)) => match resolve_intent(tx, &i, None) {
+                Ok(_) => { if let Err(m) = anchor.advance(i.seq, &i.head) { if !stop { return Err(Refusal::AnchorMissing(m)); } } }
+                Err(e) if !stop => return Err(e),
+                Err(_) => {}
+            },
+            Ok(None) => {}
+            Err(m) if !stop => return Err(Refusal::AnchorMissing(m)),
+            Err(_) => {}
+        }
         match anchor.latest() {
             Ok(cp) => {
                 if let Some(cp) = &cp {
@@ -367,7 +421,11 @@ impl Core {
                     if !holds(cp.seq, &cp.head)? { return Err(Refusal::RollbackDetected(format!("the ledger no longer holds the anchored head at seq {}", cp.seq))); }
                 }
                 let (next, head) = Self::next_seq(tx)?;
-                if !stop && cp.map_or(0, |c| c.seq) + 1 < next { anchor.advance(next - 1, &head).map_err(Refusal::AnchorMissing)?; }
+                if cp.map_or(0, |c| c.seq) + 1 < next {
+                    // bring the anchor up to date (entries committed during an outage); a stop order goes ahead even if this fails
+                    let r = anchor.advance(next - 1, &head);
+                    if !stop { r.map_err(Refusal::AnchorMissing)?; }
+                }
                 Ok(true)
             }
             Err(_) if stop => Ok(false),
@@ -396,7 +454,7 @@ impl Core {
         if c.signer != role { return Err(Refusal::UnauthorizedControl); }
         if !c.signature_valid() { return Err(Refusal::BadSignature); }
         let stop = matches!(c.body, ControlBody::Veto { engaged: true, .. } | ControlBody::Revoke { .. });
-        if !stop { self.anchor.ready().map_err(Refusal::AnchorMissing)?; }
+        if stop { let _ = self.recover(); } else { self.recover()?; self.anchor.ready().map_err(Refusal::AnchorMissing)?; }
         let runtime_pub = self.runtime_pub;
         let secret = self.cfg.runtime_secret;
         let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate).map_err(st)?;
@@ -426,17 +484,34 @@ impl Core {
         let obs_sig = sign(&secret, &observation_message(&exec, now, &runtime_pub));
         let mut entry = ControlEntry { seq, prev, exec_commitment: exec, control: c.clone(), observed_at: now, runtime_pub, obs_sig,
                                        anchored: false, witnessed: false };
+        let body = serde_json::to_string(&LedgerEntry::Control(entry.clone())).map_err(st)?;
         tx.execute("INSERT INTO journal (seq, prev, exec, kind, body) VALUES (?1, ?2, ?3, 'control', ?4)",
-            params![seq as i64, &prev[..], &exec[..], serde_json::to_string(&LedgerEntry::Control(entry.clone())).map_err(st)?]).map_err(st)?;
+            params![seq as i64, &prev[..], &exec[..], &body]).map_err(st)?;
         crash_point("control_before_commit");
-        tx.commit().map_err(st)?;
+        // P0.2 phase 1. A stop order that cannot be prepared (the anchor is down or behind) still commits, unprotected until the
+        // anchor catches up; its reply says anchored: false. Any other control is refused.
+        let prepared = answered && self.anchor.prepare(&Intent { seq, prev, head: exec, entry: body }).is_ok();
+        if !prepared && !stop { return Err(Refusal::AnchorMissing("the anchor did not record the prepared entry".into())); }
+        crash_point("control_after_prepare");
+        tx.commit().map_err(|e| Refusal::Storage(if prepared { format!("{e}; the entry is prepared at the anchor and will be completed on recovery") } else { e.to_string() }))?;
         entry.anchored = answered && self.offer_to_anchor(seq, &exec);
-        entry.witnessed = self.sync_witness().is_some_and(|w| w >= seq);
+        // A stop order's reply does not wait on the witness (a witness that accepts and never answers costs each call up to its read
+        // timeout); the next operation, or the next open, carries the stop order to the witness. Other controls sync as commits do.
+        entry.witnessed = !stop && self.sync_witness().is_some_and(|w| w >= seq);
         Ok(entry)
     }
 
-    /// The mandatory protected-action path. `now` is unix seconds supplied by the host clock.
+    /// The mandatory protected-action path, at a fixed time `now` (unix seconds). Tests use this; the service uses
+    /// [`Core::submit_with_clock`], so the time is read at the linearization point.
     pub fn submit(&mut self, proposal: &Proposal, grant: Option<&SignedGrant>, now: u64) -> Result<Receipt, Refusal> {
+        self.submit_with_clock(proposal, grant, &|| now)
+    }
+
+    /// The mandatory protected-action path. `clock` gives unix seconds from the host clock. It is read again inside the commit's
+    /// transaction, after the write lock is held, and that reading decides expiry and is the observation time recorded in the
+    /// ledger (P0.4): a grant that expires while its commit waits for the lock is refused, not committed with the arrival time.
+    pub fn submit_with_clock(&mut self, proposal: &Proposal, grant: Option<&SignedGrant>, clock: &dyn Fn() -> u64) -> Result<Receipt, Refusal> {
+        let now = clock();
         // Stateless checks (depend only on the request and the configured keys): safe before the transaction.
         let g = grant.ok_or(Refusal::NoGrant)?;
         if g.grant.issuer != self.cfg.issuer_pub { return Err(Refusal::UnknownIssuer); }
@@ -462,6 +537,7 @@ impl Core {
         }
 
         // Asked before taking the write lock: a stop order needs that lock and must not wait behind a stuck anchor.
+        self.recover()?;
         self.anchor.ready().map_err(Refusal::AnchorMissing)?;
         let runtime_pub = self.runtime_pub;
         let secret = self.cfg.runtime_secret;
@@ -483,6 +559,11 @@ impl Core {
         if tx.query_row("SELECT 1 FROM consumed WHERE grant_id = ?1", [&g.grant.grant_id[..]], |_| Ok(())).optional().map_err(st)?.is_some() {
             return Err(Refusal::Consumed);
         }
+        // P0.4: expiry at the linearization point, with the time read now that the write lock is held (after the consumption check,
+        // so a used grant still answers Consumed). The check before the transaction was only an early refusal; this one decides,
+        // and its reading is the observation time recorded below.
+        let now = clock().max(now);
+        if now > g.grant.not_after { return Err(Refusal::Expired); }
         let state = Self::sorted_state(&tx)?;
         let prior = state_root(&state);
         if prior != g.grant.prior_root { return Err(Refusal::PriorRootMismatch); }
@@ -499,11 +580,16 @@ impl Core {
 
         Self::write_state_unchecked_tx(&tx, &proposal.key, &proposal.value)?;
         tx.execute("INSERT INTO consumed (grant_id, seq) VALUES (?1, ?2)", params![&g.grant.grant_id[..], seq as i64]).map_err(st)?;
+        let body = serde_json::to_string(&LedgerEntry::Transition(receipt.clone())).map_err(st)?;
         tx.execute("INSERT INTO journal (seq, prev, exec, kind, body) VALUES (?1, ?2, ?3, 'transition', ?4)",
-            params![seq as i64, &prev[..], &exec[..], serde_json::to_string(&LedgerEntry::Transition(receipt.clone())).map_err(st)?]).map_err(st)?;
+            params![seq as i64, &prev[..], &exec[..], &body]).map_err(st)?;
         tx.execute("INSERT INTO outbox (seq, effect, status) VALUES (?1, 'none', 'NO_EXTERNAL_EFFECT')", [seq as i64]).map_err(st)?;
         crash_point("before_commit");
-        tx.commit().map_err(st)?;
+        // P0.2 phase 1: the anchor durably holds the entry before the local commit. check_custody made the anchor hold every earlier
+        // entry, so it can accept this one.
+        self.anchor.prepare(&Intent { seq, prev, head: exec, entry: body }).map_err(Refusal::AnchorMissing)?;
+        crash_point("after_prepare");
+        tx.commit().map_err(|e| Refusal::Storage(format!("{e}; the entry is prepared at the anchor and will be completed on recovery")))?;
         crash_point("after_commit");
 
         receipt.anchored = self.offer_to_anchor(seq, &exec);
@@ -515,8 +601,9 @@ impl Core {
         Ok(self.conn.query_row("SELECT 1 FROM consumed WHERE grant_id = ?1", [&grant_id[..]], |_| Ok(())).optional().map_err(st)?.is_some())
     }
 
-    /// Private: the single SQL statement that mutates protected state. Only `submit` calls it.
-    fn write_state_unchecked_tx(tx: &rusqlite::Transaction<'_>, key: &str, value: &[u8]) -> Result<(), Refusal> {
+    /// Private: the single SQL statement that mutates protected state. Only `submit` calls it, and recovery (P0.2) to roll forward
+    /// an entry that `submit` prepared and the verifier has just re-checked against the whole ledger.
+    fn write_state_unchecked_tx(tx: &Connection, key: &str, value: &[u8]) -> Result<(), Refusal> {
         tx.execute("INSERT INTO state (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
                    params![key, value]).map_err(st)?;
         Ok(())
@@ -531,7 +618,17 @@ impl Core {
     /// Export the full ledger for independent verification. The seq / prev / exec columns (which the anchor
     /// check reads) override the stored body, so a body/column disagreement cannot hide from the verifier.
     pub fn export(&self) -> Result<verifier::ReproPackage, Refusal> {
-        let mut q = self.conn.prepare("SELECT seq, prev, exec, kind, body FROM journal ORDER BY seq").map_err(st)?;
+        Ok(verifier::ReproPackage { format: verifier::FORMAT.into(), issuer_pub: self.cfg.issuer_pub, runtime_pub: self.runtime_pub,
+                                    governor_pub: self.cfg.governor_pub, veto_pub: self.cfg.veto_pub, genesis_policy: self.cfg.genesis_policy.clone(),
+                                    anchor_checkpoint: self.anchor.latest().ok().flatten(),
+                                    witness_checkpoint: self.witness.as_ref().and_then(|w| w.latest().ok().flatten()), entries: journal_entries(&self.conn)? })
+    }
+}
+
+/// The ledger as stored. The seq / prev / exec columns (which the anchor check reads) override the stored body.
+fn journal_entries(conn: &Connection) -> Result<Vec<LedgerEntry>, Refusal> {
+    {
+        let mut q = conn.prepare("SELECT seq, prev, exec, kind, body FROM journal ORDER BY seq").map_err(st)?;
         let rows = q.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Vec<u8>>(1)?, r.get::<_, Vec<u8>>(2)?, r.get::<_, String>(3)?,
                                            r.get::<_, String>(4)?))).map_err(st)?;
         let mut entries = Vec::new();
@@ -546,11 +643,63 @@ impl Core {
             }
             entries.push(e);
         }
-        Ok(verifier::ReproPackage { format: verifier::FORMAT.into(), issuer_pub: self.cfg.issuer_pub, runtime_pub: self.runtime_pub,
-                                    governor_pub: self.cfg.governor_pub, veto_pub: self.cfg.veto_pub, genesis_policy: self.cfg.genesis_policy.clone(),
-                                    anchor_checkpoint: self.anchor.latest().ok().flatten(),
-                                    witness_checkpoint: self.witness.as_ref().and_then(|w| w.latest().ok().flatten()), entries })
+        Ok(entries)
     }
+}
+
+/// P0.2: decide what an intent held by the anchor means for this ledger. Returns Ok(false) if the ledger already holds the entry
+/// (only its checkpoint is missing). With `roll_forward` (keys, config, runtime key), an entry the ledger lacks is verified against
+/// the whole ledger and applied in `tx`, returning Ok(true); without it, that case is refused (inside a commit's own transaction;
+/// `Core::recover` runs first, in a transaction of its own, before every submit and control). The caller checkpoints the entry at the anchor only after `tx` commits.
+fn resolve_intent(tx: &Connection, i: &Intent, roll_forward: Option<(&verifier::Keys, &Config, H32)>) -> Result<bool, Refusal> {
+    let last: Option<(i64, Vec<u8>)> = tx.query_row("SELECT seq, exec FROM journal ORDER BY seq DESC LIMIT 1", [],
+        |r| Ok((r.get(0)?, r.get(1)?))).optional().map_err(st)?;
+    let (local_seq, local_head) = match last { Some((s, e)) => (s as u64, arr32(e)?), None => (0, genesis()) };
+    if i.seq <= local_seq {
+        let e: Option<Vec<u8>> = tx.query_row("SELECT exec FROM journal WHERE seq = ?1", [i.seq as i64], |r| r.get(0)).optional().map_err(st)?;
+        if e.as_deref() == Some(&i.head[..]) { return Ok(false); }
+        return Err(Refusal::RollbackDetected(format!("the ledger holds another entry at seq {} than the one prepared at the anchor", i.seq)));
+    }
+    if i.seq != local_seq + 1 || i.prev != local_head {
+        return Err(Refusal::RollbackDetected(format!("the anchor holds an entry prepared at seq {} but the ledger ends at seq {local_seq}", i.seq)));
+    }
+    let Some((keys, cfg, runtime_pub)) = roll_forward else {
+        return Err(Refusal::RollbackDetected(format!("the anchor holds an entry prepared at seq {} that the ledger lacks; reopen to recover it", i.seq)));
+    };
+    let e: LedgerEntry = serde_json::from_str(&i.entry).map_err(|x| Refusal::StoreInconsistent(format!("prepared entry: {x}")))?;
+    if e.seq() != i.seq || e.prev() != i.prev || e.exec() != i.head {
+        return Err(Refusal::StoreInconsistent("the prepared entry disagrees with its intent".into()));
+    }
+    let mut entries = journal_entries(tx)?;
+    entries.push(e.clone());
+    let pkg = verifier::ReproPackage { format: verifier::FORMAT.into(), issuer_pub: cfg.issuer_pub, runtime_pub, governor_pub: cfg.governor_pub,
+                                       veto_pub: cfg.veto_pub, genesis_policy: cfg.genesis_policy.clone(), anchor_checkpoint: None,
+                                       witness_checkpoint: None, entries };
+    verifier::verify(&pkg, keys, None).map_err(|m| Refusal::StoreInconsistent(format!("the prepared entry does not verify: {m}")))?;
+    let seq = i.seq as i64;
+    match &e {
+        LedgerEntry::Transition(r) => {
+            Core::write_state_unchecked_tx(tx, &r.proposal.key, &r.proposal.value)?; // only for an entry verified just above
+            tx.execute("INSERT INTO consumed (grant_id, seq) VALUES (?1, ?2)", params![&r.grant.grant.grant_id[..], seq]).map_err(st)?;
+            tx.execute("INSERT INTO outbox (seq, effect, status) VALUES (?1, 'none', 'NO_EXTERNAL_EFFECT')", [seq]).map_err(st)?;
+        }
+        LedgerEntry::Control(c) => match &c.control.body {
+            ControlBody::InstallPolicy { epoch, policy, .. } => {
+                tx.execute("UPDATE authority SET epoch = ?1, policy = ?2, policy_digest = ?3 WHERE id = 1",
+                    params![*epoch as i64, serde_json::to_string(policy).map_err(st)?, &policy_digest(policy)[..]]).map_err(st)?;
+            }
+            ControlBody::Veto { veto_seq, engaged } => {
+                tx.execute("UPDATE authority SET veto_seq = ?1, veto_active = ?2 WHERE id = 1", params![*veto_seq as i64, *engaged as i64]).map_err(st)?;
+            }
+            ControlBody::Revoke { grant_id } => {
+                tx.execute("INSERT INTO revoked (grant_id, seq) VALUES (?1, ?2)", params![&grant_id[..], seq]).map_err(st)?;
+            }
+        },
+    }
+    let kind = match &e { LedgerEntry::Transition(_) => "transition", LedgerEntry::Control(_) => "control" };
+    tx.execute("INSERT INTO journal (seq, prev, exec, kind, body) VALUES (?1, ?2, ?3, ?4, ?5)",
+        params![seq, &i.prev[..], &i.head[..], kind, &i.entry]).map_err(st)?;
+    Ok(true)
 }
 
 fn restrict(p: &Path) {

@@ -58,7 +58,7 @@ fn open_core(cfg_path: &str) -> (Core, FileConfig) {
 
 fn respond(core: &mut Core, req: &Request) -> serde_json::Value {
     match (&req.proposal, &req.control) {
-        (Some(p), None) => match core.submit(p, req.grant.as_ref(), now()) {
+        (Some(p), None) => match core.submit_with_clock(p, req.grant.as_ref(), &now) {
             Ok(r) => serde_json::json!({"committed": r}),
             Err(e) => serde_json::json!({"refused": e.to_string()}),
         },
@@ -87,31 +87,119 @@ fn recv(s: &mut UnixStream, max: usize) -> Option<Vec<u8>> {
     let mut b = vec![0u8; n]; s.read_exact(&mut b).ok()?; Some(b)
 }
 
+/// How long a client has to deliver its whole request, and to take its reply. A client that is slower is cut off.
+const CLIENT_DEADLINE: std::time::Duration = std::time::Duration::from_secs(2);
+/// Connections read at once; beyond this a new connection is refused at once instead of queued.
+const MAX_CONNECTIONS: usize = 128;
+/// Work requests waiting for the core; beyond this work is refused as busy. Stop orders have their own, larger lane.
+const MAX_QUEUED_WORK: usize = 64;
+const MAX_QUEUED_STOPS: usize = 1024;
+
+/// Read one length-prefixed frame, all of it before `deadline`. The per-read timeout alone is not enough: a client that sends one
+/// byte every few seconds never trips it (P0.1: that held a veto up for 20 s behind three connections).
+fn recv_by(s: &mut UnixStream, max: usize, deadline: std::time::Instant) -> Option<Vec<u8>> {
+    fn fill(s: &mut UnixStream, buf: &mut [u8], deadline: std::time::Instant) -> Option<()> {
+        let mut got = 0;
+        while got < buf.len() {
+            let left = deadline.checked_duration_since(std::time::Instant::now()).filter(|d| !d.is_zero())?;
+            s.set_read_timeout(Some(left)).ok()?;
+            match s.read(&mut buf[got..]) { Ok(0) => return None, Ok(n) => got += n,
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}, Err(_) => return None }
+        }
+        Some(())
+    }
+    let mut l = [0u8; 4]; fill(s, &mut l, deadline)?; let n = u32::from_be_bytes(l) as usize;
+    if n > max { return None; }
+    let mut b = vec![0u8; n]; fill(s, &mut b, deadline)?; Some(b)
+}
+
+struct Job { req: Request, reply: std::sync::mpsc::SyncSender<serde_json::Value> }
+#[derive(Default)]
+struct Lanes { stops: std::collections::VecDeque<Job>, work: std::collections::VecDeque<Job> }
+struct Queue { lanes: std::sync::Mutex<Lanes>, ready: std::sync::Condvar }
+
+/// A stop order (engaging the veto, or revoking a grant) correctly signed by the key that holds that role. Checked before queueing,
+/// so a forged "stop" cannot use the priority lane; the core checks it again.
+fn is_stop(req: &Request, veto_pub: &H32, issuer_pub: &H32) -> bool {
+    match (&req.proposal, &req.control, &req.grant) {
+        (None, Some(c), None) => match &c.body {
+            ControlBody::Veto { engaged: true, .. } => c.signer == *veto_pub && c.signature_valid(),
+            ControlBody::Revoke { .. } => c.signer == *issuer_pub && c.signature_valid(),
+            _ => false,
+        },
+        _ => false,
+    }
+}
+
+/// One connection: read the request by the deadline, queue it, wait for the core's answer, send it with a write timeout.
+/// The core never touches a socket, so no client can stall it.
+fn handle(mut s: UnixStream, q: &Queue, veto_pub: H32, issuer_pub: H32) {
+    let deadline = std::time::Instant::now() + CLIENT_DEADLINE;
+    let resp = match recv_by(&mut s, 1 << 20, deadline).and_then(|b| serde_json::from_slice::<Request>(&b).ok()) {
+        None => serde_json::json!({"refused": "malformed request"}),
+        Some(req) => {
+            let stop = is_stop(&req, &veto_pub, &issuer_pub);
+            let (tx, rx) = std::sync::mpsc::sync_channel(1);
+            let queued = {
+                let mut l = q.lanes.lock().unwrap();
+                let (lane, cap) = if stop { (&mut l.stops, MAX_QUEUED_STOPS) } else { (&mut l.work, MAX_QUEUED_WORK) };
+                if lane.len() < cap { lane.push_back(Job { req, reply: tx }); true } else { false }
+            };
+            if queued { q.ready.notify_one(); rx.recv().unwrap_or_else(|_| serde_json::json!({"refused": "service stopped"})) }
+            else { serde_json::json!({"refused": "busy"}) }
+        }
+    };
+    let _ = s.set_write_timeout(Some(CLIENT_DEADLINE));
+    send(&mut s, &resp);
+}
+
 fn serve() {
+    use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+    use std::sync::Arc;
     let (mut core, fc) = open_core(&need("config"));
     let sock = fc.socket.clone().expect("socket in config");
     let allow: Vec<u32> = fc.allow_uids.clone().unwrap_or_default();
     let max: Option<u64> = arg("max-requests").map(|s| s.parse().unwrap());
+    let (veto_pub, issuer_pub) = (h32(&fc.veto_pub), h32(&fc.issuer_pub));
     let _ = std::fs::remove_file(&sock);
     let l = UnixListener::bind(&sock).expect("bind");
     { use std::os::unix::fs::PermissionsExt; std::fs::set_permissions(&sock, std::fs::Permissions::from_mode(0o777)).unwrap(); }
-    println!("READY"); std::io::stdout().flush().unwrap();
-    let mut served = 0u64;
-    for conn in l.incoming() {
-        let Ok(mut s) = conn else { continue };
-        let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(5)));
-        match peer_uid(&s) {
-            Some(u) if allow.contains(&u) => {
-                let resp = match recv(&mut s, 1 << 20).and_then(|b| serde_json::from_slice::<Request>(&b).ok()) {
-                    Some(req) => respond(&mut core, &req),
-                    None => serde_json::json!({"refused": "malformed request"}),
-                };
-                send(&mut s, &resp);
+    let q = Arc::new(Queue { lanes: std::sync::Mutex::new(Lanes::default()), ready: std::sync::Condvar::new() });
+    let served = Arc::new(AtomicU64::new(0));
+    let open = Arc::new(AtomicUsize::new(0));
+    {
+        let (q, served, open) = (q.clone(), served.clone(), open.clone());
+        std::thread::spawn(move || for conn in l.incoming() {
+            let Ok(mut s) = conn else { continue };
+            let done = |served: &AtomicU64, q: &Queue| { served.fetch_add(1, Ordering::SeqCst); q.ready.notify_all(); };
+            match peer_uid(&s) {
+                Some(u) if allow.contains(&u) => {
+                    if open.fetch_add(1, Ordering::SeqCst) >= MAX_CONNECTIONS {
+                        open.fetch_sub(1, Ordering::SeqCst);
+                        let _ = s.set_write_timeout(Some(CLIENT_DEADLINE));
+                        send(&mut s, &serde_json::json!({"refused": "busy"})); done(&served, &q); continue;
+                    }
+                    let (q, served, open) = (q.clone(), served.clone(), open.clone());
+                    std::thread::spawn(move || { handle(s, &q, veto_pub, issuer_pub); open.fetch_sub(1, Ordering::SeqCst); done(&served, &q); });
+                }
+                u => { let _ = s.set_write_timeout(Some(CLIENT_DEADLINE));
+                       send(&mut s, &serde_json::json!({"transport_refused": format!("peer uid {u:?} not authorized")})); done(&served, &q); }
             }
-            u => send(&mut s, &serde_json::json!({"transport_refused": format!("peer uid {u:?} not authorized")})),
-        }
-        served += 1;
-        if max.is_some_and(|m| served >= m) { break; }
+        });
+    }
+    println!("READY"); std::io::stdout().flush().unwrap();
+    // The core's own loop: stop orders first, then work in arrival order.
+    loop {
+        let job = {
+            let mut lanes = q.lanes.lock().unwrap();
+            loop {
+                if let Some(j) = lanes.stops.pop_front().or_else(|| lanes.work.pop_front()) { break Some(j); }
+                if max.is_some_and(|m| served.load(Ordering::SeqCst) >= m) { break None; }
+                lanes = q.ready.wait_timeout(lanes, std::time::Duration::from_millis(200)).unwrap().0;
+            }
+        };
+        let Some(job) = job else { return };
+        let _ = job.reply.send(respond(&mut core, &job.req));
     }
 }
 

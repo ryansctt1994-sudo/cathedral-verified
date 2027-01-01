@@ -242,9 +242,10 @@ fn a10_no_bypass_path_exists() {
     let code: String = core_src.lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n");
     assert_eq!(code.matches("INTO state ").count(), 1, "exactly one statement writes protected state");
     assert_eq!(code.matches("UPDATE state").count() + code.matches("DELETE FROM state").count(), 0, "no other state mutation");
-    assert_eq!(code.matches("write_state_unchecked_tx(").count(), 2, "writer defined once and called once (from submit)");
+    // P0.2: called from submit, and from recovery, which applies only an entry submit prepared and the verifier re-checks
+    assert_eq!(code.matches("write_state_unchecked_tx(").count(), 3, "writer defined once, called from submit and from recovery only");
     let pubs: Vec<&str> = code.lines().filter_map(|l| l.trim_start().strip_prefix("pub fn ")).map(|r| r.split('(').next().unwrap()).collect();
-    let allowed = ["open", "runtime_public", "state_root", "entries", "current_value", "journal_len", "counts", "authority", "keys", "control", "submit", "export", "open_witnessed", "custody", "snapshot",
+    let allowed = ["open", "runtime_public", "state_root", "entries", "current_value", "journal_len", "counts", "authority", "keys", "control", "submit", "submit_with_clock", "export", "open_witnessed", "custody", "snapshot",
                    "set" /* interleave::set: test seam, compiled only with --features interleave */];
     for p in &pubs { assert!(allowed.contains(p), "unexpected public method on Core: {p}"); }
     // (3) the service binary has no database access of its own

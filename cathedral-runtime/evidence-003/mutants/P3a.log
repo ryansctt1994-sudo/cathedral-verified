@@ -1,0 +1,22 @@
+
+running 1 test
+test w11_a_long_backlog_is_witnessed_in_bounded_batches ... FAILED
+
+failures:
+
+---- w11_a_long_backlog_is_witnessed_in_bounded_batches stdout ----
+W11_REQUEST_SIZES [300]
+
+thread 'w11_a_long_backlog_is_witnessed_in_bounded_batches' (5717) panicked at crates/cathedral-core/tests/p0_witness.rs:44:5:
+no request carries more than one batch: [300]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    w11_a_long_backlog_is_witnessed_in_bounded_batches
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.17s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/p0_witness.rs (/home/claude/mut-target/debug/deps/p0_witness-e80cf78bc0e9f24e)
+error: test failed, to rerun pass `-p cathedral-core --test p0_witness`

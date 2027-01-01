@@ -36,7 +36,7 @@
 
 - **A compromised host root or core-owner account.** It can read every key on the host, including the anchor key, which MVP-001 keeps in the same host and process. A Linux uid boundary cannot defend against root.
 - **Anchor custody.** The anchor is a separate store with a separate key, but not a separate operator or host, so rollback of the anchor store itself is not defended.
-- **Entries the anchor does not hold yet.** The anchor cannot reveal a rollback that removes them. They are stop orders accepted during an anchor outage, and at most one entry of work, if the anchor fails or the process dies just after the commit. The next request for work, or reopening the store, anchors them. A configured witness still covers what it has signed.
+- **Entries the anchor does not hold yet.** Since P0.2 (Jan 2027) every entry is prepared at the anchor before it is committed, and an entry lost after that is rolled forward at the next open, so the one-entry gap for work is closed (tests p04, p05, t01–t06). What remains: stop orders accepted while the anchor cannot be reached are committed without an intent, and a rollback that removes them before the anchor returns is not revealed by the anchor. Deleting the anchor's intent row is the same threat as deleting its checkpoints: the anchor's custody is assumed, not shown. A configured witness still covers what it has signed.
 - **Freshness of the host clock.** The service uses its own clock, and clock integrity is assumed.
 - **Physical attacks, side channels, denial of service.**
 - **External effects:** the outbox records `NO_EXTERNAL_EFFECT` only. Also CAT-I10 (algorithm negotiation; MVP-001 has a single algorithm and no negotiation path), CAT-I14 (safety veto) and CAT-I15 (governance UI).

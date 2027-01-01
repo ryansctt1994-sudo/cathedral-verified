@@ -1,0 +1,21 @@
+
+running 1 test
+test t02_a_tampered_intent_is_refused_and_changes_nothing ... FAILED
+
+failures:
+
+---- t02_a_tampered_intent_is_refused_and_changes_nothing stdout ----
+
+thread 't02_a_tampered_intent_is_refused_and_changes_nothing' (5617) panicked at crates/cathedral-core/tests/p0_two_phase.rs:80:62:
+seq 2: grant scope does not match proposal
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    t02_a_tampered_intent_is_refused_and_changes_nothing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.13s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/p0_two_phase.rs (/home/claude/mut-target/debug/deps/p0_two_phase-ed311576fa4c651f)
+error: test failed, to rerun pass `-p cathedral-core --test p0_two_phase`
