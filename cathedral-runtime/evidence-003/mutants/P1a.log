@@ -1,0 +1,23 @@
+
+running 1 test
+test p01_a_veto_is_not_held_up_by_slow_or_idle_clients ... FAILED
+
+failures:
+
+---- p01_a_veto_is_not_held_up_by_slow_or_idle_clients stdout ----
+P01_VETO_LATENCY_MS 26
+P01_SLOW_CLIENT_CUT_OFF_MS 10001
+
+thread 'p01_a_veto_is_not_held_up_by_slow_or_idle_clients' (6394) panicked at services/cathedral/tests/p0_operational.rs:105:5:
+a slow client is cut off at the deadline: held 10.001599408s
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    p01_a_veto_is_not_held_up_by_slow_or_idle_clients
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 10.04s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/p0_operational.rs (/home/claude/mut-target/debug/deps/p0_operational-9c784917bfa309a6)
+error: test failed, to rerun pass `-p cathedral --test p0_operational`

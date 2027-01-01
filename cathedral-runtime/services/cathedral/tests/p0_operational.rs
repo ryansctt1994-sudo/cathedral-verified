@@ -70,6 +70,7 @@ fn serve(cfg: &Path) -> KillOnDrop {
 fn p01_a_veto_is_not_held_up_by_slow_or_idle_clients() {
     let env = Env::new(); let sock = env.dir.join("core.sock"); let cfg = env.config(Some(&sock), None);
     let _server = serve(&cfg);
+    let t_slow = Instant::now();
     let slow = {
         let sock = sock.clone();
         std::thread::spawn(move || {
@@ -95,7 +96,13 @@ fn p01_a_veto_is_not_held_up_by_slow_or_idle_clients() {
     drop(idle);
     // negative control: the trickling client's request is cut off, never applied
     let rest = slow.join().unwrap();
+    let cut = t_slow.elapsed();
+    eprintln!("P01_SLOW_CLIENT_CUT_OFF_MS {}", cut.as_millis());
     assert!(!String::from_utf8_lossy(&rest).contains("committed"), "a slow request is not committed");
+    // and it is cut off at the request deadline (2 s; the client notices at its next write), not left to hold a connection slot
+    // for as long as it keeps trickling (10 s here)
+    assert!(String::from_utf8_lossy(&rest).contains("malformed request"), "the server answered the slow client");
+    assert!(cut < Duration::from_secs(7), "a slow client is cut off at the deadline: held {cut:?}");
 }
 
 fn crash_apply(env: &Env, cfg: &Path, at: &str, req: &serde_json::Value) -> std::process::ExitStatus {
