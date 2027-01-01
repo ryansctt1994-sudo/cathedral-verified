@@ -29,12 +29,14 @@
 - Rolling back the protected DB file.
 - A forked journal at an anchored seq.
 - An unreachable or wrong-key anchor.
+- An anchor that stops recording while the core runs. Work is refused until the anchor records again and holds every earlier entry. Engaging the veto and revoking a grant are still accepted, and the reply says `anchored: false`.
 - A compromised runtime replaying a grant in a forged journal (detected by both verifiers).
 
 ## Out of scope for MVP-001 (stated, not claimed)
 
 - **A compromised host root or core-owner account.** It can read every key on the host, including the anchor key, which MVP-001 keeps in the same host and process. A Linux uid boundary cannot defend against root.
 - **Anchor custody.** The anchor is a separate store with a separate key, but not a separate operator or host, so rollback of the anchor store itself is not defended.
+- **Entries the anchor does not hold yet.** The anchor cannot reveal a rollback that removes them. They are stop orders accepted during an anchor outage, and at most one entry of work, if the anchor fails or the process dies just after the commit. The next request for work, or reopening the store, anchors them. A configured witness still covers what it has signed.
 - **Freshness of the host clock.** The service uses its own clock, and clock integrity is assumed.
 - **Physical attacks, side channels, denial of service.**
 - **External effects:** the outbox records `NO_EXTERNAL_EFFECT` only. Also CAT-I10 (algorithm negotiation; MVP-001 has a single algorithm and no negotiation path), CAT-I14 (safety veto) and CAT-I15 (governance UI).

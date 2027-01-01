@@ -287,6 +287,11 @@ pub struct ControlEntry {
     pub runtime_pub: H32,
     #[serde(serialize_with = "hexser::ser", deserialize_with = "hexser::de_arr")]
     pub obs_sig: [u8; 64],
+    /// Whether the anchor held this entry, and whether the witness had countersigned it, when it was applied (as in `Receipt`).
+    #[serde(default)]
+    pub anchored: bool,
+    #[serde(default)]
+    pub witnessed: bool,
 }
 
 /// One position in the single, totally ordered ledger (the linearization order of all authority-relevant writes).

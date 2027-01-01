@@ -591,3 +591,47 @@ fn a20_database_rollback_under_a_running_core_stops_commits_and_controls() {
     std::fs::write(env.db(), &current).unwrap();
     assert!(commit(&env, &mut core, "a", b"3").anchored, "control: the true store still commits");
 }
+
+/// The anchor's file is moved away, as when its disk is lost. The running core can still read the anchor; the anchor can record nothing.
+fn anchor_outage(env: &Env, on: bool) {
+    let (here, away) = (env.anchor_db(), env.dir.join("anchor.away"));
+    if on { std::fs::rename(here, away).unwrap() } else { std::fs::rename(away, here).unwrap() }
+}
+
+#[test]
+fn a21_work_is_refused_while_the_anchor_cannot_record() {
+    let env = Env::new(); let mut core = env.core();
+    let (p1, g1) = (proposal(&core, "a", b"1"), grant_for(&env, &core, "a", b"1"));
+    assert!(core.submit(&p1, Some(&g1), now()).unwrap().anchored);
+    let (p2, g2) = (proposal(&core, "a", b"2"), grant_for(&env, &core, "a", b"2"));
+    let release = SignedControl::new(&env.veto_secret, ControlBody::Veto { veto_seq: 1, engaged: false });
+    let policy = SignedControl::new(&env.governor_secret, ControlBody::InstallPolicy { epoch: 2, prev_policy_digest: policy_digest(&open_policy()), policy: open_policy() });
+    let old = std::fs::read(env.db()).unwrap(); let before = snap(&env, &core);
+    anchor_outage(&env, true);
+    for r in [core.submit(&p2, Some(&g2), now()).err(), core.control(&release, now()).err(), core.control(&policy, now()).err()] {
+        assert!(matches!(r, Some(Refusal::AnchorMissing(_))), "{r:?}");
+        assert_unchanged(&env, &core, &before, "anchor outage");
+    }
+    assert_eq!(core.submit(&p1, Some(&g1), now()).unwrap_err(), Refusal::Consumed, "a used grant still gets its answer");
+    anchor_outage(&env, false);
+    assert!(core.submit(&p2, Some(&g2), now()).unwrap().anchored, "the refused grant is still good once the anchor is back");
+    assert_eq!(core.submit(&p2, Some(&g2), now()).unwrap_err(), Refusal::Consumed);
+    drop(core); std::fs::write(env.db(), &old).unwrap();
+    assert!(matches!(env.open(), Err(Refusal::RollbackDetected(_))), "a rollback to the copy taken before the outage is detected");
+}
+
+#[test]
+fn a22_stop_orders_are_accepted_while_the_anchor_cannot_record_and_say_so() {
+    let env = Env::new(); let mut core = env.core(); commit(&env, &mut core, "a", b"1");
+    let (p, g) = (proposal(&core, "a", b"2"), grant_for(&env, &core, "a", b"2"));
+    let veto = |veto_seq, engaged| SignedControl::new(&env.veto_secret, ControlBody::Veto { veto_seq, engaged });
+    anchor_outage(&env, true);
+    let stops = [core.control(&veto(1, true), now()).unwrap(), core.control(&env.issuer.revoke(g.grant.grant_id), now()).unwrap()];
+    assert_eq!(stops.map(|e| (e.seq, e.anchored)), [(2, false), (3, false)], "accepted, and reported as not anchored");
+    anchor_outage(&env, false);
+    assert_eq!(core.submit(&p, Some(&g), now()).unwrap_err(), Refusal::Vetoed, "the stop outlives the outage");
+    assert_eq!(env.anchor().latest().unwrap().unwrap().seq, 3, "the first request after the outage brings the anchor up to date");
+    assert!(core.control(&veto(2, false), now()).unwrap().anchored);
+    assert_eq!(core.submit(&p, Some(&g), now()).unwrap_err(), Refusal::Revoked);
+    assert!(commit(&env, &mut core, "a", b"3").anchored);
+}

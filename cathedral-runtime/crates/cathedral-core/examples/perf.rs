@@ -39,6 +39,7 @@ struct Timed(LocalAnchor, Arc<Mutex<Vec<Duration>>>);
 impl Anchor for Timed {
     fn latest(&self) -> Result<Option<SignedCheckpoint>, String> { self.0.latest() }
     fn advance(&self, seq: u64, head: &H32) -> Result<SignedCheckpoint, String> { let t = Instant::now(); let r = self.0.advance(seq, head); self.1.lock().unwrap().push(t.elapsed()); r }
+    fn ready(&self) -> Result<(), String> { self.0.ready() }
     fn public(&self) -> H32 { self.0.public() }
 }
 fn now() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() }

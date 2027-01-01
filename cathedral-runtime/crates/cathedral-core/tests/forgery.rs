@@ -274,6 +274,7 @@ impl Anchor for FlakyAnchor {
         }
         self.inner.advance(seq, head)
     }
+    fn ready(&self) -> Result<(), String> { self.inner.ready() }
     fn public(&self) -> H32 { self.inner.public() }
 }
 fn flaky(env: &Env) -> (FlakyAnchor, Arc<AtomicU32>, Arc<AtomicBool>, Arc<AtomicU32>) {
@@ -306,6 +307,80 @@ fn d7_persistent_monotonicity_refusal_terminates_with_an_error() {
         Err(Refusal::AnchorMissing(m)) => assert!(m.contains("monotonic"), "{m}"),
         o => panic!("expected AnchorMissing, got {o:?}"),
     }
+}
+
+#[test]
+fn no_work_builds_on_an_entry_the_anchor_does_not_hold() {
+    let env = Env::new(); let (fa, fail, _, _) = flaky(&env);
+    let mut c = Core::open(env.cfg(), Box::new(fa)).unwrap();
+    fail.store(2, Ordering::SeqCst); // the anchor says it is ready, then fails while the entry is being committed
+    assert!(!commit(&env, &mut c, "a", b"1").anchored, "one entry can be left unanchored");
+    let (p, g) = request(&env, &c, "a", b"2");
+    assert!(matches!(c.submit(&p, Some(&g), now()), Err(Refusal::AnchorMissing(_))), "a second one cannot");
+    assert_eq!(c.journal_len().unwrap(), 1);
+    assert!(c.submit(&p, Some(&g), now()).unwrap().anchored);
+    assert_eq!(c.custody().unwrap().anchored_seq, 2);
+}
+
+/// A real anchor that misbehaves on request. 1: says it is ready but cannot be read. 2: does not answer at all.
+/// 3: another ledger's entry is recorded first.
+struct OddAnchor { inner: LocalAnchor, mode: Arc<AtomicU32> }
+impl OddAnchor { fn fails(&self, modes: &[u32]) -> Result<(), String> { if modes.contains(&self.mode.load(Ordering::SeqCst)) { Err("anchor outage".into()) } else { Ok(()) } } }
+impl Anchor for OddAnchor {
+    fn latest(&self) -> Result<Option<SignedCheckpoint>, String> { self.fails(&[1, 2])?; self.inner.latest() }
+    fn advance(&self, seq: u64, head: &H32) -> Result<SignedCheckpoint, String> {
+        self.fails(&[2])?;
+        if self.mode.load(Ordering::SeqCst) == 3 { self.inner.advance(seq, &[9; 32])?; }
+        self.inner.advance(seq, head)
+    }
+    fn ready(&self) -> Result<(), String> { self.fails(&[2])?; self.inner.ready() }
+    fn public(&self) -> H32 { self.inner.public() }
+}
+
+#[test]
+fn an_anchor_that_does_not_answer_stops_work_but_not_a_stop_order() {
+    let env = Env::new(); let mode = Arc::new(AtomicU32::new(0));
+    let mut c = Core::open(env.cfg(), Box::new(OddAnchor { inner: env.local_anchor(), mode: mode.clone() })).unwrap();
+    for m in [1, 2] {
+        mode.store(m, Ordering::SeqCst); let (p, g) = request(&env, &c, "a", b"1");
+        assert!(matches!(c.submit(&p, Some(&g), now()), Err(Refusal::AnchorMissing(_))), "mode {m}");
+    }
+    let veto = SignedControl::new(&env.veto, ControlBody::Veto { veto_seq: 1, engaged: true });
+    assert!(!c.control(&veto, now()).unwrap().anchored);
+    assert_eq!((c.journal_len().unwrap(), c.authority().unwrap().veto_active), (1, true));
+}
+
+#[test]
+fn an_entry_is_not_anchored_when_the_anchor_holds_a_different_one() {
+    let env = Env::new(); let mode = Arc::new(AtomicU32::new(3));
+    let mut c = Core::open(env.cfg(), Box::new(OddAnchor { inner: env.local_anchor(), mode })).unwrap();
+    assert!(!commit(&env, &mut c, "a", b"1").anchored);
+}
+
+/// A real anchor. `swap` runs once, in the instant between a commit and its anchoring.
+struct SwapAnchor { inner: LocalAnchor, swap: std::sync::Mutex<Option<Box<dyn FnOnce() + Send>>> }
+impl Anchor for SwapAnchor {
+    fn latest(&self) -> Result<Option<SignedCheckpoint>, String> { self.inner.latest() }
+    fn advance(&self, seq: u64, head: &H32) -> Result<SignedCheckpoint, String> {
+        if let Some(f) = self.swap.lock().unwrap().take() { f() }
+        self.inner.advance(seq, head)
+    }
+    fn ready(&self) -> Result<(), String> { self.inner.ready() }
+    fn public(&self) -> H32 { self.inner.public() }
+}
+
+#[test]
+fn an_entry_replaced_before_it_was_anchored_is_not_called_anchored() {
+    let env = Arc::new(Env::new()); drop(env.core());
+    let (e, empty) = (env.clone(), std::fs::read(env.dir.join("core.db")).unwrap());
+    let swap = move || { // the database is put back, and another process commits twice
+        std::fs::write(e.dir.join("core.db"), &empty).unwrap();
+        let mut other = e.core(); commit(&e, &mut other, "b", b"1"); commit(&e, &mut other, "b", b"2");
+    };
+    let anchor = SwapAnchor { inner: env.local_anchor(), swap: std::sync::Mutex::new(Some(Box::new(swap))) };
+    let mut c = Core::open(env.cfg(), Box::new(anchor)).unwrap();
+    assert!(!commit(&env, &mut c, "a", b"1").anchored, "the ledger and the anchor hold another entry in its place");
+    assert_eq!(c.entries().unwrap(), vec![("b".to_string(), b"2".to_vec())]);
 }
 
 #[test]

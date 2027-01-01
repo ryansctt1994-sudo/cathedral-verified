@@ -9,6 +9,9 @@ use std::path::Path;
 pub trait Anchor: Send {
     fn latest(&self) -> Result<Option<SignedCheckpoint>, String>;
     fn advance(&self, seq: u64, head: &H32) -> Result<SignedCheckpoint, String>;
+    /// Ok only if the anchor can record a checkpoint now. `latest`, and `advance` to a checkpoint it already holds, can both
+    /// succeed on an anchor whose disk is full or whose file was moved, so this must make a real, durable write.
+    fn ready(&self) -> Result<(), String>;
     fn public(&self) -> H32;
 }
 
@@ -18,7 +21,8 @@ impl LocalAnchor {
     pub fn open(path: &Path, secret: [u8; 32]) -> Result<Self, String> {
         let conn = Connection::open(path).map_err(|e| e.to_string())?;
         conn.busy_timeout(std::time::Duration::from_secs(10)).map_err(|e| e.to_string())?;
-        conn.execute_batch("CREATE TABLE IF NOT EXISTS checkpoint (seq INTEGER PRIMARY KEY, head BLOB NOT NULL, sig BLOB NOT NULL);")
+        conn.execute_batch("CREATE TABLE IF NOT EXISTS checkpoint (seq INTEGER PRIMARY KEY, head BLOB NOT NULL, sig BLOB NOT NULL);
+                            CREATE TABLE IF NOT EXISTS ready (id INTEGER PRIMARY KEY CHECK (id = 1), n INTEGER NOT NULL);")
             .map_err(|e| e.to_string())?;
         Ok(LocalAnchor { conn: std::sync::Mutex::new(conn), secret })
     }
@@ -56,6 +60,12 @@ impl Anchor for LocalAnchor {
         tx.commit().map_err(|e| e.to_string())?;
         Ok(SignedCheckpoint { seq, head: *head, anchor_pub: pubk, sig })
     }
+    fn ready(&self) -> Result<(), String> {
+        let mut c = self.conn.lock().unwrap();
+        let tx = c.transaction_with_behavior(TransactionBehavior::Immediate).map_err(|e| e.to_string())?;
+        tx.execute("INSERT INTO ready (id, n) VALUES (1, 1) ON CONFLICT(id) DO UPDATE SET n = n + 1", []).map_err(|e| e.to_string())?;
+        tx.commit().map_err(|e| e.to_string())
+    }
 }
 
 /// An anchor that cannot be reached: used to show that a missing anchor BLOCKS rather than silently passes.
@@ -64,6 +74,7 @@ impl Anchor for UnreachableAnchor {
     fn public(&self) -> H32 { self.0 }
     fn latest(&self) -> Result<Option<SignedCheckpoint>, String> { Err("anchor unreachable".into()) }
     fn advance(&self, _: u64, _: &H32) -> Result<SignedCheckpoint, String> { Err("anchor unreachable".into()) }
+    fn ready(&self) -> Result<(), String> { Err("anchor unreachable".into()) }
 }
 
 #[cfg(test)]
@@ -87,5 +98,15 @@ mod tests {
         assert!(cp.valid_for(&a.public()));
         assert!(!cp.valid_for(&public_key(&new_secret())));
         let mut t = cp.clone(); t.head[0] ^= 1; assert!(!t.valid_for(&a.public()));
+    }
+    #[test]
+    fn ready_notices_a_moved_file_that_reads_and_repeated_advances_miss() {
+        let (p, away) = (tmp(), tmp()); let a = LocalAnchor::open(&p, new_secret()).unwrap();
+        let cp = a.advance(1, &[4u8; 32]).unwrap(); a.ready().unwrap();
+        std::fs::rename(&p, &away).unwrap();
+        assert_eq!(a.latest().unwrap().as_ref(), Some(&cp)); assert_eq!(a.advance(1, &[4u8; 32]).unwrap(), cp);
+        assert!(a.ready().is_err()); assert!(a.advance(2, &[5u8; 32]).is_err());
+        std::fs::rename(&away, &p).unwrap(); a.ready().unwrap();
+        assert_eq!(a.latest().unwrap(), Some(cp), "being ready records no checkpoint");
     }
 }

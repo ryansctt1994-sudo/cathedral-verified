@@ -158,3 +158,22 @@ fn s06_a_used_grant_always_answers_consumed() {
     let mut other = used.clone(); other["proposal"] = unused["proposal"].clone();
     assert_eq!(refused(&other), "ScopeMismatch");
 }
+
+#[test]
+fn s06_replies_during_an_anchor_outage() {
+    let env = Env::new(); let sock = env.dir.join("core.sock"); let cfg = env.config(Some(&sock), None);
+    assert_eq!(env.apply(&cfg, &env.request(&cfg, "a", b"1")).0, 0);
+    let work = env.request(&cfg, "a", b"2");
+    let veto = |veto_seq, engaged| serde_json::json!({"control": SignedControl::new(&env.veto, ControlBody::Veto { veto_seq, engaged })});
+    let mut server = KillOnDrop(Command::new(BIN).args(["serve", &format!("--config={}", cfg.display())]).stdout(std::process::Stdio::piped()).spawn().unwrap());
+    wait_ready(&mut server.0);
+    let ask = |req: &serde_json::Value| frame(&mut UnixStream::connect(&sock).unwrap(), req.to_string().as_bytes());
+    let (here, away) = (env.dir.join("anchor.db"), env.dir.join("anchor.away"));
+    std::fs::rename(&here, &away).unwrap(); // the anchor's file is gone: it can be read through the open handle, but record nothing
+    let v = ask(&work); assert!(v["refused"].as_str().unwrap().starts_with("AnchorMissing"), "{v}");
+    let v = ask(&veto(1, true)); assert_eq!(v["committed"]["anchored"], false, "{v}");
+    std::fs::rename(&away, &here).unwrap();
+    assert_eq!(ask(&work)["refused"], "Vetoed");
+    let v = ask(&veto(2, false)); assert_eq!(v["committed"]["anchored"], true, "{v}");
+    let v = ask(&work); assert_eq!(v["committed"]["anchored"], true, "{v}");
+}

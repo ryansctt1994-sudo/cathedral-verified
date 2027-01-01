@@ -8,7 +8,8 @@
 //! point: veto, revocation, authority epoch, policy digest, policy admissibility (Cathedral Law), consumption,
 //! prior-state root and claimed post-state root. It then commits state (S), consumption (A), journal (J) and
 //! outbox (Q) atomically (CAT-I07). Every refusal returns before any write (CAT-I09).
-//! After the local commit the head is offered to the independent anchor (CAT-I12).
+//! After the local commit the head is offered to the independent anchor (CAT-I12). Work is refused while the anchor cannot
+//! record it, and until the anchor holds every earlier entry; only stop orders are accepted then (see [`Core::control`]).
 //! `open` replays the whole ledger and refuses a store whose tables disagree with it (finding F-A-02).
 //!
 //! Internal write path (kept private on purpose; the doctest below fails if it becomes public):
@@ -346,26 +347,46 @@ impl Core {
         Ok(match last { Some((s, e)) => (s as u64 + 1, arr32(e)?), None => (1, genesis()) })
     }
 
-    /// Run inside the commit transaction: the ledger about to be extended must still contain the head the anchor signed and the
-    /// head this core last saw witnessed. Otherwise the database was rolled back while the core was open.
-    /// The anchor is advanced only after a commit, so under the write lock it can never be honestly ahead. An unreachable anchor
-    /// does not refuse here: the receipt then says `anchored: false`.
-    fn check_not_rolled_back(tx: &rusqlite::Transaction<'_>, anchor: &dyn Anchor, anchor_pub: &H32, witnessed: (u64, H32)) -> Result<(), Refusal> {
+    /// Run inside the write transaction, before anything is written: the ledger about to be extended must still contain the head the
+    /// anchor signed and the head this core last saw witnessed. Otherwise the database was rolled back while the core was open.
+    /// The anchor is advanced only after a commit, so under the write lock it can never be honestly ahead.
+    /// For work, the anchor must also answer and hold the whole ledger; if it is behind, it is brought up to date first. So at most
+    /// one entry of work is ever unanchored. A stop order is not refused because the anchor is down.
+    /// Returns whether the anchor answered.
+    fn check_custody(tx: &rusqlite::Transaction<'_>, anchor: &dyn Anchor, anchor_pub: &H32, witnessed: (u64, H32), stop: bool) -> Result<bool, Refusal> {
         let holds = |seq: u64, head: &H32| -> Result<bool, Refusal> {
             if seq == 0 { return Ok(*head == genesis()); }
             let e: Option<Vec<u8>> = tx.query_row("SELECT exec FROM journal WHERE seq = ?1", [seq as i64], |r| r.get(0)).optional().map_err(st)?;
             Ok(e.as_deref() == Some(&head[..]))
         };
-        if let Ok(Some(cp)) = anchor.latest() {
-            if !cp.valid_for(anchor_pub) { return Err(Refusal::AnchorMissing("anchor checkpoint signature invalid".into())); }
-            if !holds(cp.seq, &cp.head)? { return Err(Refusal::RollbackDetected(format!("the ledger no longer holds the anchored head at seq {}", cp.seq))); }
-        }
         if !holds(witnessed.0, &witnessed.1)? { return Err(Refusal::RollbackDetected(format!("the ledger no longer holds the witnessed head at seq {}", witnessed.0))); }
-        Ok(())
+        match anchor.latest() {
+            Ok(cp) => {
+                if let Some(cp) = &cp {
+                    if !cp.valid_for(anchor_pub) { return Err(Refusal::AnchorMissing("anchor checkpoint signature invalid".into())); }
+                    if !holds(cp.seq, &cp.head)? { return Err(Refusal::RollbackDetected(format!("the ledger no longer holds the anchored head at seq {}", cp.seq))); }
+                }
+                let (next, head) = Self::next_seq(tx)?;
+                if !stop && cp.map_or(0, |c| c.seq) + 1 < next { anchor.advance(next - 1, &head).map_err(Refusal::AnchorMissing)?; }
+                Ok(true)
+            }
+            Err(_) if stop => Ok(false),
+            Err(m) => Err(Refusal::AnchorMissing(m)),
+        }
+    }
+
+    /// Offer a committed entry to the anchor; true if the anchor now covers it. D7: a later checkpoint (from a concurrent committer)
+    /// also covers it, because its head chains over it. That is so only if this ledger holds both.
+    fn offer_to_anchor(&self, seq: u64, exec: &H32) -> bool {
+        let holds = |seq: u64, head: &H32| matches!(self.exec_at(seq), Ok(Some(e)) if e == *head);
+        self.anchor.advance(seq, exec).is_ok() || self.anchor.latest().ok().flatten()
+            .is_some_and(|c| c.seq >= seq && holds(c.seq, &c.head) && holds(seq, exec))
     }
 
     /// Apply a signed control (policy installation, veto, revocation). It takes the same write lock as `submit`,
     /// so it is ordered strictly before or strictly after every commit (C-GATE-001).
+    /// A stop order (engaging the veto, or revoking a grant) is accepted even while the anchor is down. An outage can end without
+    /// anyone acting, and work would then resume without the stop. Its reply says `anchored: false`. Other controls are refused.
     pub fn control(&mut self, c: &SignedControl, now: u64) -> Result<ControlEntry, Refusal> {
         let role = match &c.body {
             ControlBody::InstallPolicy { .. } => self.cfg.governor_pub,
@@ -374,10 +395,12 @@ impl Core {
         };
         if c.signer != role { return Err(Refusal::UnauthorizedControl); }
         if !c.signature_valid() { return Err(Refusal::BadSignature); }
+        let stop = matches!(c.body, ControlBody::Veto { engaged: true, .. } | ControlBody::Revoke { .. });
+        if !stop { self.anchor.ready().map_err(Refusal::AnchorMissing)?; }
         let runtime_pub = self.runtime_pub;
         let secret = self.cfg.runtime_secret;
         let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate).map_err(st)?;
-        Self::check_not_rolled_back(&tx, self.anchor.as_ref(), &self.cfg.anchor_pub, self.witnessed.get())?;
+        let answered = Self::check_custody(&tx, self.anchor.as_ref(), &self.cfg.anchor_pub, self.witnessed.get(), stop)?;
         let a = read_authority(&tx)?;
         let (seq, prev) = Self::next_seq(&tx)?;
         match &c.body {
@@ -401,13 +424,14 @@ impl Core {
         }
         let exec = control_commitment(seq, &prev, &c.hash());
         let obs_sig = sign(&secret, &observation_message(&exec, now, &runtime_pub));
-        let entry = ControlEntry { seq, prev, exec_commitment: exec, control: c.clone(), observed_at: now, runtime_pub, obs_sig };
+        let mut entry = ControlEntry { seq, prev, exec_commitment: exec, control: c.clone(), observed_at: now, runtime_pub, obs_sig,
+                                       anchored: false, witnessed: false };
         tx.execute("INSERT INTO journal (seq, prev, exec, kind, body) VALUES (?1, ?2, ?3, 'control', ?4)",
             params![seq as i64, &prev[..], &exec[..], serde_json::to_string(&LedgerEntry::Control(entry.clone())).map_err(st)?]).map_err(st)?;
         crash_point("control_before_commit");
         tx.commit().map_err(st)?;
-        let _ = self.anchor.advance(seq, &exec);
-        let _ = self.sync_witness();
+        entry.anchored = answered && self.offer_to_anchor(seq, &exec);
+        entry.witnessed = self.sync_witness().is_some_and(|w| w >= seq);
         Ok(entry)
     }
 
@@ -437,11 +461,13 @@ impl Core {
             hook("precheck_done");
         }
 
+        // Asked before taking the write lock: a stop order needs that lock and must not wait behind a stuck anchor.
+        self.anchor.ready().map_err(Refusal::AnchorMissing)?;
         let runtime_pub = self.runtime_pub;
         let secret = self.cfg.runtime_secret;
         let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate).map_err(st)?;
         // ---- linearization point: from here until commit no other writer (commit or control) can interleave.
-        Self::check_not_rolled_back(&tx, self.anchor.as_ref(), &self.cfg.anchor_pub, self.witnessed.get())?;
+        Self::check_custody(&tx, self.anchor.as_ref(), &self.cfg.anchor_pub, self.witnessed.get(), false)?;
         let a = read_authority(&tx)?;
         #[cfg(not(feature = "defect-gate001"))]
         {
@@ -480,8 +506,7 @@ impl Core {
         tx.commit().map_err(st)?;
         crash_point("after_commit");
 
-        // D7: a later checkpoint (from a concurrent committer) also covers this entry: its head chains over it.
-        receipt.anchored = self.anchor.advance(seq, &exec).is_ok() || self.anchor.latest().ok().flatten().is_some_and(|c| c.seq >= seq);
+        receipt.anchored = self.offer_to_anchor(seq, &exec);
         receipt.witnessed = self.sync_witness().is_some_and(|w| w >= seq);
         Ok(receipt)
     }
@@ -516,7 +541,7 @@ impl Core {
             let (prev, exec) = (arr32(prev)?, arr32(exec)?);
             match &mut e {
                 LedgerEntry::Transition(r) if kind == "transition" => { r.seq = seq as u64; r.prev = prev; r.exec_commitment = exec; r.anchored = false; r.witnessed = false; }
-                LedgerEntry::Control(c) if kind == "control" => { c.seq = seq as u64; c.prev = prev; c.exec_commitment = exec; }
+                LedgerEntry::Control(c) if kind == "control" => { c.seq = seq as u64; c.prev = prev; c.exec_commitment = exec; c.anchored = false; c.witnessed = false; }
                 _ => return Err(Refusal::StoreInconsistent(format!("journal seq {seq}: kind column disagrees with body"))),
             }
             entries.push(e);

@@ -114,6 +114,21 @@ fn w04_combined_core_and_anchor_rollback() {
 }
 
 #[test]
+fn w04b_combined_rollback_under_a_running_core() {
+    let env = Env::new(); let mut core = env.open_w().unwrap(); let empty = env.files();
+    commit(&env, &mut core, "a", b"1"); let old = env.files(); commit(&env, &mut core, "a", b"2");
+    env.restore(&(old.0, empty.1)); // the anchor is behind the old ledger and does not contradict it; only the last witnessed head does
+    let a = core.authority().unwrap();
+    let p = Proposal { key: "a".into(), value: b"3".to_vec(), claimed_post_root: root_after_set(&core.entries().unwrap(), "a", b"3") };
+    let g = env.issuer.issue_set(core.state_root().unwrap(), "a", b"3", now() + 300, &AuthorityContext { policy_digest: a.policy_digest, authority_epoch: a.epoch });
+    let veto = SignedControl::new(&env.veto, ControlBody::Veto { veto_seq: 1, engaged: true });
+    for r in [core.submit(&p, Some(&g), now()).err(), core.control(&veto, now()).err()] {
+        assert!(matches!(&r, Some(Refusal::RollbackDetected(m)) if m.contains("witnessed")), "{r:?}");
+    }
+    assert!(env.anchor_box().latest().unwrap().is_none(), "a refused request gives the anchor nothing");
+}
+
+#[test]
 fn w05_history_replacement_by_the_key_holder() {
     // The attacker holds the core and anchor keys (single-holder custody) and builds an alternative history of the
     // same length from genesis, replacing both stores.
@@ -177,6 +192,11 @@ fn w07_interrupted_acknowledgement_is_retried_idempotently() {
     assert!(r2.witnessed);
     assert_eq!(core.custody().unwrap().witnessed_seq, Some(2));
     assert_eq!(env.witness_obj().conflicts().len(), 0, "the retry is not a conflict");
+    // a control reports its custody too
+    let mut veto = |veto_seq, engaged| core.control(&SignedControl::new(&env.veto, ControlBody::Veto { veto_seq, engaged }), now()).unwrap();
+    flag.store(true, std::sync::atomic::Ordering::SeqCst);
+    let (v1, v2) = (veto(1, true), veto(2, false));
+    assert_eq!([(v1.anchored, v1.witnessed), (v2.anchored, v2.witnessed)], [(true, false), (true, true)]);
 }
 
 #[test]
