@@ -4,7 +4,7 @@
 //! recomputed execution commitment no longer matches). Against a COMPROMISED RUNTIME, which holds the runtime key and
 //! can re-seal every commitment and observation signature after its change, each targeted check is the only defence.
 //! `reseal` plays that forger. Every forgery must be rejected by BOTH verifiers (Rust and the independent Python one).
-use cathedral_anchor::{Anchor, LocalAnchor};
+use cathedral_anchor::{Anchor, Intent, LocalAnchor};
 use cathedral_core::verifier::{self, ReproPackage};
 use cathedral_core::{Config, Core, Refusal};
 use cathedral_issuer::{AuthorityContext, Issuer};
@@ -286,6 +286,8 @@ impl Anchor for FlakyAnchor {
     }
     fn ready(&self) -> Result<(), String> { self.inner.ready() }
     fn public(&self) -> H32 { self.inner.public() }
+    fn prepare(&self, i: &Intent) -> Result<(), String> { self.inner.prepare(i) }
+    fn intent(&self) -> Result<Option<Intent>, String> { self.inner.intent() }
 }
 fn flaky(env: &Env) -> (FlakyAnchor, Arc<AtomicU32>, Arc<AtomicBool>, Arc<AtomicU32>) {
     let (f, o, a) = (Arc::new(AtomicU32::new(0)), Arc::new(AtomicBool::new(false)), Arc::new(AtomicU32::new(0)));
@@ -323,7 +325,9 @@ fn d7_persistent_monotonicity_refusal_terminates_with_an_error() {
 fn no_work_builds_on_an_entry_the_anchor_does_not_hold() {
     let env = Env::new(); let (fa, fail, _, _) = flaky(&env);
     let mut c = Core::open(env.cfg(), Box::new(fa)).unwrap();
-    fail.store(2, Ordering::SeqCst); // the anchor says it is ready, then fails while the entry is being committed
+    // the anchor says it is ready, then fails while the entry is being checkpointed, and on both later attempts before the next
+    // commit (P0.2 recovery's, then check_custody's)
+    fail.store(3, Ordering::SeqCst);
     assert!(!commit(&env, &mut c, "a", b"1").anchored, "one entry can be left unanchored");
     let (p, g) = request(&env, &c, "a", b"2");
     assert!(matches!(c.submit(&p, Some(&g), now()), Err(Refusal::AnchorMissing(_))), "a second one cannot");
@@ -345,6 +349,8 @@ impl Anchor for OddAnchor {
     }
     fn ready(&self) -> Result<(), String> { self.fails(&[2])?; self.inner.ready() }
     fn public(&self) -> H32 { self.inner.public() }
+    fn prepare(&self, i: &Intent) -> Result<(), String> { self.fails(&[2])?; self.inner.prepare(i) }
+    fn intent(&self) -> Result<Option<Intent>, String> { self.fails(&[1, 2])?; self.inner.intent() }
 }
 
 #[test]
@@ -377,10 +383,15 @@ impl Anchor for SwapAnchor {
     }
     fn ready(&self) -> Result<(), String> { self.inner.ready() }
     fn public(&self) -> H32 { self.inner.public() }
+    fn prepare(&self, i: &Intent) -> Result<(), String> { self.inner.prepare(i) }
+    fn intent(&self) -> Result<Option<Intent>, String> { self.inner.intent() }
 }
 
+/// Before P0.2 the entry committed here was lost when the database was put back, and the test checked only that it was not
+/// called anchored. With the two-phase commit the anchor holds it as prepared, so the other process's open rolls it forward first:
+/// nothing is lost, and the entry is honestly anchored (the ledger holds it at the checkpointed position).
 #[test]
-fn an_entry_replaced_before_it_was_anchored_is_not_called_anchored() {
+fn an_entry_put_back_before_it_was_anchored_is_recovered_by_the_next_opener() {
     let env = Arc::new(Env::new()); drop(env.core());
     let (e, empty) = (env.clone(), std::fs::read(env.dir.join("core.db")).unwrap());
     let swap = move || { // the database is put back, and another process commits twice
@@ -389,8 +400,10 @@ fn an_entry_replaced_before_it_was_anchored_is_not_called_anchored() {
     };
     let anchor = SwapAnchor { inner: env.local_anchor(), swap: std::sync::Mutex::new(Some(Box::new(swap))) };
     let mut c = Core::open(env.cfg(), Box::new(anchor)).unwrap();
-    assert!(!commit(&env, &mut c, "a", b"1").anchored, "the ledger and the anchor hold another entry in its place");
-    assert_eq!(c.entries().unwrap(), vec![("b".to_string(), b"2".to_vec())]);
+    let r = commit(&env, &mut c, "a", b"1");
+    assert_eq!(c.entries().unwrap(), vec![("a".to_string(), b"1".to_vec()), ("b".to_string(), b"2".to_vec())], "the put-back entry was rolled forward");
+    assert!(r.anchored, "the ledger holds it at seq {} and the anchor checkpoints that position", r.seq);
+    assert_eq!(c.journal_len().unwrap(), 3);
 }
 
 #[test]

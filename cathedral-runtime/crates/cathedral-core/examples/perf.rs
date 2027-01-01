@@ -41,6 +41,8 @@ impl Anchor for Timed {
     fn advance(&self, seq: u64, head: &H32) -> Result<SignedCheckpoint, String> { let t = Instant::now(); let r = self.0.advance(seq, head); self.1.lock().unwrap().push(t.elapsed()); r }
     fn ready(&self) -> Result<(), String> { self.0.ready() }
     fn public(&self) -> H32 { self.0.public() }
+    fn prepare(&self, i: &cathedral_anchor::Intent) -> Result<(), String> { self.0.prepare(i) }
+    fn intent(&self) -> Result<Option<cathedral_anchor::Intent>, String> { self.0.intent() }
 }
 fn now() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() }
 fn request(env: &Env, core: &Core, key: &str, value: &[u8]) -> (Proposal, SignedGrant) {

@@ -43,7 +43,6 @@ impl Env {
     fn veto(&self, veto_seq: u64, engaged: bool) -> serde_json::Value {
         serde_json::json!({"control": SignedControl::new(&self.veto, ControlBody::Veto { veto_seq, engaged })})
     }
-    #[allow(dead_code)]
     fn apply(&self, cfg: &Path, req: &serde_json::Value) -> (i32, String) {
         let f = self.dir.join(format!("req-{}.json", hex::encode(new_id16()))); std::fs::write(&f, req.to_string()).unwrap();
         let o = Command::new(BIN).args(["apply-one", &format!("--config={}", cfg.display()), &format!("--request={}", f.display())]).output().unwrap();
@@ -99,3 +98,59 @@ fn p01_a_veto_is_not_held_up_by_slow_or_idle_clients() {
     assert!(!String::from_utf8_lossy(&rest).contains("committed"), "a slow request is not committed");
 }
 
+fn crash_apply(env: &Env, cfg: &Path, at: &str, req: &serde_json::Value) -> std::process::ExitStatus {
+    let f = env.dir.join(format!("req-{}.json", hex::encode(new_id16()))); std::fs::write(&f, req.to_string()).unwrap();
+    Command::new(BIN).args(["apply-one", &format!("--config={}", cfg.display()), &format!("--request={}", f.display())])
+        .env("CATHEDRAL_CRASH_AT", at).stdout(std::process::Stdio::null()).status().unwrap()
+}
+fn export(env: &Env, cfg: &Path) -> serde_json::Value {
+    let out = env.dir.join(format!("export-{}.json", hex::encode(new_id16())));
+    let o = Command::new(BIN).args(["export", &format!("--config={}", cfg.display()), &format!("--out={}", out.display())]).output().unwrap();
+    assert!(o.status.success(), "export: {}", String::from_utf8_lossy(&o.stdout));
+    serde_json::from_slice(&std::fs::read(&out).unwrap()).unwrap()
+}
+
+/// p04. The commit-before-anchor gap. An entry is committed and the process dies before the anchor records it; then the database is
+/// put back to the copy taken just before (a restore, or a rollback by whoever holds the core's files but not the anchor's).
+/// Before the fix the anchor knew nothing of the lost entry, so the store opened cleanly and the same grant could be spent again.
+/// With the two-phase commit the anchor holds the prepared entry, and opening rolls it forward.
+#[test]
+fn p04_an_entry_lost_between_commit_and_anchor_is_not_spendable_twice() {
+    use std::os::unix::process::ExitStatusExt;
+    let env = Env::new(); let cfg = env.config(None, None);
+    assert_eq!(env.apply(&cfg, &env.request_on(&[], "a", b"1", 300)).0, 0);
+    let before = std::fs::read(env.dir.join("core.db")).unwrap();
+    let state = vec![("a".to_string(), b"1".to_vec())];
+    let spend = env.request_on(&state, "b", b"1", 300);
+    assert_eq!(crash_apply(&env, &cfg, "after_commit", &spend).signal(), Some(libc_sigabrt()), "dies after the local commit");
+    std::fs::write(env.dir.join("core.db"), &before).unwrap(); // the committed entry is gone from the core's store
+    let (code, out) = env.apply(&cfg, &spend);
+    assert_ne!(code, 0, "the same grant must not commit a second time: {out}");
+    assert!(out.contains("Consumed"), "the lost entry is recovered, so its grant answers Consumed: {out}");
+    let pkg = export(&env, &cfg);
+    assert_eq!(pkg["entries"].as_array().unwrap().len(), 2, "the ledger holds the recovered entry once");
+    assert_eq!(pkg["anchor_checkpoint"]["seq"], 2, "and the anchor now checkpoints it");
+}
+
+/// p05. A crash after phase 1 (the anchor holds the intent) but before the local commit. The transition is completed on reopen, all
+/// or nothing: state, consumption, journal and outbox together. A crash before phase 1 still leaves no trace (acceptance a12).
+#[test]
+fn p05_a_crash_between_prepare_and_commit_is_rolled_forward_whole() {
+    use std::os::unix::process::ExitStatusExt;
+    let env = Env::new(); let cfg = env.config(None, None);
+    let spend = env.request_on(&[], "a", b"1", 300);
+    assert_eq!(crash_apply(&env, &cfg, "after_prepare", &spend).signal(), Some(libc_sigabrt()));
+    let pkg = export(&env, &cfg); // opening rolls the prepared entry forward
+    let e = pkg["entries"].as_array().unwrap();
+    assert_eq!(e.len(), 1); assert_eq!((e[0]["kind"].as_str(), e[0]["proposal"]["key"].as_str()), (Some("transition"), Some("a")));
+    assert_eq!(pkg["anchor_checkpoint"]["seq"], 1);
+    let (code, out) = env.apply(&cfg, &spend); assert_eq!(code, 3, "{out}"); assert!(out.contains("Consumed"), "{out}");
+    // the verifiers accept the recovered ledger (the Python one shares no code with the core)
+    let f = env.dir.join("pkg.json"); std::fs::write(&f, pkg.to_string()).unwrap();
+    let py = std::env::var("CATHEDRAL_PY").unwrap_or_else(|_| "python3".into());
+    let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tools/verify_repro.py");
+    let o = Command::new(py).arg("-I").arg(&script).arg(&f).args([format!("--issuer={}", hex::encode(env.issuer.public())), format!("--runtime={}", hex::encode(public_key(&env.runtime))),
+        format!("--governor={}", hex::encode(public_key(&env.governor))), format!("--veto={}", hex::encode(public_key(&env.veto))), format!("--anchor={}", hex::encode(public_key(&env.anchor)))]).output().unwrap();
+    assert!(o.status.success(), "python verifier: {} {}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
+}
+fn libc_sigabrt() -> i32 { 6 }
